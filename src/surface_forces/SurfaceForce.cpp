@@ -319,6 +319,8 @@ Eigen::MatrixXd surface_forces(mrchem::Molecule &mol, mrchem::OrbitalVector &Phi
         xc_factory.setFunctional(name, coef);
     }
     std::unique_ptr<mrdft::MRDFT> mrdft_p = xc_factory.build();
+    // xcStress only handles LDA and GGA; a meta-GGA would fail later with a matrix size error
+    if (mrdft_p->functional().isMetaGGA()) MSG_ABORT("Meta-GGA functionals are not implemented for forces computed with surface integrals (use geometric_derivative method = hellmann_feynman)");
 
     mrdft::Factory xc_factory2(*MRA, xc_spin, xc_lib);
     xc_factory2.setOrder(xc_order);
