@@ -297,8 +297,9 @@ Exchange-correlation Functionals
 
 A functional is given as a shorthand in the ``$functionals`` block (or through ``WaveFunction.method``
 for the shorthands listed there). LDAs, GGAs, meta-GGAs and their hybrids are supported. Meta-GGAs are
-only available for closed-shell (``spin = false``) ground-state calculations; response properties with
-meta-GGAs are not implemented.
+only available for ground-state calculations, spin-restricted (``spin = false``) or spin-polarized
+(``spin = true``, which requires ``restricted = false``); response properties with meta-GGAs are not
+implemented.
 
 The two libraries handle shorthands differently:
 

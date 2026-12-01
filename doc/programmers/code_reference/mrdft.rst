@@ -14,7 +14,7 @@ The XC potential is built in a few steps:
    derivative order and the density cutoff.
 2. ``Factory::build()`` asks the backend which functional families are used
    and creates the matching ``Functional`` (``LDA`` or ``GGA``, each
-   spin-restricted or spin-polarized, or ``mGGA`` for meta-GGAs, spin-restricted only). The backend is moved into the functional, so ``build()`` can
+   spin-restricted or spin-polarized, or ``mGGA`` for meta-GGAs, spin-restricted or spin-polarized, ground state only). The backend is moved into the functional, so ``build()`` can
    be called only once per ``Factory``. The functional is wrapped in an
    ``MRDFT`` object together with the ``Grid``.
 3. ``MRDFT::evaluate()`` unifies the grids of the input densities and loops
