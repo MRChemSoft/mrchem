@@ -105,7 +105,6 @@ std::unique_ptr<MRDFT> Factory::build() {
     // Init XC functional (meta-GGA first: a meta-GGA functional may also report gga)
     std::unique_ptr<Functional> func_p{nullptr};
     if (mgga) {
-        if (spin) MSG_ABORT("Factory::build: spin-polarized meta-GGA is not supported yet"); // TODO: implement spin
         func_p = std::make_unique<mGGA>(order, spin, xclib);
     } else if (gga) {
         func_p = std::make_unique<GGA>(order, spin, xclib);
