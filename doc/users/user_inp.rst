@@ -275,8 +275,7 @@ libraries, chosen with the keyword ``xc_library``:
  * ``libxc``: use LibXC. Only energies and potentials are available, so
    response (property) calculations require XCFun.
 
-The library actually used is printed in the SAD and NAO initial guess sections
-of the output; other sections print the input value. If the chosen library was
+The library actually used is printed in the output. If the chosen library was
 not compiled in, the program aborts. The keyword ``density_cutoff`` is passed
 to the XC library: XCFun skips grid points where the density is below the
 cutoff, while LibXC uses it as its density threshold (values :math:`\leq 0`
