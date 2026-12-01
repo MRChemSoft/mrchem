@@ -54,8 +54,7 @@ public:
     bool isGGA() const override { return true; }
     bool isMetaGGA() const override { return false; }
 
-    int numOut() const override { return xclib->getnOut(); } ///< @brief Number of raw outputs provided by the xc backend
-    bool usesGradients() const override { return true; }     ///< @brief GGA requires density gradients
+    bool usesGradients() const override { return true; } ///< @brief GGA requires density gradients
 };
 
 } // namespace mrdft

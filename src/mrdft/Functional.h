@@ -103,46 +103,46 @@ public:
      * @param[out] xcNodes Output values
      *
      */
-    void makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::FunctionNode<3> *> xcNodes) const;
+    void makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vector<mrcpp::FunctionNode<3> *> &xcNodes) const;
 
     /**
      * Setters
      */
-    void setLogGradient(bool log) { log_grad = log; }                                             ///< @brief Set whether to use logarithmic gradient transformations (currently unused, see log_grad)
-    void setDensityCutoff(double cut) { cutoff = cut; }                                           ///< @brief Set the density threshold below which density is set to 0
-    void setDerivOp(const std::shared_ptr<mrcpp::DerivativeOperator<3>> &d) { derivOp = d; }        ///< @brief Set the numerical derivative operator for gradient-based functionals
+    void setLogGradient(bool log) { log_grad = log; }                                         ///< @brief Set whether to use logarithmic gradient transformations (used by meta-GGA functionals)
+    void setDensityCutoff(double cut) { cutoff = cut; }                                       ///< @brief Set the density threshold below which density is set to 0
+    void setDerivOp(const std::shared_ptr<mrcpp::DerivativeOperator<3>> &d) { derivOp = d; } ///< @brief Set the numerical derivative operator for gradient-based functionals
 
     /**
      * Functional type querying
      */
-    bool isLDA() const { return not(isGGA() or isMetaGGA()); }          ///< @return True if functional is LDA type (not a GGA or meta-GGA)
+    bool isLDA() const { return not (isGGA() or isMetaGGA()); }         ///< @return True if functional is LDA type (not a GGA or meta-GGA)
     bool isHybrid() const { return (std::abs(amountEXX()) > 1.0e-10); } ///< @return True if functional is a hybrid (includes exact exchange)
     bool isSpin() const { return spin; }                                ///< @brief Returns True if the functional object is spin-polarized
     virtual bool isGGA() const = 0;                                     ///< @brief Returns True if the functional is a GGA
     virtual bool isMetaGGA() const = 0;                                 ///< @brief Returns True if the functional is a Meta-GGA
 
     int numIn() const { return densityChannels() * (usesGradients() ? 4 : 1); } ///< Fetches number of variables in the input matrix (per density channel: 1 density, +3 gradient components if usesGradients())
-    virtual int numOut() const = 0; ///< Fetches number of variables in the output matrix
+    int numOut() const { return xclib->getnOut(); }                             ///< Fetches number of variables in the output matrix (raw outputs provided by the xc backend)
 
     /**
      * @brief Fetches the amount of exact exchange needed for a given functional
      * @return The total fraction of exx to be added to the functional
      */
     double amountEXX() const;
-    double XCenergy = 0.0; ///< @brief Stores calculated xc energy for the current state
+    double XCenergy = 0.0;          ///< @brief Stores calculated xc energy for the current state
 
     /**
      * @brief Evaluates the functional on a set of grid points
      * @param[in] inp Matrix of input values (density, gradient,...)
      * @return Matrix of output values (energy, potential, ...)
-     * @details Each row corresponds to one grid point Previously called evaluate_transposed()
+     * @details Each row corresponds to one grid point.
      */
-    Eigen::MatrixXd evaluate(Eigen::MatrixXd &inp) const;
+    Eigen::MatrixXd evaluate(const Eigen::MatrixXd &inp) const;
 
     /**
-     * @brief Prints the splash screens, version info, and references for the
+     * @brief Prints the splash screens, version info, and references for the 
      * active xc libraries and functionals
-     * @details If Libxc is used, it iterates through
+     * @details If Libxc is used, it iterates through 
      * all initialized functional objects to print their specific DOIs
      */
     void print_functional_references() const;
@@ -152,15 +152,8 @@ public:
 protected:
     const int order;                                                ///< @brief Order of functional derivatives. Eg. 0 (energy), 1 (potential), 2 (pot. gradient), etc.
     const bool spin;                                                ///< @brief True if the functional is spin-polarized (alpha and beta densities)
-    /** @brief Toggle for logarithmic gradients (xc_utils::log_gradient)
-     *
-     * Currently unused: no input keyword sets it, so it is always false. makepot() computes the density
-     * gradients node by node, while xc_utils::log_gradient works on whole FunctionTrees (log of the full
-     * density, then a tree-wide gradient), so it cannot be called from makepot(). If set, makepot() reports
-     * an error. Kept so a tree-level gradient path can use it later.
-     */
-    bool log_grad{false};
-    double cutoff{-1.0};                                            ///< @brief Density threshold. Currently unused (the cutoff is applied in XCLib); used by the meta-GGA work on the mggas branch
+    bool log_grad{false};                                           ///< @brief Toggle for logarithmic gradients (xc_utils::log_gradient); used by meta-GGA functionals
+    double cutoff{-1.0};                                            ///< @brief Density threshold (the cutoff is applied in XCLib); used by meta-GGA functionals
     Eigen::VectorXi d_mask;                                         ///< @brief density and derivative(s) mask vector for response calculations
     Eigen::MatrixXi xc_mask;                                        ///< @brief functional and derivative(s) mask vector for response calculations
     std::shared_ptr<mrcpp::DerivativeOperator<3>> derivOp{nullptr}; ///< @brief Operator used to compute gradients
@@ -178,13 +171,13 @@ protected:
 
     /**
      * @brief Contracts a collection of grid points
-     * @details This is used to implement the chain rule for functionals involving
+     * @details This is used to implement the chain rule for functionals involving 
      * gradients or when calculating higher-order properties
      * @param[in] xc_data xc_data Matrix of functional partial derivative values
      * @param[in] d_data  d_data Matrix of density input values
      * @return Matrix of contracted output values. Each row corresponds to one grid point
      */
-    Eigen::MatrixXd contract(Eigen::MatrixXd &xc_data, Eigen::MatrixXd &d_data) const;
+    Eigen::MatrixXd contract(const Eigen::MatrixXd &xc_data, const Eigen::MatrixXd &d_data) const;
 
     int getCtrOutputLength() const { return numIn() + 1; } ///< @brief Expected number of output components for the contraction step (energy + one per input component)
 };
