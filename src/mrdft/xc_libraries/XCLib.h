@@ -25,7 +25,8 @@
 
 #pragma once
 
-#include <MRCPP/MWOperators>
+#include <string>
+#include <Eigen/Core>
 
 namespace mrdft {
 
@@ -43,18 +44,17 @@ public:
      *                         spin‑polarized calculations, otherwise
      *                         spin‑unpolarized
      */
-    explicit XCLib(bool spin_enabled) { this->spin = spin_enabled; }
+    explicit XCLib(bool spin_enabled)
+            : spin{spin_enabled} {} // braces: Orbital.h defines a function-like macro spin()
 
     virtual ~XCLib() = default;
 
     XCLib(const XCLib &) = delete;
     XCLib &operator=(const XCLib &) = delete;
 
-    bool spin;                                                    ///< @brief True if density is spin-polarized
-    std::vector<std::pair<std::string, double>> functional_specs; ///< @brief Configured functionals and scaling coefficients
-    virtual std::string name() const = 0;                         ///< @brief Name of the library (e.g. "XCFun", "Libxc")
-    virtual double getAmountExx() const = 0;                      ///< @brief Get total fraction of exact exchange
-    virtual int getnOut() const = 0;                              ///< @brief Determine the number of output channels (eg. LDA: 2, spin-polarized LDA: 3, GGA: 5, ...)
+    virtual std::string name() const = 0;    ///< @brief Name of the library (e.g. "XCFun", "Libxc")
+    virtual double getAmountExx() const = 0; ///< @brief Get total fraction of exact exchange
+    virtual int getnOut() const = 0;         ///< @brief Determine the number of output channels (eg. LDA: 2, spin-polarized LDA: 3, GGA: 5, ...)
 
     /**
      * @brief Configure a functional object in the backend
@@ -63,17 +63,6 @@ public:
      * @param[in] c      Scaling coefficient associated with @p name
      */
     virtual void setFunctional(const std::string &name, double c) = 0;
-
-    /**
-     * @brief Add a functional specification to #functional_specs
-     * @param[in] name XC functional name (e.g. "PBE", "B3LYP",
-     *                 Libxc shorthand, or XCFun name)
-     * @param[in] c    Scaling coefficient associated with @p name
-     * @details
-     * This utility is used inside `setFunctional()` implementations
-     * to record what has been configured for later reporting
-     */
-    void addFunctionalSpec(const std::string &name, double c) { functional_specs.emplace_back(name, c); }
 
     /**
      * @brief Inspect functional families and sets evaluation variables for the library
@@ -90,12 +79,12 @@ public:
      * @param[in]  inp    Input matrix with one column per grid point and
      *                    one row per input component
      * @param[out] out    Output matrix with energy densities and potentials
-     * @param[in]  nPts   Number of grid points (cols in @p inp/@p out)
      */
-    virtual void callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out, int nPts) const = 0;
+    virtual void callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out) const = 0;
 
     /**
      * @brief Print information and references for all active xc functionals
+     * @details Only called on MPI rank 0 (see Functional::print_functional_references)
      * @param[in] out_txt_width Max width for output used to break lines
      */
     virtual void printFunctionalReference(int out_txt_width) const = 0;
@@ -122,6 +111,7 @@ public:
     static void printWrap(const std::string &str, std::size_t txt_width, int indent = 0);
 
 protected:
+    const bool spin;      ///< @brief True if density is spin-polarized
     double cutoff{-1.0};
 };
 

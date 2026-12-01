@@ -28,13 +28,7 @@
 
 namespace mrdft {
 
-
 void XCLib::printReferenceHeader() {
-    // Only run on main thread
-    if (mrcpp::mpi::world_rank != 0) {
-        return;
-    }
-
     auto pwidth = mrcpp::Printer::getWidth();
     int txt_width = 50;
     auto pre_spaces = (pwidth - 6 - txt_width) / 2;
@@ -80,4 +74,4 @@ void XCLib::printWrap(const std::string &str_in, std::size_t txt_width, int inde
     std::cout << str;
 }
 
-} // mrdft
+} // namespace mrdft
