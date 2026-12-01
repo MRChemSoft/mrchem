@@ -33,9 +33,8 @@ namespace mrdft {
 /**
  * @class mGGA
  * @brief Meta-GGA xc functional (depends on the density, its gradient and the kinetic energy density tau)
- * @details Only the spin-restricted case is implemented: Factory::build aborts for spin-polarized meta-GGAs,
- * and makepot() handles only the spin-restricted layout. Response (order > 1) is not implemented
- * (XCPotentialD2 aborts).
+ * @details Spin-restricted and spin-polarized (unrestricted orbitals) ground state. Response (order > 1)
+ * is not implemented (XCPotentialD2 aborts).
  */
 class mGGA final : public Functional {
 public:
@@ -43,7 +42,7 @@ public:
      * @brief Construct a meta-GGA functional
      * @param[in] k Polynomial order of the functional derivatives (0: energy,
      *             1: potential, etc.)
-     * @param[in] s True for the spin-polarized case, false for spin-restricted (only false is supported)
+     * @param[in] s True for the spin-polarized case, false for spin-restricted
      * @param[in] f XC library handle (Libxc/XCFun); ownership is transferred
      */
     mGGA(int k, bool s, XCLib_p &f)

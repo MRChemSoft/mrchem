@@ -69,7 +69,7 @@ public:
      * @brief Get the XC potential. For unrestricted calculations, the potential is a vector of two functions.
      */
     std::shared_ptr<mrcpp::FunctionTreeVector<3>> getPotentialVector() { return std::make_shared<mrcpp::FunctionTreeVector<3>>(potentials); }
-    RankZeroOperator &getTauPotential() { return tauPotential; }
+    RankZeroOperator &getTauPotential(int s = 0) { return tauPotential[s]; } ///< s = 0: total or alpha, 1: beta
 
     friend class XCOperator;
 
@@ -81,8 +81,8 @@ protected:
     double energy;                                          ///< XC energy
     std::vector<Density> densities;                         ///< XC densities (total or alpha/beta)
     mrcpp::FunctionTreeVector<3> potentials;                ///< XC Potential functions collected in a vector
-    RankZeroOperator tauPotential;                          ///< XC tau potential v_tau = dF/dtau (meta-GGA only)
-    RankZeroOperator tauOperator;                           ///< Meta-GGA operator -1/2 div(v_tau grad), added in apply()/dagger()
+    RankZeroOperator tauPotential[2];                       ///< XC tau potential v_tau = dF/dtau (meta-GGA only); [0] total or alpha, [1] beta
+    RankZeroOperator tauOperator[2];                        ///< Meta-GGA operator -1/2 div(v_tau grad), added in apply()/dagger(); [0] total or alpha, [1] beta
     std::shared_ptr<mrcpp::FunctionTree<3>> v_tot{nullptr}; ///< Total XC potential
     std::shared_ptr<OrbitalVector> orbitals;                ///< External set of orbitals used to build the density
     std::unique_ptr<mrdft::MRDFT> mrdft;                    ///< External XC functional to be used

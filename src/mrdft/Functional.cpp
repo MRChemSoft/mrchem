@@ -105,10 +105,11 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
     int xclib_inpsize = numIn();
 
     Eigen::MatrixXd xclib_inp(ncoefs, xclib_inpsize); // input for the XC library
-    // Meta-GGA (unpolarized): inp is (rho, tau) or, if XCPotentialD1 supplied grad rho built from the orbital
-    // gradients, (rho, tau, d/dx rho, d/dy rho, d/dz rho). Then that grad rho is used instead of differentiating
-    // rho, so that it is consistent with tau (built from the same orbital gradients).
-    const bool orbital_grad_rho = isMetaGGA() && !isSpin() && static_cast<int>(inp.size()) >= spinsize + 4;
+    // Meta-GGA: inp is (rho_s, tau_s) or, if XCPotentialD1 supplied grad rho built from the orbital gradients,
+    // (rho_s, tau_s, d/dx rho_s, d/dy rho_s, d/dz rho_s), each group ordered by channel s (unpolarized: rho, tau,
+    // grad rho; polarized: rho_a, rho_b, tau_a, tau_b, grad rho_a, grad rho_b). Then that grad rho is used instead
+    // of differentiating rho, so that it is consistent with tau (built from the same orbital gradients).
+    const bool orbital_grad_rho = isMetaGGA() && static_cast<int>(inp.size()) >= spinsize + 4;
     double *coef = node.getCoefs();
 
     // Derivative calculators, built once per call
@@ -134,7 +135,7 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
             for (int d = 0; d < 3; d++) {
                 node.attachCoefs(xclib_inp.col(spinsize + 3 * i + d).data());
                 if (orbital_grad_rho) {
-                    mrcpp::FunctionTree<3> *grad_d = std::get<1>(inp[spinsize + 1 + d]);
+                    mrcpp::FunctionTree<3> *grad_d = std::get<1>(inp[2 * spinsize + 3 * i + d]);
                     const double *grad_coefs = grad_d->getNode(nodeIdx).getCoefs(); // getNode() locks: call it once, not per coefficient
                     for (int j = 0; j < ncoefs; j++) xclib_inp(j, spinsize + 3 * i + d) = grad_coefs[j];
                 } else {
@@ -148,7 +149,7 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
         }
         if (isMetaGGA()) {
             int tau_col = spinsize * 4 + i;
-            int tau_input_index = spinsize;
+            int tau_input_index = spinsize + i;
 
             if (tau_input_index >= static_cast<int>(inp.size())) {
                 MSG_ABORT("Functional::makepot: tau input not found in FunctionTreeVector for meta-GGA.\n");
@@ -169,32 +170,39 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
         }
     }
 
-    // Meta-GGA input columns: 0 rho, 1-3 grad rho, 4 tau.
-    // 1) Clamp tau >= tau_W (1 + 1e-10), tau_W = |grad rho|^2 / (8 rho): numerical noise can violate tau >= tau_W.
+    // Meta-GGA input columns for channel s (n = spinsize channels): s rho_s, n + 3 s + (0-2) grad rho_s, 4 n + s tau_s
+    // (unpolarized: 0 rho, 1-3 grad rho, 4 tau). Applied per channel s with rho_s > 0:
+    // 1) Clamp tau_s >= tau_W,s (1 + 1e-10), tau_W,s = |grad rho_s|^2 / (8 rho_s): numerical noise can violate tau >= tau_W.
     //    The 1e-10 margin keeps Libxc's min(tau_W/tau, 1) on one derivative branch.
     // 2) Smooth lower cutoff (c = lower_tau_cutoff), tau_c = c tau_unif, tau_unif = 3/10 (3 pi^2)^(2/3) rho^(5/3):
     //    tau_eff = tau_c + tau^2 / (4 tau_c) where tau < 2 tau_c, otherwise tau. Keeps v_tau bounded where tau -> 0
     //    at finite rho (e.g. the H2 bond midpoint). The chain rule is applied to the potentials after evaluate().
-    std::vector<double> smooth_x;  // x = tau/tau_c at points with x < 2, else -1 (not smoothed)
+    //    Polarized: tau_unif,s = tau_unif(2 rho_s) / 2 (spin scaling), i.e. tau_unif(n rho_s) / n for both cases,
+    //    so a closed shell (rho_s = rho/2, tau_s = tau/2) gets x and tau_eff,s = tau_eff/2 as in the unpolarized case.
+    std::vector<double> smooth_x;  // x = tau_s/tau_c at points with x < 2, else -1 (not smoothed); index s * ncoefs + j
     std::vector<double> smooth_tc; // tau_c at those points
-    if (isMetaGGA() && !isSpin()) {
+    if (isMetaGGA()) {
         if (lower_tau_cutoff > 0.0) {
-            smooth_x.assign(ncoefs, -1.0);
-            smooth_tc.assign(ncoefs, 0.0);
+            smooth_x.assign(spinsize * ncoefs, -1.0);
+            smooth_tc.assign(spinsize * ncoefs, 0.0);
         }
-        for (int j = 0; j < ncoefs; j++) {
-            double rho = xclib_inp(j, 0);
-            if (rho <= 0.0) continue;
-            double g2 = xclib_inp(j, 1) * xclib_inp(j, 1) + xclib_inp(j, 2) * xclib_inp(j, 2) + xclib_inp(j, 3) * xclib_inp(j, 3);
-            double tau_min = g2 / (8.0 * rho) * (1.0 + 1.0e-10);
-            if (xclib_inp(j, 4) < tau_min) xclib_inp(j, 4) = tau_min;
-            if (lower_tau_cutoff > 0.0) {
-                double tau_c = lower_tau_cutoff * 2.871234000188191 * std::pow(rho, 5.0 / 3.0);
-                double tau = xclib_inp(j, 4);
-                if (tau < 2.0 * tau_c) {
-                    smooth_x[j] = tau / tau_c;
-                    smooth_tc[j] = tau_c;
-                    xclib_inp(j, 4) = tau_c + tau * tau / (4.0 * tau_c);
+        for (int s = 0; s < spinsize; s++) {
+            const int g_col = spinsize + 3 * s;
+            const int tau_col = 4 * spinsize + s;
+            for (int j = 0; j < ncoefs; j++) {
+                double rho = xclib_inp(j, s);
+                if (rho <= 0.0) continue;
+                double g2 = xclib_inp(j, g_col) * xclib_inp(j, g_col) + xclib_inp(j, g_col + 1) * xclib_inp(j, g_col + 1) + xclib_inp(j, g_col + 2) * xclib_inp(j, g_col + 2);
+                double tau_min = g2 / (8.0 * rho) * (1.0 + 1.0e-10);
+                if (xclib_inp(j, tau_col) < tau_min) xclib_inp(j, tau_col) = tau_min;
+                if (lower_tau_cutoff > 0.0) {
+                    double tau_c = lower_tau_cutoff * 2.871234000188191 * std::pow(spinsize * rho, 5.0 / 3.0) / spinsize;
+                    double tau = xclib_inp(j, tau_col);
+                    if (tau < 2.0 * tau_c) {
+                        smooth_x[s * ncoefs + j] = tau / tau_c;
+                        smooth_tc[s * ncoefs + j] = tau_c;
+                        xclib_inp(j, tau_col) = tau_c + tau * tau / (4.0 * tau_c);
+                    }
                 }
             }
         }
@@ -203,26 +211,45 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
     // send rho, grad rho (and tau) to the XC library
     Eigen::MatrixXd xc_out = Functional::evaluate(xclib_inp);
 
-    // Chain rule for the smooth cutoff (unpolarized meta-GGA output columns: 0 f, 1 dF/drho,
-    // 2-4 dF/d(grad rho), 5 dF/dtau): with tau_eff(rho, tau),
+    // Chain rule for the smooth cutoff (meta-GGA output columns: 0 f, 1 + s dF/drho_s, 1 + n + 3 s + (0-2)
+    // dF/d(grad rho_s), 1 + 4 n + s dF/dtau_s; unpolarized: 0 f, 1 dF/drho, 2-4 dF/d(grad rho), 5 dF/dtau):
+    // with tau_eff(rho_s, tau_s),
     //   v_tau = dF/dtau_eff * x/2,   v_rho += dF/dtau_eff * (1 - x^2/4) * (5/3) tau_c / rho.
     if (!smooth_x.empty()) {
-        for (int j = 0; j < ncoefs; j++) {
-            double x = smooth_x[j];
-            if (x < 0.0) continue;
-            double rho = xclib_inp(j, 0);
-            double f_tau = xc_out(j, 5);
-            xc_out(j, 1) += f_tau * (1.0 - 0.25 * x * x) * (5.0 / 3.0) * smooth_tc[j] / rho;
-            xc_out(j, 5) = f_tau * 0.5 * x;
+        for (int s = 0; s < spinsize; s++) {
+            const int vtau_col = 1 + 4 * spinsize + s;
+            for (int j = 0; j < ncoefs; j++) {
+                double x = smooth_x[s * ncoefs + j];
+                if (x < 0.0) continue;
+                double rho = xclib_inp(j, s);
+                double f_tau = xc_out(j, vtau_col);
+                xc_out(j, 1 + s) += f_tau * (1.0 - 0.25 * x * x) * (5.0 / 3.0) * smooth_tc[s * ncoefs + j] / rho;
+                xc_out(j, vtau_col) = f_tau * 0.5 * x;
+            }
         }
     }
 
     // Meta-GGA: screen the low-density tail, where the functional is evaluated on numerical
     // noise (rho < 1e-15 gave v_tau ~ 1e10-1e24 and SCF divergence). Rows are grid points.
-    if (isMetaGGA() && !isSpin()) {
+    // Polarized: zero the row where rho_a + rho_b < rho_min, and in addition the potentials of channel s
+    // (v_rho_s, dF/d(grad rho_s), v_tau_s) where 2 rho_s < rho_min (spin-scaled: a closed shell is screened
+    // as in the unpolarized case). The energy density is only screened by the total density.
+    if (isMetaGGA()) {
         const double rho_min = std::max(this->cutoff, 1.0e-10);
         for (int j = 0; j < ncoefs; j++) {
-            if (xclib_inp(j, 0) < rho_min) xc_out.row(j).setZero();
+            double rho_tot = 0.0;
+            for (int s = 0; s < spinsize; s++) rho_tot += xclib_inp(j, s);
+            if (rho_tot < rho_min) {
+                xc_out.row(j).setZero();
+                continue;
+            }
+            if (!isSpin()) continue;
+            for (int s = 0; s < spinsize; s++) {
+                if (spinsize * xclib_inp(j, s) >= rho_min) continue;
+                xc_out(j, 1 + s) = 0.0;
+                for (int d = 0; d < 3; d++) xc_out(j, 1 + spinsize + 3 * s + d) = 0.0;
+                xc_out(j, 1 + 4 * spinsize + s) = 0.0;
+            }
         }
     }
 
@@ -276,7 +303,8 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
     // f_xc         : out[0] = inp[0]
     // df_xc/drho_a : out[1] = inp[1] - div(inp[3,4,5])
     // df_xc/drho_b : out[2] = inp[2] - div(inp[6,7,8])
-    // Meta-GGA (unpolarized) has the GGA layout in columns 0-4, plus v_tau = dF/dtau in column 5 (-> xcNodes[2])
+    // Meta-GGA has the GGA layout in columns 0 .. 3 n, plus v_tau_s = dF/dtau_s in column 1 + 4 n + s
+    // (-> xcNodes[1 + n + s]; unpolarized: column 5 -> xcNodes[2])
     int xc_outsize = densityChannels() + 1;
     for (int i = 0; i < xc_outsize; i++) {
         // from cv to node values
@@ -298,12 +326,15 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
         }
     }
     if (isMetaGGA()) {
-        if (xcNodes.size() < 3) MSG_ABORT("Functional::makepot: meta-GGA output vector too small for tau potential.");
-        node.attachCoefs(Ctrout.col(5).data());
-        node.cvTransform(mrcpp::Backward);
-        node.mwTransform(mrcpp::Compression);
-        for (int j = 0; j < ncoefs; j++) xcNodes[2]->getCoefs()[j] = Ctrout(j, 5);
-        xcNodes[2]->setHasCoefs();
+        if (static_cast<int>(xcNodes.size()) < xc_outsize + spinsize) MSG_ABORT("Functional::makepot: meta-GGA output vector too small for tau potential.");
+        for (int s = 0; s < spinsize; s++) {
+            const int vtau_col = 1 + 4 * spinsize + s;
+            node.attachCoefs(Ctrout.col(vtau_col).data());
+            node.cvTransform(mrcpp::Backward);
+            node.mwTransform(mrcpp::Compression);
+            for (int j = 0; j < ncoefs; j++) xcNodes[xc_outsize + s]->getCoefs()[j] = Ctrout(j, vtau_col);
+            xcNodes[xc_outsize + s]->setHasCoefs();
+        }
     }
     node.attachCoefs(coef); // reestablish the original link (for proper destructor behaviour)
 }

@@ -99,11 +99,12 @@ public:
      *  \frac{\partial F_{xc}}{\partial \gamma^{\beta  \beta }}
      *  \right) \f$
      *
-     * Meta-GGA (unpolarized) output, one tree per entry of xcNodes:
+     * Meta-GGA output, one tree per entry of xcNodes (n = number of density channels, 1 or 2):
      *  - xcNodes[0]: energy density (not distributed; the energy is summed directly in MRDFT)
-     *  - xcNodes[1]: \f$ v_{xc} = \partial F/\partial\rho - \nabla\cdot(\partial F/\partial\nabla\rho) \f$
-     *  - xcNodes[2]: \f$ v_\tau = \partial F/\partial\tau \f$
-     * The input is (rho, tau) or (rho, tau, grad rho (3 trees built from the orbital gradients));
+     *  - xcNodes[1 .. n]: \f$ v_{xc,s} = \partial F/\partial\rho_s - \nabla\cdot(\partial F/\partial\nabla\rho_s) \f$
+     *  - xcNodes[1 + n + s]: \f$ v_{\tau,s} = \partial F/\partial\tau_s \f$
+     * The input is (rho_s, tau_s) or (rho_s, tau_s, grad rho_s (3 n trees built from the orbital gradients)),
+     * each group ordered by channel s (unpolarized: rho, tau, grad rho; polarized: alpha before beta);
      * the divergence uses the node-local derivOp (bandwidth 0 required).
      *
      * @param[in] inp Input values

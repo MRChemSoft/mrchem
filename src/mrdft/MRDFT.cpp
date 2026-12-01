@@ -61,10 +61,15 @@ namespace mrdft {
  * out_vec[1] = v_xc_a (XC alpha potential)
  * out_vec[2] = v_xc_b (XC beta potential)
  *
- * Meta-GGA (spin-restricted only):
+ * Meta-GGA, spin-restricted:
  * out_vec[0] = f_xc (XC energy density)
  * out_vec[1] = v_xc (XC potential, including -div(dF/d(grad rho)))
  * out_vec[2] = v_tau = dF/dtau
+ *
+ * Meta-GGA, spin-polarized:
+ * out_vec[0] = f_xc
+ * out_vec[1] = v_xc_a, out_vec[2] = v_xc_b
+ * out_vec[3] = v_tau_a = dF/dtau_a, out_vec[4] = v_tau_b = dF/dtau_b
  */
 mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) {
     grid().unify(inp);
@@ -73,8 +78,8 @@ mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) 
     // Note: we do not need to make the complete energy density (PotVec[0]) for each mpi,
     //       instead we compute the energy directly.
     mrcpp::Timer t_post;
-    int potvecSize = 2; // this size includes PotVec[0], which is not used
-    if (functional().isSpin() or functional().isMetaGGA()) potvecSize = 3; // spin: v_xc_a, v_xc_b; meta-GGA: v_xc, v_tau
+    // this size includes PotVec[0], which is not used: one v_xc per density channel, plus one v_tau per channel for meta-GGA
+    int potvecSize = 1 + functional().densityChannels() * (functional().isMetaGGA() ? 2 : 1);
     mrcpp::FunctionTreeVector<3> PotVec = grid().generate(potvecSize);
     int nNodes = grid().size();
     // parallelization of loop both with omp (pragma omp for) and
