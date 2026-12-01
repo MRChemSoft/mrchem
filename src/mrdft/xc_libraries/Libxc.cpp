@@ -258,18 +258,63 @@ void Libxc::callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out, int nP
             case XC_FAMILY_HYB_MGGA:
                 if (spin) {
                     // Input:
-                    // row 0 : rho_a
-                    // row 1 : rho_b
-                    // row 2 : drho_a / dx
-                    // row 3 : drho_b / dx
-                    // row 4 : drho_a / dy
-                    // row 5 : drho_b / dy
-                    // row 6 : drho_a / dz
-                    // row 7 : drho_b / dz
-                    // row 8 : tau_a
-                    // row 9 : tau_b
+                    // row 0     : rho_a
+                    // row 1     : rho_b
+                    // rows 2-4  : drho_a / dx, dy, dz
+                    // rows 5-7  : drho_b / dx, dy, dz
+                    // row 8     : tau_a
+                    // row 9     : tau_b
+                    // Output: as spin-polarized GGA (rows 0-8), plus row 9 dF/dtau_a and row 10 dF/dtau_b.
+                    // Libxc polarized arrays hold (a, b) resp. sigma (aa, ab, bb) consecutively for each point.
+                    Eigen::MatrixXd rho   = Eigen::MatrixXd::Zero(2, nPts);
+                    exc   = Eigen::MatrixXd::Zero(1, nPts);
+                    vxc   = Eigen::MatrixXd::Zero(2, nPts);
+                    sxc   = Eigen::MatrixXd::Zero(3, nPts);
+                    sigma = Eigen::MatrixXd::Zero(3, nPts);
+                    Eigen::MatrixXd tau  = Eigen::MatrixXd::Zero(2, nPts);
+                    Eigen::MatrixXd vtau = Eigen::MatrixXd::Zero(2, nPts);
+                    // Laplacian is not supported: pass zeros (two values per point when polarized)
+                    Eigen::MatrixXd lapl  = Eigen::MatrixXd::Zero(2, nPts);
+                    Eigen::MatrixXd vlapl = Eigen::MatrixXd::Zero(2, nPts);
 
-                    MSG_ABORT("Spin-polarized meta-GGA not supported in Functional::evaluate_data.");
+                    for (int j = 0; j < nPts; j++) {
+                        rho(0, j) = inp(0, j);
+                        rho(1, j) = inp(1, j);
+                        sigma(0, j) = inp(2, j) * inp(2, j) + inp(3, j) * inp(3, j) + inp(4, j) * inp(4, j);
+                        sigma(1, j) = inp(2, j) * inp(5, j) + inp(3, j) * inp(6, j) + inp(4, j) * inp(7, j);
+                        sigma(2, j) = inp(5, j) * inp(5, j) + inp(6, j) * inp(6, j) + inp(7, j) * inp(7, j);
+                        tau(0, j) = inp(8, j);
+                        tau(1, j) = inp(9, j);
+                    }
+
+                    xc_mgga_exc_vxc(libxc_objects[i], nPts,
+                                    rho.data(), sigma.data(),
+                                    lapl.data(),  // TODO: laplacian (zero)
+                                    tau.data(),
+                                    exc.data(),
+                                    vxc.data(),
+                                    sxc.data(),
+                                    vlapl.data(), // v_laplacian (ignored)
+                                    vtau.data());
+
+                    for (int j = 0; j < nPts; ++j) {
+                        // clang-format off
+                        // Libxc energy density is per particle, multiply by rho = rho_a + rho_b
+                        out(0, j) += exc(0, j) * libxc_coefs[i] * (inp(0, j) + inp(1, j));
+                        out(1, j) += vxc(0, j) * libxc_coefs[i];
+                        out(2, j) += vxc(1, j) * libxc_coefs[i];
+                        // alpha_i,     coef        * ( 2 * vaa       * grad_a_i  + vab       * grad_b_i ), i = x, y, z
+                        out(3, j) += libxc_coefs[i] * ( 2 * sxc(0, j) * inp(2, j) + sxc(1, j) * inp(5, j) );
+                        out(4, j) += libxc_coefs[i] * ( 2 * sxc(0, j) * inp(3, j) + sxc(1, j) * inp(6, j) );
+                        out(5, j) += libxc_coefs[i] * ( 2 * sxc(0, j) * inp(4, j) + sxc(1, j) * inp(7, j) );
+                        // beta_i,       coef       * ( 2 * vbb       * grad_b_i  + vab       * grad_a_i ), i = x, y, z
+                        out(6, j) += libxc_coefs[i] * ( 2 * sxc(2, j) * inp(5, j) + sxc(1, j) * inp(2, j) );
+                        out(7, j) += libxc_coefs[i] * ( 2 * sxc(2, j) * inp(6, j) + sxc(1, j) * inp(3, j) );
+                        out(8, j) += libxc_coefs[i] * ( 2 * sxc(2, j) * inp(7, j) + sxc(1, j) * inp(4, j) );
+                        out(9, j)  += vtau(0, j) * libxc_coefs[i];
+                        out(10, j) += vtau(1, j) * libxc_coefs[i];
+                        // clang-format on
+                    }
                 } else {
                     // Input:
                     // row 0 : rho
