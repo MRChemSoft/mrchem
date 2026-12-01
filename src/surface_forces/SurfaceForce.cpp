@@ -303,9 +303,9 @@ Eigen::MatrixXd surface_forces(mrchem::Molecule &mol, mrchem::OrbitalVector &Phi
     int order = 0;
     auto json_xcfunc = json_fock["xc_operator"]["xc_functional"];
     bool xc_spin = json_xcfunc["spin"];
+    std::string xc_lib = json_fock.value("xc_library", "auto");
     auto xc_cutoff = json_xcfunc["cutoff"];
     auto xc_funcs = json_xcfunc["functionals"];
-    auto xc_lib = json_fock["xc_library"];
     auto xc_order = order + 1;
     auto funcVectorShared = std::make_shared<OrbitalVector>(Phi);
 

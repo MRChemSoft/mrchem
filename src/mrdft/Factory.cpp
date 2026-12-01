@@ -43,37 +43,42 @@
 
 namespace mrdft {
 
+namespace {
+
+/**
+ * The only place where the compiled-in XC libraries are selected.
+ * Returns nullptr if the library is not compiled in or the name is unknown.
+ */
+std::unique_ptr<XCLib> makeXCLib(const std::string &name, bool spin) {
+    if (name == "xcfun" || name == "auto") {
+#ifndef DISABLE_XCFUN
+        return std::make_unique<XCFun>(spin);
+#endif
+    }
+    if (name == "libxc" || name == "auto") {
+#ifndef DISABLE_LIBXC
+        return std::make_unique<Libxc>(spin);
+#endif
+    }
+    return nullptr; // XCFun first, then Libxc for "auto"
+}
+
+} // namespace
+
 Factory::Factory(const mrcpp::MultiResolutionAnalysis<3> &MRA, bool spin, const std::string &xclibname)
         : spin(spin), mra(MRA) {
-    if (xclibname == "xcfun") {
-#ifdef DISABLE_XCFUN
-        MSG_ABORT("XCFun support disabled during compilation!");
-#else
-        xclib = std::make_unique<XCFun>(spin);
-#endif
-    } else if (xclibname == "libxc") {
-#ifdef DISABLE_LIBXC
-        MSG_ABORT("LibXC support disabled during compilation!");
-#else
-        xclib = std::make_unique<Libxc>(spin);
-#endif
-    } else if (xclibname == "auto") {
-#ifndef DISABLE_XCFUN
-        xclib = std::make_unique<XCFun>(spin);
-#else
-#ifndef DISABLE_LIBXC
-        xclib = std::make_unique<Libxc>(spin);
-#else
-        MSG_ABORT("No XC library compiled in. DFT, and the sad/nao initial guesses (also for Hartree-Fock), need XCFun or Libxc; use guess_type gto or core (not possible with pseudopotentials, which always use the nao guess).");
-#endif
-#endif
-    } else {
+    xclib = makeXCLib(xclibname, spin);
+    if (xclib == nullptr) { // library not compiled in, or unknown name
+        if (xclibname == "xcfun") MSG_ABORT("XCFun support disabled during compilation!");
+        if (xclibname == "libxc") MSG_ABORT("LibXC support disabled during compilation!");
+        if (xclibname == "auto") MSG_ABORT("No XC library compiled in. DFT, and the sad/nao initial guesses (also for Hartree-Fock), need XCFun or Libxc; use guess_type gto or core (not possible with pseudopotentials, which always use the nao guess).");
         MSG_ABORT("Unknown xc_library '" << xclibname << "' (use auto, xcfun or libxc)");
     }
 }
 
-std::string Factory::getXCLibName() const {
-    return xclib->name();
+std::string Factory::resolveXCLibName(const std::string &name) {
+    auto lib = makeXCLib(name, false);
+    return (lib == nullptr) ? "none" : lib->name();
 }
 
 void Factory::setFunctional(const std::string &name, double c) {
@@ -97,9 +102,8 @@ std::unique_ptr<MRDFT> Factory::build() {
 
     // Init MW derivative
     // makepot() differentiates node by node (DerivativeCalculator::calcNode), which is only valid for a
-    // bandwidth-0 operator. ABGV(0,0) is the only one.
-    if (diff_s != "abgv_00") MSG_ABORT("Factory::build: the XC derivative must be abgv_00, got '" << diff_s << "'");
-    diff_p = std::make_shared<mrcpp::ABGVOperator<3>>(mra, 0.0, 0.0);
+    // bandwidth-0 operator. ABGV(0,0) is the only one, so it is fixed here.
+    auto diff_p = std::make_shared<mrcpp::ABGVOperator<3>>(mra, 0.0, 0.0);
 
     // Init XC functional
     std::unique_ptr<Functional> func_p{nullptr};
@@ -109,7 +113,6 @@ std::unique_ptr<MRDFT> Factory::build() {
         func_p = std::make_unique<LDA>(order, spin, xclib);
     else
         MSG_ABORT("Case not handled");
-    if (func_p == nullptr) MSG_ABORT("Invalid functional type");
     func_p->setDerivOp(diff_p);
     func_p->setLogGradient(log_grad);
     func_p->setDensityCutoff(cutoff);
