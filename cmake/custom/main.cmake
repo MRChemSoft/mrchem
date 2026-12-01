@@ -81,9 +81,6 @@ set(CMAKE_BUILD_TYPE ${_build_type})
 # XCFun and LibXC are optional. src/CMakeLists.txt links ${XCFUN_LIBRARY} and ${LIBXC_LIBRARY},
 # src/mrdft/xc_libraries and tests/ check ENABLE_XCFUN / ENABLE_LIBXC, and the code checks
 # DISABLE_XCFUN / DISABLE_LIBXC.
-if(TARGET xcfun AND NOT TARGET XCFun::xcfun)
-  add_library(XCFun::xcfun ALIAS xcfun)
-endif()
 if(TARGET XCFun::xcfun)
   set(XCFUN_LIBRARY XCFun::xcfun)
   set(ENABLE_XCFUN ON)
