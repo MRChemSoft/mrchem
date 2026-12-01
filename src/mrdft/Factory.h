@@ -102,7 +102,7 @@ private:
     int order{1};                  ///< Order of the functional derivatives (1: potential, 2: response, ...)
     bool spin{false};              ///< If true, perform unrestricted calculations
     bool gamma{false};             ///< If true, use gamma-type derivatives (gradient squared) instead of explicit components
-    bool log_grad{false};          ///< Toggle for using logarithmic gradient transformations (currently unused, see Functional::log_grad)
+    bool log_grad{false};          ///< Toggle for using logarithmic gradient transformations (used by meta-GGA functionals)
     double cutoff{-1.0};           ///< Density threshold; values below this are set to 0
 
     const mrcpp::MultiResolutionAnalysis<3> mra; ///< @brief Copy of the 3D Multi-Resolution Analysis grid structure
