@@ -23,12 +23,15 @@
  * <https://mrchem.readthedocs.io/>
  */
 
+#include <algorithm>
+
 #include "Libxc.h"
 #include <MRCPP/Printer>
+
 namespace mrdft {
 
-void Libxc::mapFunctionalName(std::string name, std::vector<int> &ids, std::vector<double> &coefs, double &customExx) {
-    customExx = 0.0; // Allows for hard coded exact exchange
+void Libxc::mapFunctionalName(std::string name, std::vector<int> &ids, std::vector<double> &coefs, double &custom_exx) {
+    custom_exx = 0.0; // Allows for hard coded exact exchange
     // ensure name is upper case
     std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return std::toupper(c); });
 
