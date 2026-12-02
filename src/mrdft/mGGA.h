@@ -56,7 +56,6 @@ public:
     bool isGGA() const override { return false; }
     bool isMetaGGA() const override { return true; }
 
-    int numOut() const override { return xclib->getnOut(); } ///< @brief Number of raw outputs provided by the xc backend
     bool usesGradients() const override { return true; }     ///< @brief Meta-GGA requires density gradients
 };
 

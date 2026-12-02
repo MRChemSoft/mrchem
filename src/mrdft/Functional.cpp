@@ -29,10 +29,13 @@
 
 namespace mrdft {
 
+namespace {
+constexpr int xc_ref_txt_width = 75; ///< Max line width of the XC references printed in the output
+} // namespace
+
 void Functional::print_functional_references() const {
     if (mrcpp::mpi::world_rank != 0) return;
-    int outfile_txt_width = 75;
-    xclib->printFunctionalReference(outfile_txt_width);
+    xclib->printFunctionalReference(xc_ref_txt_width);
     if (isMetaGGA()) println(0, " Meta-GGA lower tau cutoff (relative to tau_unif): " << lower_tau_cutoff);
 }
 
@@ -47,23 +50,22 @@ void Functional::evaluate_data(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out)
     // could also return functional data object
     int nInp = numIn();
     int nOut = numOut();
-    size_t nPts = inp.cols();
     if (nInp != inp.rows()) {
-        std::ostringstream oss;
-        oss << "Invalid input: expected matrix with " << nInp << " rows, got " << inp.rows() << "!\n";
-        MSG_ABORT(oss.str());
+      std::ostringstream oss;
+      oss << "Invalid input: expected matrix with " << nInp << " rows, got " << inp.rows() << "!\n";
+      MSG_ABORT(oss.str());
     }
     if (nOut != out.rows()) {
-        std::ostringstream oss;
-        oss << "Invalid output: expected matrix with " << nOut << " rows, got " << out.rows() << "!\n";
-        MSG_ABORT(oss.str());
+      std::ostringstream oss;
+      oss << "Invalid output: expected matrix with " << nOut << " rows, got " << out.rows() << "!\n";
+      MSG_ABORT(oss.str());
     }
     out.setZero();
 
-    xclib->callLibEval(inp, out, nPts);
+    xclib->callLibEval(inp, out);
 }
 
-Eigen::MatrixXd Functional::evaluate(Eigen::MatrixXd &inp) const {
+Eigen::MatrixXd Functional::evaluate(const Eigen::MatrixXd &inp) const {
     // For efficiency: transpose inp and out matrices
     // NB: the data is stored column major, i.e. two consecutive points of for example energy density are not consecutive in memory.
     // That means that we cannot extract the energy density data with out.row(0).data() for example.
@@ -73,7 +75,7 @@ Eigen::MatrixXd Functional::evaluate(Eigen::MatrixXd &inp) const {
     return out_trans.transpose();
 }
 
-Eigen::MatrixXd Functional::contract(Eigen::MatrixXd &xc_data, Eigen::MatrixXd &d_data) const {
+Eigen::MatrixXd Functional::contract(const Eigen::MatrixXd &xc_data, const Eigen::MatrixXd &d_data) const {
     auto nPts = xc_data.rows();
     auto nFcs = getCtrOutputLength();
     Eigen::MatrixXd out_data = Eigen::MatrixXd::Zero(nPts, nFcs);
@@ -94,7 +96,7 @@ Eigen::MatrixXd Functional::contract(Eigen::MatrixXd &xc_data, Eigen::MatrixXd &
     return out_data;
 }
 
-void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::FunctionNode<3> *> xcNodes) const {
+void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vector<mrcpp::FunctionNode<3> *> &xcNodes) const {
     if (this->log_grad) { MSG_ERROR("log_grad not implemented"); } // see Functional::log_grad
 
     mrcpp::NodeIndex<3> nodeIdx = xcNodes[0]->getNodeIndex();
@@ -112,7 +114,7 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
     const bool orbital_grad_rho = isMetaGGA() && static_cast<int>(inp.size()) >= spinsize + 4;
     double *coef = node.getCoefs();
 
-    // Derivative calculators, built once per call
+    // Derivative calculators and scratch node, built once per call (DerivativeCalculator::calcNode does not depend on the tree)
     std::unique_ptr<mrcpp::DerivativeCalculator<3>> derivcalcs[3];
     std::unique_ptr<mrcpp::MWNode<3>> noded;
     if (usesGradients()) {
@@ -123,10 +125,11 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
     for (int i = 0; i < spinsize; i++) {
         // make cv representation of density
         mrcpp::FunctionTree<3> *rho = std::get<1>(inp[i]);
-        auto &rhoNode = rho->getNode(nodeIdx);
+        auto &rhoNode = rho->getNode(nodeIdx); // getNode() locks: call it once, not per coefficient
+        const double *rho_coefs = rhoNode.getCoefs();
         // we link into the node, in order to be able to do a mwtransform without copying the data back and forth
         node.attachCoefs(xclib_inp.col(i).data());
-        for (int j = 0; j < ncoefs; j++) xclib_inp(j, i) = rhoNode.getCoefs()[j];
+        for (int j = 0; j < ncoefs; j++) xclib_inp(j, i) = rho_coefs[j];
         node.mwTransform(mrcpp::Reconstruction);
         node.cvTransform(mrcpp::Forward);
 
@@ -140,7 +143,7 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
                     for (int j = 0; j < ncoefs; j++) xclib_inp(j, spinsize + 3 * i + d) = grad_coefs[j];
                 } else {
                     // derive rho and put result into xclib_inp aka node
-                    derivcalcs[d]->calcNode(rho->getNode(nodeIdx), node);
+                    derivcalcs[d]->calcNode(rhoNode, node);
                 }
                 // make cv representation of gradient of density
                 node.mwTransform(mrcpp::Reconstruction);
@@ -276,8 +279,9 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
             // make cv representation of density
             mrcpp::FunctionTree<3> *rho = std::get<1>(inp[i + spinsize]);
             // we link into the node, in order to be able to do a mwtransform without copying the data back and forth
+            auto &rhoNode = rho->getNode(nodeIdx); // getNode() locks: call it once, not per coefficient
+            const double *rho_coefs = rhoNode.getCoefs();
             node.attachCoefs(d_data.col(i).data());
-            const double *rho_coefs = rho->getNode(nodeIdx).getCoefs(); // getNode() locks: call it once, not per coefficient
             for (int j = 0; j < ncoefs; j++) d_data(j, i) = rho_coefs[j];
             node.mwTransform(mrcpp::Reconstruction);
             node.cvTransform(mrcpp::Forward);
@@ -285,7 +289,7 @@ void Functional::makepot(mrcpp::FunctionTreeVector<3> &inp, std::vector<mrcpp::F
                 // make gradient of input
                 for (int d = 0; d < 3; d++) {
                     node.attachCoefs(d_data.col(ctrsize + 3 * i + d).data());
-                    derivcalcs[d]->calcNode(rho->getNode(nodeIdx), node);
+                    derivcalcs[d]->calcNode(rhoNode, node);
                     // make cv representation of gradient of density
                     node.mwTransform(mrcpp::Reconstruction);
                     node.cvTransform(mrcpp::Forward);

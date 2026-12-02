@@ -275,22 +275,11 @@ libraries, chosen with the keyword ``xc_library``:
  * ``libxc``: use LibXC. Only energies and potentials are available, so
    response (property) calculations require XCFun.
 
-The library actually used is printed in the SAD and NAO initial guess sections
-of the output; other sections print the input value. If the chosen library was
+The library actually used is printed in the output. If the chosen library was
 not compiled in, the program aborts. The keyword ``density_cutoff`` is passed
 to the XC library: XCFun skips grid points where the density is below the
 cutoff, while LibXC uses it as its density threshold (values :math:`\leq 0`
 mean LibXC's built-in default). The default is ``1e-11``.
-
-The derivative used to compute the density gradients in GGA functionals can be
-set in the ``Derivatives`` section, but only ``abgv_00`` is supported (and is
-the default), because the XC potential is built node by node:
-
-.. code-block:: bash
-
-    Derivatives {
-      dft = abgv_00
-    }
 
 Exchange-correlation Functionals
 ++++++++++++++++++++++++++++++++

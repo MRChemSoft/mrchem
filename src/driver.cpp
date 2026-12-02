@@ -109,6 +109,16 @@ using PoissonOperator_p = std::shared_ptr<mrcpp::PoissonOperator>;
 
 extern mrcpp::MultiResolutionAnalysis<3> *mrchem::MRA;
 
+namespace {
+/** @brief Print the XC references only once per run, since both SCF and response build an XC operator */
+void print_xc_references_once(mrdft::MRDFT &mrdft_p) {
+    static bool printed = false;
+    if (printed) return;
+    mrdft_p.functional().print_functional_references();
+    printed = true;
+}
+} // namespace
+
 namespace mrchem {
 namespace driver {
 
@@ -277,7 +287,7 @@ json driver::scf::run(const json &json_scf, Molecule &mol) {
     ///////////////////////////////////////////////////////////
     //////////////////   Setting XC Library  //////////////////
     ///////////////////////////////////////////////////////////
-    auto xc_lib = json_scf["fock_operator"]["xc_library"];
+    auto xc_lib = mrdft::Factory::resolveXCLibName(json_scf["fock_operator"].value("xc_library", "auto"));
 
     ///////////////////////////////////////////////////////////
     ////////////////   Building Fock Operator   ///////////////
@@ -404,8 +414,6 @@ bool driver::scf::guess_orbitals(const json &json_guess, const json &json_occ, M
     auto cube_p = json_guess["file_CUBE_p"];
     auto cube_a = json_guess["file_CUBE_a"];
     auto cube_b = json_guess["file_CUBE_b"];
-    auto xclib = json_guess["xc_library"];
-    auto cutoff = json_guess["cutoff"];
 
     int mult = mol.getMultiplicity();
     if (restricted && mult != 1) {
@@ -519,8 +527,12 @@ bool driver::scf::guess_orbitals(const json &json_guess, const json &json_occ, M
     } else if (type == "core") {
         success = initial_guess::core::setup(Phi, prec, nucs, zeta);
     } else if (type == "sad") {
+        std::string xclib = json_guess.value("xc_library", "auto");
+        double cutoff = json_guess.value("cutoff", 1.0e-11);
         success = initial_guess::sad::setup(Phi, prec, screen, nucs, xclib, cutoff, zeta);
     } else if (type == "sad_gto") {
+        std::string xclib = json_guess.value("xc_library", "auto");
+        double cutoff = json_guess.value("cutoff", 1.0e-11);
         success = initial_guess::sad::setup(Phi, prec, screen, nucs, xclib, cutoff);
     } else if (type == "gto") {
         success = initial_guess::gto::setup(Phi, prec, screen, gto_bas, gto_p, gto_a, gto_b);
@@ -537,6 +549,9 @@ bool driver::scf::guess_orbitals(const json &json_guess, const json &json_occ, M
         std::string nao_directory = "";
         if (json_guess.contains(key)) nao_directory = json_guess[key];
 
+
+        std::string xclib = json_guess.value("xc_library", "auto");
+        double cutoff = json_guess.value("cutoff", 1.0e-11);
         success = initial_guess::nao::setup(Phi, prec, nucs, nmix, alpha_mix, xclib, cutoff, nao_directory);
     } else {
         MSG_ERROR("Invalid initial guess");
@@ -559,8 +574,8 @@ bool driver::scf::guess_energy(const json &json_guess, Molecule &mol, FockBuilde
     auto external_field = json_guess["external_field"];
     auto localize = json_guess["localize"];
     auto rotate = json_guess["rotate"];
-    std::string xc_lib = json_guess["xc_library"].get<std::string>();
-    auto cutoff = json_guess["cutoff"];
+    std::string xc_lib = mrdft::Factory::resolveXCLibName(json_guess.value("xc_library", "auto"));
+    double cutoff = json_guess.value("cutoff", 1.0e-11);
 
     mrcpp::print::separator(0, '~');
     print_utils::text(0, "Calculation    ", "Compute initial energy");
@@ -1475,12 +1490,11 @@ void driver::build_fock_operator(const json &json_fock, Molecule &mol, FockBuild
         auto xc_cutoff = json_xcfunc["cutoff"];
         auto xc_funcs = json_xcfunc["functionals"];
         auto xc_order = order + 1;
-        auto xc_lib = json_fock["xc_library"];
+        std::string xc_lib = json_fock.value("xc_library", "auto");
 
         mrdft::Factory xc_factory(*MRA, xc_spin, xc_lib);
         xc_factory.setOrder(xc_order);
         xc_factory.setDensityCutoff(xc_cutoff);
-        xc_factory.setDerivative(json_xcfunc.value("derivative", std::string("abgv_00")));
         for (const auto &f : xc_funcs) {
             auto name = f["name"];
             auto coef = f["coef"];
@@ -1488,11 +1502,7 @@ void driver::build_fock_operator(const json &json_fock, Molecule &mol, FockBuild
         }
         auto mrdft_p = xc_factory.build();
 
-        static bool xc_refs_printed = false; // print the references once per run (SCF and response both build XC)
-        if (!xc_refs_printed) {
-            mrdft_p->functional().print_functional_references();
-            xc_refs_printed = true;
-        }
+        print_xc_references_once(*mrdft_p);
 
         exx = mrdft_p->functional().amountEXX();
 

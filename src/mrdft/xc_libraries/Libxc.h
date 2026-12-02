@@ -45,30 +45,32 @@ public:
 
     ~Libxc() override;
 
-    std::vector<xc_func_type *> libxc_objects; ///< @brief Vector of initialized Libxc functionals
-    std::vector<double> libxc_coefs;           ///< @brief Vector scaling coefficients for each functional in libxc_objects
     std::string name() const override { return "Libxc"; }
     double getAmountExx() const override;
-    double getCustomExx() const { return customExx; }
     int getnOut() const override;
 
     void setFunctional(const std::string &name, double c) override;
     void initFunctionalLibrary(bool &lda, bool &gga, bool &mgga, int order, bool gamma) override;
-    void callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out, int nPts) const override;
+    void callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out) const override;
     void printFunctionalReference(int out_txt_width) const override;
 
     void setCutoff(double cutoff) override;
 
-    double customExx{0.0};                             ///< @brief Additional exact exchange provided by mapFunctionalName for custom functionals
-    void setCustomExx(double exx) { customExx = exx; } ///< @brief Used in mapFunctionalName() to set a custom fraction of exact exchange
     /**
      * @brief Maps a functional name string (eg., "PBE0", "LDA" or "XC_LDA_X", XC_GGA_X_B88) to its corresponding Libxc IDs and scaling coefficients
      * @param[in] name        Name of the functional
      * @param[out] ids        Vector to be populated with the IDs used by Libxc
      * @param[out] coefs      Vector to be populated with the corresponding scaling coefficients
-     * @param[out] customExx  Variable for a customized exact exchange set by a pre-defined functional
+     * @param[out] custom_exx Variable for a customized exact exchange set by a pre-defined functional
      */
-    void mapFunctionalName(std::string name, std::vector<int> &ids, std::vector<double> &coefs, double &customExx);
+    static void mapFunctionalName(std::string name, std::vector<int> &ids, std::vector<double> &coefs, double &custom_exx);
+
+private:
+    std::vector<xc_func_type *> libxc_objects; ///< @brief Vector of initialized Libxc functionals
+    std::vector<double> libxc_coefs;           ///< @brief Vector scaling coefficients for each functional in libxc_objects
+    double customExx{0.0};                     ///< @brief Additional exact exchange provided by mapFunctionalName for custom functionals
+    bool is_gga{false};                        ///< @brief True if any functional is a GGA (set in initFunctionalLibrary)
+    int nOut{0};                               ///< @brief Number of output channels, set in initFunctionalLibrary (LDA: 2, spin-polarized LDA: 3, GGA: 5, spin-polarized GGA: 9)
 };
 
 } // namespace mrdft

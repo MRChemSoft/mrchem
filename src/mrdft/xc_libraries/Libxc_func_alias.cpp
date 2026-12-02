@@ -23,12 +23,15 @@
  * <https://mrchem.readthedocs.io/>
  */
 
+#include <algorithm>
+
 #include "Libxc.h"
 #include <MRCPP/Printer>
+
 namespace mrdft {
 
-void Libxc::mapFunctionalName(std::string name, std::vector<int> &ids, std::vector<double> &coefs, double &customExx) {
-    customExx = 0.0; // Allows for hard coded exact exchange
+void Libxc::mapFunctionalName(std::string name, std::vector<int> &ids, std::vector<double> &coefs, double &custom_exx) {
+    custom_exx = 0.0; // Allows for hard coded exact exchange
     // ensure name is upper case
     std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return std::toupper(c); });
 
@@ -131,13 +134,13 @@ void Libxc::mapFunctionalName(std::string name, std::vector<int> &ids, std::vect
         //  P86_FT is used, as in BP86, since it matches XCFun p86c)
         ids = {XC_LDA_X, XC_GGA_X_B88, XC_LDA_C_VWN, XC_GGA_C_P86_FT, XC_LDA_C_PZ};
         coefs = {0.08, 0.72, 1.0, 0.81, -0.81};
-        customExx = 0.20;
+        custom_exx = 0.20;
         return;
     } else if (name == "B3P86-G-XCFUN") {
         // Same as XCFun: B3P86-XCFUN but with VWN3 (VWN_RPA) local correlation
         ids = {XC_LDA_X, XC_GGA_X_B88, XC_LDA_C_VWN_RPA, XC_GGA_C_P86_FT, XC_LDA_C_PZ};
         coefs = {0.08, 0.72, 1.0, 0.81, -0.81};
-        customExx = 0.20;
+        custom_exx = 0.20;
         return;
     } else if (name == "PBE0" || name == "PBEH") {
         ids = {XC_HYB_GGA_XC_PBEH};

@@ -303,16 +303,15 @@ Eigen::MatrixXd surface_forces(mrchem::Molecule &mol, mrchem::OrbitalVector &Phi
     int order = 0;
     auto json_xcfunc = json_fock["xc_operator"]["xc_functional"];
     bool xc_spin = json_xcfunc["spin"];
+    std::string xc_lib = json_fock.value("xc_library", "auto");
     auto xc_cutoff = json_xcfunc["cutoff"];
     auto xc_funcs = json_xcfunc["functionals"];
-    auto xc_lib = json_fock["xc_library"];
     auto xc_order = order + 1;
     auto funcVectorShared = std::make_shared<OrbitalVector>(Phi);
 
     mrdft::Factory xc_factory(*MRA, xc_spin, xc_lib);
     xc_factory.setOrder(xc_order);
     xc_factory.setDensityCutoff(xc_cutoff);
-    xc_factory.setDerivative(json_xcfunc.value("derivative", std::string("abgv_00")));
     for (const auto &f : xc_funcs) {
         auto name = f["name"];
         auto coef = f["coef"];
@@ -325,7 +324,6 @@ Eigen::MatrixXd surface_forces(mrchem::Molecule &mol, mrchem::OrbitalVector &Phi
     mrdft::Factory xc_factory2(*MRA, xc_spin, xc_lib);
     xc_factory2.setOrder(xc_order);
     xc_factory2.setDensityCutoff(xc_cutoff);
-    xc_factory2.setDerivative(json_xcfunc.value("derivative", std::string("abgv_00")));
     for (const auto &f : xc_funcs) {
         auto name = f["name"];
         auto coef = f["coef"];

@@ -23,6 +23,9 @@
  * <https://mrchem.readthedocs.io/>
  */
 
+#include <cstdlib>
+#include <set>
+
 #include <MRCPP/Printer>
 
 #include "Libxc.h"
@@ -32,6 +35,7 @@ namespace mrdft {
 Libxc::~Libxc() {
     for (auto *func : libxc_objects) {
         if (func != nullptr) {
+            xc_func_end(func);
             xc_func_free(func);
         }
     }
@@ -42,9 +46,8 @@ void Libxc::setFunctional(const std::string &name, double c) {
     std::vector<double> coefs;
     double scaled_custom_exx = 0.0;
 
-    addFunctionalSpec(name, c);
     mapFunctionalName(name, ids, coefs, scaled_custom_exx);
-    this->setCustomExx(this->getCustomExx() + c * scaled_custom_exx);
+    customExx += c * scaled_custom_exx;
     xc_func_type *libxc_obj;
     for (size_t i = 0; i < ids.size(); i++) {
         libxc_obj = xc_func_alloc();
@@ -71,19 +74,17 @@ void Libxc::setCutoff(double cutoff) {
     }
 }
 
+namespace {
+
 void getFamilyType(int family_type, bool &lda, bool &gga, bool &mgga) {
     switch (family_type) {
         case XC_FAMILY_LDA:
-#ifdef XC_FAMILY_HYB_GGA
         case XC_FAMILY_HYB_LDA:
-#endif
             lda = true;
             break;
 
         case XC_FAMILY_GGA:
-#ifdef XC_FAMILY_HYB_GGA
         case XC_FAMILY_HYB_GGA:
-#endif
             gga = true;
             break;
 
@@ -97,7 +98,10 @@ void getFamilyType(int family_type, bool &lda, bool &gga, bool &mgga) {
     }
 }
 
+} // namespace
+
 void Libxc::initFunctionalLibrary(bool &lda, bool &gga, bool &mgga, int order, bool gamma) {
+    lda = false;
     gga = false;
     mgga = false;
     if (order > 1) MSG_ABORT("Libxc backend supports only energies and potentials (order <= 1); DFT response calculations require XCFun (xc_library = xcfun)");
@@ -110,6 +114,11 @@ void Libxc::initFunctionalLibrary(bool &lda, bool &gga, bool &mgga, int order, b
         // The Laplacian of the density is not computed (callLibEval passes lapl = 0)
         if (f->info->flags & XC_FLAGS_NEEDS_LAPLACIAN) MSG_ABORT("Laplacian-dependent functional " + std::string(f->info->name) + " not supported in MRChem!\n");
     }
+    lda = not(gga or mgga); // same rule as XCFun
+    is_gga = gga;
+    if (mgga) nOut = spin ? 11 : 6;
+    else if (gga) nOut = spin ? 9 : 5;
+    else nOut = spin ? 3 : 2; // LDA
 }
 
 double Libxc::getAmountExx() const {
@@ -157,23 +166,47 @@ void Libxc::printFunctionalReference(int out_txt_width) const {
     }
 }
 
-void Libxc::callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out, int nPts) const {
-    Eigen::MatrixXd exc, vxc, sxc, sigma;
+void Libxc::callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out) const {
+    const size_t nPts = inp.cols();
+
+    // The same density (and gradient) input is used for all functionals: build it once per call
+    Eigen::MatrixXd rho;
+    if (spin) {
+        rho = inp.topRows(2); // alpha_1, beta_1, alpha_2, beta_2, ..
+    } else {
+        rho = inp.row(0).transpose();
+    }
+    Eigen::MatrixXd sigma;
+    if (is_gga) {
+        if (spin) {
+            sigma.resize(3, nPts);
+            // clang-format off
+            for (size_t j = 0; j < nPts; j++) {
+                // Libxc takes in reduced gradients: up-up, up-down, down-down
+                sigma(0, j) = inp(2, j) * inp(2, j) + inp(3, j) * inp(3, j) + inp(4, j) * inp(4, j);
+                sigma(1, j) = inp(2, j) * inp(5, j) + inp(3, j) * inp(6, j) + inp(4, j) * inp(7, j);
+                sigma(2, j) = inp(5, j) * inp(5, j) + inp(6, j) * inp(6, j) + inp(7, j) * inp(7, j);
+            }
+            // clang-format on
+        } else {
+            sigma.resize(1, nPts);
+            for (size_t j = 0; j < nPts; j++) { sigma(j) = inp(1, j) * inp(1, j) + inp(2, j) * inp(2, j) + inp(3, j) * inp(3, j); }
+        }
+    }
+
+    // Libxc overwrites all entries of the output arrays (also below the density threshold), so no zero-filling is needed
+    Eigen::MatrixXd exc(1, nPts);
+    Eigen::MatrixXd vxc(spin ? 2 : 1, nPts);
+    Eigen::MatrixXd sxc;
+    if (is_gga) sxc.resize(spin ? 3 : 1, nPts);
+
     for (size_t i = 0; i < libxc_objects.size(); i++) {
         switch (libxc_objects[i]->info->family) {
             case XC_FAMILY_LDA:
             case XC_FAMILY_HYB_LDA:
+                xc_lda_exc_vxc(libxc_objects[i], nPts, rho.data(), exc.data(), vxc.data());
                 if (spin) {
-                    Eigen::MatrixXd rho = Eigen::MatrixXd::Zero(2, nPts);
-                    exc = Eigen::MatrixXd::Zero(1, nPts);
-                    vxc = Eigen::MatrixXd::Zero(2, nPts);
-                    for (int j = 0; j < nPts; j++) {
-                        // alpha_1, beta_1, alpha_2, beta_2, ..
-                        rho(0, j) = inp(0, j);
-                        rho(1, j) = inp(1, j);
-                    }
-                    xc_lda_exc_vxc(libxc_objects[i], nPts, rho.data(), exc.data(), vxc.data());
-                    for (int j = 0; j < nPts; ++j) {
+                    for (size_t j = 0; j < nPts; ++j) {
                         //    xcfun calculates actual energy density while libxc calculates
                         //    energy density per electron density
 
@@ -187,7 +220,7 @@ void Libxc::callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out, int nP
                     exc = Eigen::MatrixXd::Zero(1, nPts);
                     vxc = Eigen::MatrixXd::Zero(1, nPts);
                     xc_lda_exc_vxc(libxc_objects[i], nPts, rho.data(), exc.data(), vxc.data());
-                    for (int j = 0; j < nPts; ++j) {
+                    for (size_t j = 0; j < nPts; ++j) {
                         //    xcfun calculates actual energy density while libxc calculates
                         //    energy density per electron density
                         out(0, j) += exc(0, j) * libxc_coefs[i] * inp(0, j);
@@ -197,27 +230,9 @@ void Libxc::callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out, int nP
                 break;
             case XC_FAMILY_GGA:
             case XC_FAMILY_HYB_GGA:
+                xc_gga_exc_vxc(libxc_objects[i], nPts, rho.data(), sigma.data(), exc.data(), vxc.data(), sxc.data());
                 if (spin) {
-                    Eigen::MatrixXd rho = Eigen::MatrixXd::Zero(2, nPts);
-                    exc = Eigen::MatrixXd::Zero(1, nPts);
-                    vxc = Eigen::MatrixXd::Zero(2, nPts);
-                    sxc = Eigen::MatrixXd::Zero(3, nPts);
-                    sigma = Eigen::MatrixXd::Zero(3, nPts);
-                    for (int j = 0; j < nPts; j++) {
-                        // alpha_1, beta_1, alpha_2, beta_2, ..
-                        rho(0, j) = inp(0, j);
-                        rho(1, j) = inp(1, j);
-                    }
-                    for (int j = 0; j < nPts; j++) {
-                        // clang-format off
-                        // Libxc takes in reduced gradients: up-up, up-down, down-down
-                        sigma(0, j) = inp(2, j) * inp(2, j) + inp(3, j) * inp(3, j) + inp(4, j) * inp(4, j);
-                        sigma(1, j) = inp(2, j) * inp(5, j) + inp(3, j) * inp(6, j) + inp(4, j) * inp(7, j);
-                        sigma(2, j) = inp(5, j) * inp(5, j) + inp(6, j) * inp(6, j) + inp(7, j) * inp(7, j);
-                    }
-                    xc_gga_exc_vxc(libxc_objects[i], nPts, rho.data(), sigma.data(), exc.data(), vxc.data(), sxc.data());
-
-                    for (int j = 0; j < nPts; ++j) {
+                    for (size_t j = 0; j < nPts; ++j) {
                         //    xcfun calculates energy density per volume while libxc calculates
                         //    energy density per electron, so we multiply by the density here
                         out(0, j) += exc(0, j) * libxc_coefs[i] * (inp(0, j) + inp(1, j));
@@ -235,15 +250,7 @@ void Libxc::callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out, int nP
                         // clang-format on
                     }
                 } else {
-                    Eigen::MatrixXd rho = inp.row(0).transpose();
-                    exc = Eigen::MatrixXd::Zero(1, nPts);
-                    vxc = Eigen::MatrixXd::Zero(1, nPts);
-                    sxc = Eigen::MatrixXd::Zero(1, nPts);
-                    sigma = Eigen::MatrixXd::Zero(1, nPts);
-                    for (int j = 0; j < nPts; j++) { sigma(j) = inp(1, j) * inp(1, j) + inp(2, j) * inp(2, j) + inp(3, j) * inp(3, j); }
-                    xc_gga_exc_vxc(libxc_objects[i], nPts, rho.data(), sigma.data(), exc.data(), vxc.data(), sxc.data());
-
-                    for (int j = 0; j < nPts; ++j) {
+                    for (size_t j = 0; j < nPts; ++j) {
                         //    xcfun calculates energy density per volume while libxc calculates
                         //    energy density per electron, so we multiply by the density here
                         out(0, j) += exc(0, j) * libxc_coefs[i] * inp(0, j);
@@ -363,39 +370,13 @@ void Libxc::callLibEval(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out, int nP
                 }
                 break;
             default:
-                break;
+                MSG_ABORT("Libxc functional family not handled in MRChem!\n");
         }
     }
 }
 
 int Libxc::getnOut() const {
-    bool lda = false;
-    bool gga = false;
-    bool mgga = false;
-    for (const auto *f : libxc_objects) {
-        getFamilyType(f->info->family, lda, gga, mgga);
-    }
-    if (mgga) {
-        if (spin) {
-            return 11;
-        } else {
-            return 6;
-        }
-    } else if (gga) {
-        if (spin) {
-            return 9;
-        } else {
-            return 5;
-        }
-    } else if (lda) {
-        if (spin) {
-            return 3;
-        } else {
-            return 2;
-        }
-    }
-    MSG_ABORT("Unable to determine Libxc output length for the configured functionals!\n");
-    return 0;
+    return nOut;
 }
 
-} // mrdft
+} // namespace mrdft

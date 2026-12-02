@@ -33,8 +33,8 @@ Derivative operator
 bandwidth-0 part of the derivative operator. ``ABGVOperator`` has bandwidth 0
 only for a = b = 0, so ``abgv_00`` is the only valid choice. Other operators
 (``bspline``, ``abgv_55``) would silently drop the terms from neighbouring
-nodes. ``Factory::build()`` therefore aborts for anything but ``abgv_00``, and
-the input keyword ``Derivatives.dft`` accepts only ``abgv_00``.
+nodes. ``abgv_00`` is therefore fixed internally in ``Factory::build()`` and is
+not a user input.
 
 Meta-GGAs use a second operator, the tau derivative (``Functional::getTauDerivOp()``,
 currently fixed to ``bspline`` in ``Factory::build()``). It is applied to whole
