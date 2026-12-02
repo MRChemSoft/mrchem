@@ -308,7 +308,8 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
     // df_xc/drho_a : out[1] = inp[1] - div(inp[3,4,5])
     // df_xc/drho_b : out[2] = inp[2] - div(inp[6,7,8])
     // Meta-GGA has the GGA layout in columns 0 .. 3 n, plus v_tau_s = dF/dtau_s in column 1 + 4 n + s
-    // (-> xcNodes[1 + n + s]; unpolarized: column 5 -> xcNodes[2])
+    // (-> xcNodes[1 + n + s]; unpolarized: column 5 -> xcNodes[2]). Meta-GGA also stores the raw
+    // W_{s,d} = dF/d(grad rho_s)_d (column 1 + n + 3s + d) -> xcNodes[1 + 2n + 3s + d]
     int xc_outsize = densityChannels() + 1;
     for (int i = 0; i < xc_outsize; i++) {
         // from cv to node values
@@ -317,7 +318,8 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
         node.mwTransform(mrcpp::Compression);
         for (int j = 0; j < ncoefs; j++) xcNodes[i]->getCoefs()[j] = Ctrout(j, i);
         xcNodes[i]->setHasCoefs();
-        if (usesGradients() and i > 0) {
+        // Meta-GGA: no node-local divergence here; -div(W) is taken globally with getTauDerivOp() in MRDFT::evaluate
+        if (usesGradients() and i > 0 and !isMetaGGA()) {
             for (int d = 0; d < 3; d++) {
                 node.attachCoefs(Ctrout.col(xc_outsize + 3 * (i - 1) + d).data());
                 node.cvTransform(mrcpp::Backward);
@@ -330,7 +332,7 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
         }
     }
     if (isMetaGGA()) {
-        if (static_cast<int>(xcNodes.size()) < xc_outsize + spinsize) MSG_ABORT("Functional::makepot: meta-GGA output vector too small for tau potential.");
+        if (static_cast<int>(xcNodes.size()) < 1 + 5 * spinsize) MSG_ABORT("Functional::makepot: meta-GGA output vector too small for tau potential.");
         for (int s = 0; s < spinsize; s++) {
             const int vtau_col = 1 + 4 * spinsize + s;
             node.attachCoefs(Ctrout.col(vtau_col).data());
@@ -338,6 +340,16 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
             node.mwTransform(mrcpp::Compression);
             for (int j = 0; j < ncoefs; j++) xcNodes[xc_outsize + s]->getCoefs()[j] = Ctrout(j, vtau_col);
             xcNodes[xc_outsize + s]->setHasCoefs();
+            for (int d = 0; d < 3; d++) {
+                const int w_col = xc_outsize + 3 * s + d;
+                node.attachCoefs(Ctrout.col(w_col).data());
+                node.cvTransform(mrcpp::Backward);
+                node.mwTransform(mrcpp::Compression);
+                const int w_idx = 1 + 2 * spinsize + 3 * s + d;
+                for (int j = 0; j < ncoefs; j++) xcNodes[w_idx]->getCoefs()[j] = Ctrout(j, w_col);
+                xcNodes[w_idx]->setHasCoefs();
+                xcNodes[w_idx]->calcNorms(); // W is differentiated in MRDFT::evaluate: the derivative skips components with zero norm
+            }
         }
     }
     node.attachCoefs(coef); // reestablish the original link (for proper destructor behaviour)
