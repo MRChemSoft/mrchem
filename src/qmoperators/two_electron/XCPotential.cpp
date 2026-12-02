@@ -179,6 +179,13 @@ void XCPotential::setup(double prec) {
         }
         auto t = timer.elapsed();
         mrcpp::print::tree(2, "XC operator", totNodes, totSize, t);
+        if (this->mrdft->functional().isMetaGGA()) {
+            for (int s = 0; s < 2; s++) {
+                if (this->tauPotential[s].size() == 0) continue;
+                auto &v_tau = mrcpp::get_func(xc_out, 1 + (this->mrdft->functional().isSpin() ? 2 : 1) + s);
+                mrcpp::print::tree(2, "XC v_tau operator", v_tau.getNNodes(), v_tau.getSizeNodes(), t);
+            }
+        }
     }
     mrcpp::clear(xc_out, true);
     mrcpp::print::footer(3, timer, 2);
@@ -254,6 +261,14 @@ FunctionTree<3> &XCPotential::getPotential(int spin) {
  * which is then assigned to the real function part of the operator
  * base-class before the base class function is called.
  */
+// E1 (crop plan): absolute crop of the tau term -1/2 div(v_tau grad phi) at the SCF orbital precision (meta-GGA only)
+static void cropTauTerm(Orbital &Tphi, double prec) {
+    FunctionTree<3> &t = Tphi.real();
+    const int n0 = t.getNNodes();
+    const int chunks = t.crop(prec, 1.0, true);
+    if (Printer::getPrintLevel() == 2) println(2, " crop Tphi prec " << prec << " nodes " << n0 << " -> " << t.getNNodes() << " ret " << chunks);
+}
+
 Orbital XCPotential::apply(Orbital phi) {
     QMPotential &V = *this;
     if (V.hasImag()) MSG_ERROR("Imaginary part of XC potential non-zero");
@@ -264,8 +279,12 @@ Orbital XCPotential::apply(Orbital phi) {
     V.setReal(nullptr);
     const int s = (this->mrdft->functional().isSpin() and phi.spin() == SPIN::Beta) ? 1 : 0; // as in getPotential()
     if (this->tauOperator[s].size() > 0) { // meta-GGA: add -1/2 div(v_tau grad phi)
+        Timer t_tau;
         Orbital Tphi = this->tauOperator[s](phi);
+        if (Printer::getPrintLevel() == 2) mrcpp::print::tree(2, "tau term T phi", Tphi.getNNodes(), Tphi.getSizeNodes(), t_tau.elapsed());
+        cropTauTerm(Tphi, prec());
         Vphi.add(1.0, Tphi);
+        if (Printer::getPrintLevel() == 2) mrcpp::print::tree(2, "V_xc phi", Vphi.getNNodes(), Vphi.getSizeNodes(), t_tau.elapsed());
     }
     return Vphi;
 }
@@ -283,6 +302,7 @@ Orbital XCPotential::dagger(Orbital phi) {
     const int s = (this->mrdft->functional().isSpin() and phi.spin() == SPIN::Beta) ? 1 : 0; // as in getPotential()
     if (this->tauOperator[s].size() > 0) {
         Orbital Tphi = this->tauOperator[s](phi);
+        cropTauTerm(Tphi, prec());
         Vphi.add(1.0, Tphi);
     }
     return Vphi;
