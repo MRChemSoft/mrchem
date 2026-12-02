@@ -53,18 +53,11 @@ public:
     /*
      * Setters
      */
-    void setOrder(int k) { order = k; }                      ///< Set the order of the functional derivatives (1: potential, 2: response, ...)
-    void setUseGamma(bool g) { gamma = g; }                   ///< Toggle between gamma-type and explicit derivatives
-    void setLogGradient(bool lg) { log_grad = lg; }          ///< Toggle the use of logarithmic gradients (used by meta-GGA functionals)
+    void setOrder(int k) { order = k; }                      ///< Set the polynomial order for the MRA basis
+    void setUseGamma(bool g) { gamma = g; }                  ///< Toggle between gamma-type and explicit derivatives
+    void setLogGradient(bool lg) { log_grad = lg; }          ///< Toggle the use of logarithmic gradients
     void setDensityCutoff(double c);                         ///< Set the threshold for neglecting low-density regions
-
-    /**
-     * @brief Name of the XC library that the given xc_library input selects in this build, without aborting
-     * @param[in] name Name of the XC library: "xcfun", "libxc" or "auto" (XCFun if available, else Libxc)
-     * @return "XCFun" or "Libxc" (as XCLib::name()), or "none" if the library is not compiled in or the name
-     * is unknown (the cases where the constructor aborts)
-     */
-    static std::string resolveXCLibName(const std::string &name);
+    static std::string XCLibName(const std::string &name);   ///< Name of xc library (XCFun or LibXC)
 
     /**
      * @brief Configures the xc functional
@@ -99,10 +92,10 @@ public:
     std::unique_ptr<MRDFT> build();
 
 private:
-    int order{1};                  ///< Order of the functional derivatives (1: potential, 2: response, ...)
+    int order{1};                  ///< Polynomial order of the Multi-Resolution Analysis (MRA) basis
     bool spin{false};              ///< If true, perform unrestricted calculations
     bool gamma{false};             ///< If true, use gamma-type derivatives (gradient squared) instead of explicit components
-    bool log_grad{false};          ///< Toggle for using logarithmic gradient transformations (used by meta-GGA functionals)
+    bool log_grad{false};          ///< Toggle for using logarithmic gradient transformations
     double cutoff{-1.0};           ///< Density threshold; values below this are set to 0
 
     const mrcpp::MultiResolutionAnalysis<3> mra; ///< @brief Copy of the 3D Multi-Resolution Analysis grid structure

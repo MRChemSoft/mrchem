@@ -129,7 +129,7 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
         const double *rho_coefs = rhoNode.getCoefs();
         // we link into the node, in order to be able to do a mwtransform without copying the data back and forth
         node.attachCoefs(xclib_inp.col(i).data());
-        for (int j = 0; j < ncoefs; j++) xclib_inp(j, i) = rho_coefs[j];
+        for (int j = 0; j < ncoefs; j++) { xclib_inp(j, i) = rho_coefs[j]; }
         node.mwTransform(mrcpp::Reconstruction);
         node.cvTransform(mrcpp::Forward);
 
@@ -303,7 +303,7 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
     Eigen::MatrixXd Ctrout = isMetaGGA() ? xc_out : contract(xc_out, d_data); // size output: LDA=1, GGA=4, spin *2
 
     // postprocess
-    // For spin-polarized GGA:
+    // For spin GGA:
     // f_xc         : out[0] = inp[0]
     // df_xc/drho_a : out[1] = inp[1] - div(inp[3,4,5])
     // df_xc/drho_b : out[2] = inp[2] - div(inp[6,7,8])

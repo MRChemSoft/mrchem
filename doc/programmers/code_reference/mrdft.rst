@@ -36,12 +36,6 @@ only for a = b = 0, so ``abgv_00`` is the only valid choice. Other operators
 nodes. ``abgv_00`` is therefore fixed internally in ``Factory::build()`` and is
 not a user input.
 
-Meta-GGAs use a second operator, the tau derivative (``Functional::getTauDerivOp()``,
-currently fixed to ``bspline`` in ``Factory::build()``). It is applied to whole
-orbitals, not node by node: ``XCPotentialD1`` uses it to build tau and the
-gradient of the density from the orbital gradients, and ``XCPotential`` uses it
-for the operator -1/2 div(v_tau grad). These need an antisymmetric derivative.
-
 Adding a new XC library
 -----------------------
 

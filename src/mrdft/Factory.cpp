@@ -77,7 +77,7 @@ Factory::Factory(const mrcpp::MultiResolutionAnalysis<3> &MRA, bool spin, const 
     }
 }
 
-std::string Factory::resolveXCLibName(const std::string &name) {
+std::string Factory::XCLibName(const std::string &name) {
     auto lib = makeXCLib(name, false);
     return (lib == nullptr) ? "none" : lib->name();
 }
@@ -116,8 +116,6 @@ std::unique_ptr<MRDFT> Factory::build() {
         func_p = std::make_unique<LDA>(order, spin, xclib);
     } else {
         MSG_ABORT("Case not handled");
-    }
-    if (func_p == nullptr) MSG_ABORT("Invalid functional type");
     func_p->setDerivOp(diff_p);
     if (mgga) {
         // TODO: make optional derivative operator from input preference (eg xc_derivOp/tau/...)
