@@ -353,6 +353,10 @@ def stencil() -> JSONDict:
                     {   'keywords': [   {   'default': 1.0e-11,
                                             'name': 'density_cutoff',
                                             'type': 'float'},
+                                        {   'default': 1e-3,
+                                            'name': 'lower_tau_cutoff',
+                                            'predicates': [ 'value >= 0.0'],
+                                            'type': 'float'},
                                         {   'default': 'auto',
                                             'name': 'xc_library',
                                             'predicates': [ 'value.lower() in '

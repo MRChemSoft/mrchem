@@ -1489,6 +1489,7 @@ void driver::build_fock_operator(const json &json_fock, Molecule &mol, FockBuild
         auto json_xcfunc = json_fock["xc_operator"]["xc_functional"];
         auto xc_spin = json_xcfunc["spin"];
         auto xc_cutoff = json_xcfunc["cutoff"];
+        auto xc_lower_tau_cutoff = json_xcfunc["lower_tau_cutoff"];
         auto xc_funcs = json_xcfunc["functionals"];
         auto xc_order = order + 1;
         auto xc_lib = json_fock.value("xc_library", "auto");
@@ -1496,6 +1497,7 @@ void driver::build_fock_operator(const json &json_fock, Molecule &mol, FockBuild
         mrdft::Factory xc_factory(*MRA, xc_spin, xc_lib);
         xc_factory.setOrder(xc_order);
         xc_factory.setDensityCutoff(xc_cutoff);
+        xc_factory.setLowerTauCutoff(xc_lower_tau_cutoff);
         for (const auto &f : xc_funcs) {
             auto name = f["name"];
             auto coef = f["coef"];

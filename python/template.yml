@@ -398,6 +398,16 @@ sections:
           Hard cutoff for passing density values to the XC library. XCFun skips
           grid points with density below the cutoff. Libxc uses it as its density
           threshold; values <= 0 mean Libxc's built-in default.
+      - name: lower_tau_cutoff
+        type: float
+        default: 1.0e-3
+        predicates:
+          - value >= 0.0
+        docstring: |
+          Relative smooth lower cutoff c for the kinetic energy density (meta-GGA
+          only). Where tau < 2 c tau_unif, tau is replaced by
+          c tau_unif + tau^2 / (4 c tau_unif), tau_unif = 3/10 (3 pi^2)^(2/3) rho^(5/3).
+          0 turns the cutoff off.
       - name: xc_library
         type: str
         default: auto

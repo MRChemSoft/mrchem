@@ -57,6 +57,7 @@ public:
     void setUseGamma(bool g) { gamma = g; }                  ///< Toggle between gamma-type and explicit derivatives
     void setLogGradient(bool lg) { log_grad = lg; }          ///< Toggle the use of logarithmic gradients
     void setDensityCutoff(double c);                         ///< Set the threshold for neglecting low-density regions
+    void setLowerTauCutoff(double c) { lower_tau_cutoff = c; } ///< Set the relative lower tau cutoff (meta-GGA only)
     static std::string XCLibName(const std::string &name);   ///< Name of xc library (XCFun or LibXC)
 
     /**
@@ -97,6 +98,7 @@ private:
     bool gamma{false};             ///< If true, use gamma-type derivatives (gradient squared) instead of explicit components
     bool log_grad{false};          ///< Toggle for using logarithmic gradient transformations
     double cutoff{-1.0};           ///< Density threshold; values below this are set to 0
+    double lower_tau_cutoff{1.0e-3}; ///< Relative lower cutoff c for tau (meta-GGA only; 0 = off)
 
     const mrcpp::MultiResolutionAnalysis<3> mra; ///< @brief Copy of the 3D Multi-Resolution Analysis grid structure
     std::unique_ptr<XCLib> xclib;                ///< @brief Handle for exchange–correlation library interface

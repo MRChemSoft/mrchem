@@ -44,8 +44,6 @@
 
 namespace mrdft {
 
-namespace {
-
 /**
  * The only place where the compiled-in XC libraries are selected.
  * Returns nullptr if the library is not compiled in or the name is unknown.
@@ -63,8 +61,6 @@ std::unique_ptr<XCLib> makeXCLib(const std::string &name, bool spin) {
     }
     return nullptr; // XCFun first, then Libxc for "auto"
 }
-
-} // namespace
 
 Factory::Factory(const mrcpp::MultiResolutionAnalysis<3> &MRA, bool spin, const std::string &xclibname)
         : spin(spin), mra(MRA) {
@@ -116,6 +112,7 @@ std::unique_ptr<MRDFT> Factory::build() {
         func_p = std::make_unique<LDA>(order, spin, xclib);
     } else {
         MSG_ABORT("Case not handled");
+    }
     func_p->setDerivOp(diff_p);
     if (mgga) {
         // TODO: make optional derivative operator from input preference (eg xc_derivOp/tau/...)
@@ -124,6 +121,7 @@ std::unique_ptr<MRDFT> Factory::build() {
     }
     func_p->setLogGradient(log_grad);
     func_p->setDensityCutoff(cutoff);
+    func_p->setLowerTauCutoff(lower_tau_cutoff);
 
     auto mrdft_p = std::make_unique<MRDFT>(grid_p, func_p);
     return mrdft_p;

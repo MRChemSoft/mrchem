@@ -118,6 +118,7 @@ public:
      */
     void setLogGradient(bool log) { log_grad = log; }                                               ///< @brief Set whether to use logarithmic gradient transformations (currently unused, see log_grad)
     void setDensityCutoff(double cut) { cutoff = cut; }                                             ///< @brief Set the density threshold below which density is set to 0
+    void setLowerTauCutoff(double c) { lower_tau_cutoff = c; }                                      ///< @brief Set the relative lower tau cutoff (meta-GGA only; 0 = off)
     void setDerivOp(const std::shared_ptr<mrcpp::DerivativeOperator<3>> &d) { derivOp = d; }        ///< @brief Set the numerical derivative operator for gradient-based functionals
     void setTauDerivOp(const std::shared_ptr<mrcpp::DerivativeOperator<3>> &d) { tauDerivOp = d; }  ///< @brief Set the derivative for tau, the orbital-gradient grad rho and the tau operator (meta-GGA)
     std::shared_ptr<mrcpp::DerivativeOperator<3>> getTauDerivOp() const { return tauDerivOp ? tauDerivOp : derivOp; } ///< @brief If no tauDerivOp is sat, falls back to derivOp
@@ -160,19 +161,19 @@ public:
     friend class MRDFT;
 
 protected:
-    const int order;                                                ///< @brief Order of functional derivatives. Eg. 0 (energy), 1 (potential), 2 (pot. gradient), etc.
-    const bool spin;                                                ///< @brief True if the functional is spin-polarized (alpha and beta densities)
-    bool log_grad{false};                                           ///< @brief Toggle for logarithmic gradients (xc_utils::log_gradient); Currently unused
-    double lower_tau_cutoff{1.0e-3};                                ///< @brief Relative lower cutoff c for tau (meta-GGA only; 0 = off)
-    double cutoff{-1.0};                                            ///< @brief Density threshold (the cutoff is applied in XCLib);
-    Eigen::VectorXi d_mask;                                         ///< @brief density and derivative(s) mask vector for response calculations
-    Eigen::MatrixXi xc_mask;                                        ///< @brief functional and derivative(s) mask vector for response calculations
-    std::shared_ptr<mrcpp::DerivativeOperator<3>> derivOp{nullptr}; ///< @brief Operator used to compute gradients
+    const int order;                                                   ///< @brief Order of functional derivatives. Eg. 0 (energy), 1 (potential), 2 (pot. gradient), etc.
+    const bool spin;                                                   ///< @brief True if the functional is spin-polarized (alpha and beta densities)
+    bool log_grad{false};                                              ///< @brief Toggle for logarithmic gradients (xc_utils::log_gradient); Currently unused
+    double lower_tau_cutoff{10};                                       ///< @brief Relative lower cutoff c for tau (meta-GGA only; 0 = off)
+    double cutoff{-1.0};                                               ///< @brief Density threshold (the cutoff is applied in XCLib);
+    Eigen::VectorXi d_mask;                                            ///< @brief density and derivative(s) mask vector for response calculations
+    Eigen::MatrixXi xc_mask;                                           ///< @brief functional and derivative(s) mask vector for response calculations
+    std::shared_ptr<mrcpp::DerivativeOperator<3>> derivOp{nullptr};    ///< @brief Operator used to compute gradients
     std::shared_ptr<mrcpp::DerivativeOperator<3>> tauDerivOp{nullptr}; ///< @brief Derivative for tau / tau operator (nullptr = derivOp)
-    std::unique_ptr<XCLib> xclib;                                   ///< @brief Handle for exchange–correlation library interface
+    std::unique_ptr<XCLib> xclib;                                      ///< @brief Handle for exchange–correlation library interface
 
-    int densityChannels() const { return spin ? 2 : 1; }            ///< @brief Returns number of density channels (spin-restricted -> 1, spin-polarized -> 2)
-    virtual bool usesGradients() const = 0;                         ///< @brief Returns true if functional type uses gradients (eg. true for GGAs or metaGGAs)
+    int densityChannels() const { return spin ? 2 : 1; }               ///< @brief Returns number of density channels (spin-restricted -> 1, spin-polarized -> 2)
+    virtual bool usesGradients() const = 0;                            ///< @brief Returns true if functional type uses gradients (eg. true for GGAs or metaGGAs)
 
     /**
      * @brief Run a collection of grid points through Libxc or XCFun

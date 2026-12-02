@@ -424,6 +424,15 @@ User input reference
   
     **Default** ``1e-11``
   
+   :lower_tau_cutoff: Relative smooth lower cutoff c for the kinetic energy density (meta-GGA only). Where tau < 2 c tau_unif, tau is replaced by c tau_unif + tau^2 / (4 c tau_unif), tau_unif = 3/10 (3 pi^2)^(2/3) rho^(5/3). 0 turns the cutoff off. 
+  
+    **Type** ``float``
+  
+    **Default** ``1e-3``
+  
+    **Predicates**
+      - ``value >= 0.0``
+  
    :xc_library: Which library evaluates the XC functional. Allowed values are ``auto``, ``xcfun`` and ``libxc``. ``auto`` picks XCFun if it was compiled in, otherwise Libxc. 
   
     **Type** ``str``
