@@ -270,12 +270,12 @@ spin-polarized functionals by default. The XC functionals are provided by the
 `XCFun <https://github.com/dftlibs/xcfun>`_ or `LibXC <https://libxc.gitlab.io/>`_
 libraries, chosen with the keyword ``xc_library``:
 
- * ``auto`` (default): use XCFun if it was compiled in, otherwise LibXC.
- * ``xcfun``: use XCFun.
+ * ``auto`` (default): use XCFun if it was compiled in, otherwise LibXC
+ * ``xcfun``: use XCFun
  * ``libxc``: use LibXC. Only energies and potentials are available, so
-   response (property) calculations require XCFun.
+   response (property) calculations require XCFun
 
-The library actually used is printed in the output. If the chosen library was
+The library used is printed in the output. If the chosen library was
 not compiled in, the program aborts. The keyword ``density_cutoff`` is passed
 to the XC library: XCFun skips grid points where the density is below the
 cutoff, while LibXC uses it as its density threshold (values :math:`\leq 0`
@@ -332,7 +332,7 @@ A list of available xc functional shorthands in MRChem and their mapping to resp
 +-------------------+-------------------+--------------------------------+-----------------------------------+
 | kt1               | | kt1             | | GGA_XC_KT1                   |                                   |
 +-------------------+-------------------+--------------------------------+-----------------------------------+
-| kt3               | | kt2             | | GGA_XC_KT2                   |                                   |
+| kt2               | | kt2             | | GGA_XC_KT2                   |                                   |
 +-------------------+-------------------+--------------------------------+-----------------------------------+
 | kt3               | | kt3             | | GGA_XC_KT3                   |                                   |
 +-------------------+-------------------+--------------------------------+-----------------------------------+
