@@ -60,6 +60,7 @@ std::unique_ptr<XCLib> makeXCLib(const std::string &name, bool spin) {
         return std::make_unique<Libxc>(spin);
 #endif
     }
+    (void)spin; // Remove unused variable warning when no dft lib is enabled.
     return nullptr; // XCFun first, then Libxc for "auto"
 }
 
