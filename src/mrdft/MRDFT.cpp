@@ -110,7 +110,6 @@ mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) 
         }
     }
     this->functional().XCenergy = XCenergy[0];
-    functional().clear();
     int outNodes = 0;
     int outSize = 0;
     for (size_t i = 1; i < PotVec.size(); i++) {
