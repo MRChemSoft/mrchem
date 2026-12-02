@@ -79,7 +79,7 @@ Factory::Factory(const mrcpp::MultiResolutionAnalysis<3> &MRA, bool spin, const 
 
 std::string Factory::XCLibName(const std::string &name) {
     auto lib = makeXCLib(name, false);
-    return (lib == nullptr) ? "none" : lib->name();
+    return (lib == nullptr) ? "None" : lib->name();
 }
 
 void Factory::setFunctional(const std::string &name, double c) {
