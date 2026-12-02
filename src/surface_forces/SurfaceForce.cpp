@@ -303,13 +303,13 @@ Eigen::MatrixXd surface_forces(mrchem::Molecule &mol, mrchem::OrbitalVector &Phi
     int order = 0;
     auto json_xcfunc = json_fock["xc_operator"]["xc_functional"];
     bool xc_spin = json_xcfunc["spin"];
+    std::string xc_lib = json_fock.value("xc_library", "auto");
     auto xc_cutoff = json_xcfunc["cutoff"];
     auto xc_funcs = json_xcfunc["functionals"];
     auto xc_order = order + 1;
     auto funcVectorShared = std::make_shared<OrbitalVector>(Phi);
 
-    mrdft::Factory xc_factory(*MRA);
-    xc_factory.setSpin(xc_spin);
+    mrdft::Factory xc_factory(*MRA, xc_spin, xc_lib);
     xc_factory.setOrder(xc_order);
     xc_factory.setDensityCutoff(xc_cutoff);
     for (const auto &f : xc_funcs) {
@@ -318,9 +318,10 @@ Eigen::MatrixXd surface_forces(mrchem::Molecule &mol, mrchem::OrbitalVector &Phi
         xc_factory.setFunctional(name, coef);
     }
     std::unique_ptr<mrdft::MRDFT> mrdft_p = xc_factory.build();
+    // xcStress only handles LDA and GGA; a meta-GGA would fail later with a matrix size error
+    if (mrdft_p->functional().isMetaGGA()) MSG_ABORT("Meta-GGA functionals are not implemented for forces computed with surface integrals (use geometric_derivative method = hellmann_feynman)");
 
-    mrdft::Factory xc_factory2(*MRA);
-    xc_factory2.setSpin(xc_spin);
+    mrdft::Factory xc_factory2(*MRA, xc_spin, xc_lib);
     xc_factory2.setOrder(xc_order);
     xc_factory2.setDensityCutoff(xc_cutoff);
     for (const auto &f : xc_funcs) {
