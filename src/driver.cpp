@@ -115,7 +115,7 @@ namespace driver {
 DerivativeOperator_p get_derivative(const std::string &name);
 template <int I> RankOneOperator<I> get_operator(const std::string &name, const json &json_oper);
 template <int I, int J> RankTwoOperator<I, J> get_operator(const std::string &name, const json &json_oper);
-void build_fock_operator(const json &input, Molecule &mol, FockBuilder &F, int order, bool is_dynamic = false);
+void build_fock_operator(const json &input, Molecule &mol, FockBuilder &F, int order, bool is_dynamic = false, bool print_xc_refs = false);
 void init_properties(const json &json_prop, Molecule &mol);
 
 namespace scf {
@@ -277,18 +277,14 @@ json driver::scf::run(const json &json_scf, Molecule &mol) {
     ///////////////////////////////////////////////////////////
     //////////////////   Setting XC Library  //////////////////
     ///////////////////////////////////////////////////////////
-    std::string xc_lib;
-
-    if (json_scf["fock_operator"].contains("xc_library")) {
-        xc_lib = json_scf["fock_operator"]["xc_library"][0].get<std::string>();
-    } else {xc_lib = "xcfun";}
+    auto xc_lib = mrdft::Factory::XCLibName(json_scf["fock_operator"].value("xc_library", "auto"));
 
     ///////////////////////////////////////////////////////////
     ////////////////   Building Fock Operator   ///////////////
     ///////////////////////////////////////////////////////////
     FockBuilder F;
     const auto &json_fock = json_scf["fock_operator"];
-    driver::build_fock_operator(json_fock, mol, F, 0);
+    driver::build_fock_operator(json_fock, mol, F, 0, /*is_dynamic=*/false, /*print_xc_refs=*/true);
 
     // Pre-compute internal exchange contributions
     if (F.getExchangeOperator()) F.getExchangeOperator()->setPreCompute();
@@ -347,7 +343,7 @@ json driver::scf::run(const json &json_scf, Molecule &mol) {
         solver.setRotation(rotation);
         solver.setLocalize(localize);
         solver.setMethodName(method);
-        solver.setLibxc((xc_lib == "libxc") ? true : false);
+        solver.setXCLibName(xc_lib);
         solver.setRelativityName(relativity);
         solver.setEnvironmentName(environment);
         solver.setExternalFieldName(external_field);
@@ -366,7 +362,7 @@ json driver::scf::run(const json &json_scf, Molecule &mol) {
     ///////////////////////////////////////////////////////////
     //////////   Computing Ground State Properties   //////////
     ///////////////////////////////////////////////////////////
-       
+
     // get the orbital positions
     mol.calculateOrbitalPositions();
 
@@ -465,7 +461,7 @@ bool driver::scf::guess_orbitals(const json &json_guess, const json &json_occ, M
                 core_occupancies(i) += beta_occ;
             }
         }
-      
+
         // In the unrestricted case, we need to map the alpha and beta occupancies to the correct orbital number
         else {
             // the input number of orbitals
@@ -505,7 +501,7 @@ bool driver::scf::guess_orbitals(const json &json_guess, const json &json_occ, M
         // Update the occupancies
         mrchem::orbital::set_occupations(Phi, default_occs);
     }
-    
+
     Phi.distribute();
 
     auto success = true;
@@ -521,15 +517,18 @@ bool driver::scf::guess_orbitals(const json &json_guess, const json &json_occ, M
     } else if (type == "core") {
         success = initial_guess::core::setup(Phi, prec, nucs, zeta);
     } else if (type == "sad") {
-        success = initial_guess::sad::setup(Phi, prec, screen, nucs, zeta);
+        auto xclib = json_guess.value("xc_library", "auto");
+        auto cutoff = json_guess.value("cutoff", 1.0e-11);
+        success = initial_guess::sad::setup(Phi, prec, screen, nucs, xclib, cutoff, zeta);
     } else if (type == "sad_gto") {
-        success = initial_guess::sad::setup(Phi, prec, screen, nucs);
+        auto xclib = json_guess.value("xc_library", "auto");
+        auto cutoff = json_guess.value("cutoff", 1.0e-11);
+        success = initial_guess::sad::setup(Phi, prec, screen, nucs, xclib, cutoff);
     } else if (type == "gto") {
         success = initial_guess::gto::setup(Phi, prec, screen, gto_bas, gto_p, gto_a, gto_b);
     } else if (type == "cube") {
         success = initial_guess::cube::setup(Phi, prec, cube_p, cube_a, cube_b);
     } else if (type == "nao") {
-
         int nmix = 1;
         std::string key = "initial_mixing_steps";
         if (json_guess.contains(key)) nmix = json_guess[key];
@@ -541,7 +540,9 @@ bool driver::scf::guess_orbitals(const json &json_guess, const json &json_occ, M
         if (json_guess.contains(key)) nao_directory = json_guess[key];
 
 
-        success = initial_guess::nao::setup(Phi, prec, nucs, nmix, alpha_mix, nao_directory);
+        auto xclib = json_guess.value("xc_library", "auto");
+        auto cutoff = json_guess.value("cutoff", 1.0e-11);
+        success = initial_guess::nao::setup(Phi, prec, nucs, nmix, alpha_mix, xclib, cutoff, nao_directory);
     } else {
         MSG_ERROR("Invalid initial guess");
         success = false;
@@ -563,13 +564,13 @@ bool driver::scf::guess_energy(const json &json_guess, Molecule &mol, FockBuilde
     auto external_field = json_guess["external_field"];
     auto localize = json_guess["localize"];
     auto rotate = json_guess["rotate"];
-    std::string xc_lib = json_guess["xc_library"].get<std::string>();
-    auto cutoff = json_guess["cutoff"];
+    auto xc_lib = mrdft::Factory::XCLibName(json_guess.value("xc_library", "auto"));
+    auto cutoff = json_guess.value("cutoff", 1.0e-11);
 
     mrcpp::print::separator(0, '~');
     print_utils::text(0, "Calculation    ", "Compute initial energy");
     print_utils::text(0, "Method         ", method);
-    print_utils::text(0, "XC Library     ", (xc_lib == "libxc") ? "LibXC" : "XCFun");
+    print_utils::text(0, "XC Library     ", xc_lib);
     print_utils::text(0, "Relativity     ", relativity);
     print_utils::text(0, "Environment    ", environment);
     print_utils::text(0, "External fields", external_field);
@@ -1260,9 +1261,10 @@ void driver::rsp::calc_properties(const json &json_prop, Molecule &mol, int dir,
  *
  * This function expects the "fock_operator" subsection of input, and will
  * construct all operator which are present in this input. Option to set
- * perturbation order of the operators.
+ * perturbation order of the operators. The XC functional references are printed
+ * only if print_xc_refs is true (set by the SCF, not by response calculations).
  */
-void driver::build_fock_operator(const json &json_fock, Molecule &mol, FockBuilder &F, int order, bool is_dynamic) {
+void driver::build_fock_operator(const json &json_fock, Molecule &mol, FockBuilder &F, int order, bool is_dynamic, bool print_xc_refs) {
 
     auto &nuclei = mol.getNuclei();
     auto pp_nuclei = mol.getPseudoPotentialNuclei();
@@ -1479,21 +1481,9 @@ void driver::build_fock_operator(const json &json_fock, Molecule &mol, FockBuild
         auto xc_cutoff = json_xcfunc["cutoff"];
         auto xc_funcs = json_xcfunc["functionals"];
         auto xc_order = order + 1;
-        // TODO: Look over and input parser so this is not necessary
-        std::string xc_lib;
-        if (json_fock.contains("xc_library")) {
-            if(json_fock["xc_library"].is_array()){
-                xc_lib = json_fock["xc_library"][0].get<std::string>();
-            }else{
-                xc_lib = json_fock["xc_library"]["xc_library"].get<std::string>();
-            }
-        } else {
-            xc_lib = "xcfun";
-        }
+        auto xc_lib = json_fock.value("xc_library", "auto");
 
-        mrdft::Factory xc_factory(*MRA);
-        xc_factory.setSpin(xc_spin);
-        xc_factory.setLibxc((xc_lib == "libxc") ? true : false);
+        mrdft::Factory xc_factory(*MRA, xc_spin, xc_lib);
         xc_factory.setOrder(xc_order);
         xc_factory.setDensityCutoff(xc_cutoff);
         for (const auto &f : xc_funcs) {
@@ -1503,7 +1493,7 @@ void driver::build_fock_operator(const json &json_fock, Molecule &mol, FockBuild
         }
         auto mrdft_p = xc_factory.build();
 
-        mrdft_p->functional().print_functional_references();
+        if (print_xc_refs) mrdft_p->functional().print_functional_references();
 
         exx = mrdft_p->functional().amountEXX();
 
