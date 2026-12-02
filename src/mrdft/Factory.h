@@ -64,7 +64,7 @@ public:
      * @return "XCFun" or "Libxc" (as XCLib::name()), or "none" if the library is not compiled in or the name
      * is unknown (the cases where the constructor aborts)
      */
-    static std::string resolveXCLibName(const std::string &name);
+    static std::string XCLibName(const std::string &name);
 
     /**
      * @brief Configures the xc functional

@@ -287,7 +287,7 @@ json driver::scf::run(const json &json_scf, Molecule &mol) {
     ///////////////////////////////////////////////////////////
     //////////////////   Setting XC Library  //////////////////
     ///////////////////////////////////////////////////////////
-    auto xc_lib = mrdft::Factory::resolveXCLibName(json_scf["fock_operator"].value("xc_library", "auto"));
+    auto xc_lib = mrdft::Factory::XCLibName(json_scf["fock_operator"].value("xc_library", "auto"));
 
     ///////////////////////////////////////////////////////////
     ////////////////   Building Fock Operator   ///////////////
@@ -574,7 +574,7 @@ bool driver::scf::guess_energy(const json &json_guess, Molecule &mol, FockBuilde
     auto external_field = json_guess["external_field"];
     auto localize = json_guess["localize"];
     auto rotate = json_guess["rotate"];
-    std::string xc_lib = mrdft::Factory::resolveXCLibName(json_guess.value("xc_library", "auto"));
+    std::string xc_lib = mrdft::Factory::XCLibName(json_guess.value("xc_library", "auto"));
     double cutoff = json_guess.value("cutoff", 1.0e-11);
 
     mrcpp::print::separator(0, '~');
