@@ -46,14 +46,14 @@ void Functional::evaluate_data(const Eigen::MatrixXd &inp, Eigen::MatrixXd &out)
     int nInp = numIn();
     int nOut = numOut();
     if (nInp != inp.rows()) {
-      std::ostringstream oss;
-      oss << "Invalid input: expected matrix with " << nInp << " rows, got " << inp.rows() << "!\n";
-      MSG_ABORT(oss.str());
+        std::ostringstream oss;
+        oss << "Invalid input: expected matrix with " << nInp << " rows, got " << inp.rows() << "!\n";
+        MSG_ABORT(oss.str());
     }
     if (nOut != out.rows()) {
-      std::ostringstream oss;
-      oss << "Invalid output: expected matrix with " << nOut << " rows, got " << out.rows() << "!\n";
-      MSG_ABORT(oss.str());
+        std::ostringstream oss;
+        oss << "Invalid output: expected matrix with " << nOut << " rows, got " << out.rows() << "!\n";
+        MSG_ABORT(oss.str());
     }
     out.setZero();
 
@@ -183,7 +183,7 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
     Eigen::MatrixXd Ctrout = contract(xc_out, d_data); // size output: LDA=1, GGA=4, spin *2
 
     // postprocess
-    // For spin-polarized GGA:
+    // For spin GGA:
     // f_xc         : out[0] = inp[0]
     // df_xc/drho_a : out[1] = inp[1] - div(inp[3,4,5])
     // df_xc/drho_b : out[2] = inp[2] - div(inp[6,7,8])

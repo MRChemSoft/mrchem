@@ -44,7 +44,7 @@ class Functional {
 public:
     /**
      * @brief Constructor for the Functional base class
-     * @param[in] k Order of the functional derivatives (0: energy, 1: potential, etc.)
+     * @param[in] k Polynomial order for the MRA basis
      * @param[in] s True for a spin-polarized functional (alpha and beta densities), false for spin-restricted
      * @param[in] f The XC library backend (ownership is transferred)
      */
@@ -108,7 +108,7 @@ public:
     /**
      * Setters
      */
-    void setLogGradient(bool log) { log_grad = log; }                                         ///< @brief Set whether to use logarithmic gradient transformations (used by meta-GGA functionals)
+    void setLogGradient(bool log) { log_grad = log; }                                         ///< @brief Set whether to use logarithmic gradient transformations
     void setDensityCutoff(double cut) { cutoff = cut; }                                       ///< @brief Set the density threshold below which density is set to 0
     void setDerivOp(const std::shared_ptr<mrcpp::DerivativeOperator<3>> &d) { derivOp = d; } ///< @brief Set the numerical derivative operator for gradient-based functionals
 
@@ -159,8 +159,8 @@ protected:
     std::shared_ptr<mrcpp::DerivativeOperator<3>> derivOp{nullptr}; ///< @brief Operator used to compute gradients
     std::unique_ptr<XCLib> xclib;                                   ///< @brief Handle for exchange–correlation library interface
 
-    int densityChannels() const { return spin ? 2 : 1; } ///< @brief Returns number of density channels (spin-restricted -> 1, spin-polarized -> 2)
-    virtual bool usesGradients() const = 0;  ///< @brief Returns true if functional type uses gradients (eg. true for GGAs or metaGGAs)
+    int densityChannels() const { return spin ? 2 : 1; }            ///< @brief Returns number of density channels (spin-restricted -> 1, spin-polarized -> 2)
+    virtual bool usesGradients() const = 0;                         ///< @brief Returns true if functional type uses gradients (eg. true for GGAs or metaGGAs)
 
     /**
      * @brief Run a collection of grid points through Libxc or XCFun
