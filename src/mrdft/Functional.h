@@ -164,7 +164,7 @@ protected:
     const int order;                                                   ///< @brief Order of functional derivatives. Eg. 0 (energy), 1 (potential), 2 (pot. gradient), etc.
     const bool spin;                                                   ///< @brief True if the functional is spin-polarized (alpha and beta densities)
     bool log_grad{false};                                              ///< @brief Toggle for logarithmic gradients (xc_utils::log_gradient); Currently unused
-    double lower_tau_cutoff{10};                                       ///< @brief Relative lower cutoff c for tau (meta-GGA only; 0 = off)
+    double lower_tau_cutoff{1e-3};                                     ///< @brief Relative lower cutoff c for tau (meta-GGA only; 0 = off)
     double cutoff{-1.0};                                               ///< @brief Density threshold (the cutoff is applied in XCLib);
     Eigen::VectorXi d_mask;                                            ///< @brief density and derivative(s) mask vector for response calculations
     Eigen::MatrixXi xc_mask;                                           ///< @brief functional and derivative(s) mask vector for response calculations

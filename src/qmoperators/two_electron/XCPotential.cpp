@@ -143,8 +143,13 @@ void XCPotential::setup(double prec) {
         const int nCh = this->mrdft->functional().isSpin() ? 2 : 1;
         for (int s = 0; s < nCh; s++) {
             auto &v_tau = mrcpp::get_func(xc_out, 1 + nCh + s);
-            auto tau_op = std::make_shared<QMPotential>(1, false); // same adaptivity as the XC potential
+            auto tau_op = std::make_shared<QMPotential>(1, false); // adap is not used: union grid, see below
             tau_op->alloc(1);                                      // real() is only valid after alloc
+            // v_tau * d_d phi on union(grid of d_d phi, grid of v_tau), without adaptive refinement. v_tau has a ridge
+            // (only C0, at the edge of the smooth tau cutoff) near the H2 bond midpoint: refining the product to prec added
+            // about one level per application and the grids grew every SCF cycle (H2 TPSS 1e-6 ran out of memory). On the
+            // input grid alone (no union) the projection error of v_tau gives a residual floor ~5e-5.
+            tau_op->setUnionGrid(true);
             mrcpp::copy_grid(tau_op->real(), v_tau);
             mrcpp::copy_func(tau_op->real(), v_tau);
             this->tauPotential[s] = tau_op;
