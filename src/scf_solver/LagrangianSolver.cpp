@@ -252,7 +252,8 @@ DoubleVector LagrangianSolver::orbital_update(FockBuilder &F, ChemTensorSolver &
 
     // apply Helmholtz kernel and update orbitals
     OrbitalVector new_orbitals = H(new_Phi);
-    mrcpp::rotate(new_orbitals, *basis_change); // rotate back to old basis
+    // rotate back to old basis: phi = U^dagger phi', and mrcpp::rotate(Phi, A) gives Psi_i = sum_j A(j,i) Phi_j
+    mrcpp::rotate(new_orbitals, basis_change->conjugate());
     OrbitalVector diff_orbitals = orbital::add(1.0, new_orbitals, -1.0, *this->orbitals);
 
     if (kain) { kain->accelerate(1e-10, *this->orbitals, diff_orbitals); }
@@ -271,8 +272,9 @@ void LagrangianSolver::orbital_update_one_body(FockBuilder &F, ChemTensorSolver 
     ComplexMatrix &one_rdm = *(S.get_one_rdm());
     ComplexMatrix &basis_change = *(S.get_basis_change());
 
+    // natural basis: phi'_m = sum_j U(m,j) phi_j, and mrcpp::rotate(Phi, A) gives Psi_i = sum_j A(j,i) Phi_j, so A = U^T
     OrbitalVector V_phi = V(*this->orbitals);
-    mrcpp::rotate(V_phi, basis_change.adjoint());
+    mrcpp::rotate(V_phi, basis_change.transpose());
 
     ComplexMatrix rot_coef(L, L);
     for (size_t i = 0; i < L; i++) {
@@ -282,7 +284,8 @@ void LagrangianSolver::orbital_update_one_body(FockBuilder &F, ChemTensorSolver 
 
     ComplexMatrix net_rot_matrix = rot_coef * basis_change;
 
-    OrbitalVector rotated = orbital::rotate(*this->orbitals, net_rot_matrix.adjoint());
+    // sum_k rot_coef(m,k) phi'_k = sum_j net_rot_matrix(m,j) phi_j
+    OrbitalVector rotated = orbital::rotate(*this->orbitals, net_rot_matrix.transpose());
     new_Phi = orbital::add(1.0, V_phi, 1.0, rotated);
 }
 
