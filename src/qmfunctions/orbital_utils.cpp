@@ -201,6 +201,21 @@ OrbitalVector orbital::rotate(OrbitalVector &Phi, const ComplexMatrix &U, double
     return Psi;
 }
 
+/** @brief Orbital transformation out_i = sum_j U_ij*inp_j
+ *
+ * NOTE: OrbitalVector is considered a column vector,
+ *       in ordfer to be consistent with other operators.
+ *       Matrix multiplication is an operator.
+ *
+ * MPI: Rank distribution of output vector is the same as input vector
+ *
+ */
+OrbitalVector orbital::matrix_multiply(OrbitalVector &Phi, const ComplexMatrix &U, double prec)
+{
+    return orbital::rotate(Phi, U.transpose(), prec);
+}
+
+
 /** @brief Deep copy that changes type from real to complex
  *
  * New orbitals are constructed as deep copies of the input set and type of output
@@ -1022,7 +1037,7 @@ OrbitalVector orbital::project_to_horizontal(OrbitalVector &direction, OrbitalVe
     A_local = 0.5 * (A_local + A_local.transpose());
     B_local = B_local - B_local.transpose();
     DoubleMatrix minus_omega = mrchem::math_utils::solve_symmetric_sylvester(A_local, B_local);
-    OrbitalVector minus_omega_Phi = orbital::rotate(Phi, minus_omega, prec);
+    OrbitalVector minus_omega_Phi = orbital::matrix_multiply(Phi, minus_omega, prec);
     return orbital::add(1.0, direction, 1.0, minus_omega_Phi, prec);
 }
 

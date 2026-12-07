@@ -340,12 +340,12 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
 
             ResolventVector Resolvent_mu( getHelmholtzPrec(), orbital_energy );
 
-            preconditioned_grad_E = orbital::rotate(preconditioned_grad_E, U_A_proj.transpose(), orb_prec);
+            preconditioned_grad_E = orbital::matrix_multiply(preconditioned_grad_E, U_A_proj.transpose(), orb_prec);
             auto temp = Resolvent_mu(preconditioned_grad_E);
             temp = orbital::rotate(temp, one_plus_orbital_energy, orb_prec);
             preconditioned_grad_E = orbital::add( 0.5, preconditioned_grad_E, 0.5, temp, orb_prec );
             temp.clear();
-            preconditioned_grad_E = orbital::rotate(preconditioned_grad_E, U_A_proj, orb_prec);
+            preconditioned_grad_E = orbital::matrix_multiply(preconditioned_grad_E, U_A_proj, orb_prec);
 
             C_proj_complex1 = orbital::calc_overlap_matrix(preconditioned_grad_E, Phi_n);
             C_proj_sym1 = C_proj_complex1.real() + C_proj_complex1.real().transpose();
