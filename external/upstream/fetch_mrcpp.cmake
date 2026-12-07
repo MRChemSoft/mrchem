@@ -39,7 +39,7 @@ else()
     GIT_REPOSITORY
     https://github.com/Dheasra/mrcpp.git
     GIT_TAG
-    39ba51dfb10f92e9f0ba6fc08103b24c196ad659
+    09bacb0b2e7e03e0aeea522c73de9e684fdb74bd
   )
 
   FetchContent_GetProperties(mrcpp_sources)
