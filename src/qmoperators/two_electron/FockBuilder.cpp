@@ -45,7 +45,6 @@
 #include "qmoperators/one_electron/NablaOperator.h"
 #include "qmoperators/one_electron/NuclearOperator.h"
 #include "qmoperators/one_electron/ZoraOperator.h"
-#include "qmoperators/one_electron/ASCOperator.h"
 #include "qmoperators/qmoperator_utils.h"
 #include "utils/math_utils.h"
 
