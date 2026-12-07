@@ -635,14 +635,23 @@ std::shared_ptr<QMPotential> FockBuilder::collectZoraBasePotential() {
         }
     }
     if (zora_has_xc) {
-        if (getXCOperator() != nullptr) {
-            getXCOperator()->setSpin(SPIN::Paired);
-            auto &xc = static_cast<QMPotential &>(getXCOperator()->getRaw(0, 0));
+        auto xc_op = getXCOperator();
+        if (xc_op == nullptr) MSG_ERROR("ZORA: XC requested but not available");
+        bool spin_pol = (xc_op->getPotential()->getPotentialVector()->size() == 2);
+        if (spin_pol) { //spin-averaged density in unrestricted case (which is an approximation), simpler than having a spin-restricted zora operator
+            for (int s : {SPIN::Alpha, SPIN::Beta}) {
+                xc_op->setSpin(s);
+                auto &xc = static_cast<QMPotential &>(xc_op->getRaw(0, 0));
+                if (not xc.hasReal()) MSG_ERROR("ZORA: Adding empty XC potential");
+                vz->add(0.5, xc); //each spin contributes equally
+                xc_op->clearSpin();
+            }
+        } else {
+            xc_op->setSpin(SPIN::Paired);
+            auto &xc = static_cast<QMPotential &>(xc_op->getRaw(0, 0));
             if (not xc.hasReal()) MSG_ERROR("ZORA: Adding empty XC potential");
             vz->add(1.0, xc);
-            getXCOperator()->clearSpin();
-        } else {
-            MSG_ERROR("ZORA: XC requested but not available");
+            xc_op->clearSpin();
         }
     }
     print_utils::qmfunction(2, "ZORA operator (base)", *vz, timer);
