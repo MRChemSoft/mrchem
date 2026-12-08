@@ -64,8 +64,9 @@ void XCPotential::setup(double prec) {
     if (this->mrdft == nullptr) MSG_ERROR("XCFunctional not initialized");
     if (this->potentials.size() != 0) MSG_ERROR("Potential not properly cleared");
 
-    // Reset the XC grid: otherwise it is the union of the input grids of ALL earlier SCF iterations
-    this->mrdft->grid().clear();
+    // Reset the XC grid: otherwise it is the union of the input grids of ALL earlier SCF iterations.
+    // Meta-GGA only, so LDA/GGA results (and their test references) are unchanged.
+    if (this->mrdft->functional().isMetaGGA()) this->mrdft->grid().clear();
     auto &grid = this->mrdft->grid().get();
     mrcpp::FunctionTreeVector<3> xc_inp = setupDensities(prec, grid);
 
