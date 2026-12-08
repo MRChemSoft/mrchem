@@ -153,7 +153,7 @@ Orbital HelmholtzVector::apply(int i, const Orbital &phi) const {
                 metric[i][j] = 0.0;
         }
     }
-    mrcpp::apply(this->prec, out, H, phi, metric, -1, true); // Absolute prec
+    mrcpp::apply(this->prec, out, H, phi, metric, -1); // use relative precision
     out.rescale(-1.0 / (2.0 * mrcpp::pi));
 
     return out;
