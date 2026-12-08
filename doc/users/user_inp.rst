@@ -186,12 +186,23 @@ specified, otherwise defaults are shown):
       charge = 0                            # Total charge of molecule
       multiplicity = 1                      # Spin multiplicity
       translate = false                     # Translate CoM to world_origin
+      xyz_file = water.xyz                  # XYZ file (alternative to $coords)
     $coords
     O   0.0000     0.0000     0.0000        # Atomic symbol and coordinate
     H   0.0000     1.4375     1.1500        # Atomic symbol and coordinate
     H   0.0000    -1.4375     1.1500        # Atomic symbol and coordinate
     $end
     }
+
+The geometry can be provided either inline via ``$coords`` or from an external
+XYZ file via ``xyz_file``; the two are mutually exclusive.
+
+.. note::
+
+    When using ``xyz_file``, the default for ``world_unit`` changes from
+    ``bohr`` to ``angstrom``, since XYZ files are conventionally written in
+    angstrom. You can still override this explicitly with ``world_unit = bohr``
+    in the top section.
 
 Since the computational domain is always cubic and symmetric around the origin
 it is usually a good idea to ``translate`` the molecule to the origin (as long
@@ -561,9 +572,9 @@ The ``gto`` initial guess requires ``.bas`` and ``.mop`` (or ``.moa/.mob``)
 files containing information about the gto basis (in the ``.bas`` file), and the
 mo coefficients (in the ``.mo...`` files). These files are in dalton format, but
 can be generated from orca calculations using the script ``tools/initial_guess/from_orca.py``.
-Currently, MRChem only supports reading AO basis functions with angular momentum
-up to ``l = 4`` (g orbitals), which in practice means that basis sets up to quadruple zeta
-(e.g. ``def2-QZVP`` and ``cc-pVQZ``) will work for most elements.
+.. note::
+    For previous users of MRChem: The code for gto initial guess has been generalized
+    to allow for arbitrary high angular momentum.
 
 Checkpointing
 +++++++++++++

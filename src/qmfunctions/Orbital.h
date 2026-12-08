@@ -62,6 +62,9 @@ public:
     Orbital(int spin, double occ, int rank = -1);
     Orbital dagger() const;
 
+    // Explicitly declare operator= to suppress -Wdeprecated-copy warnings
+    Orbital& operator=(const Orbital &orb) = default;
+
     char printSpin() const;
     void setSpin(int spin) { this->func_ptr->data.n1[0] = spin; }
     void saveOrbital(const std::string &file);
@@ -77,8 +80,8 @@ class OrbitalVector : public mrcpp::CompFunctionVector {
 public:
     explicit OrbitalVector(int N = 0)
             : mrcpp::CompFunctionVector(N) {}
-    void push_back(Orbital orb) {
-        mrcpp::CompFunction<3> &compfunc = orb;
+    void push_back(const Orbital& orb) {
+        const mrcpp::CompFunction<3> &compfunc = orb;
         compfunc.func_ptr->rank = size();
         mrcpp::CompFunctionVector *compfuncvec = this;
         compfuncvec->push_back(compfunc); // we must push in the vector<CompFunction>, not into the OrbitalVector!
