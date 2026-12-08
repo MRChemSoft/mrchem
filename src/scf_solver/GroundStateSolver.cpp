@@ -410,10 +410,10 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
                 DoubleMatrix A_proj_dir = mrchem::math_utils::solve_symmetric_sylvester(B_proj_real, C_proj_dir_sym);
 
                 OrbitalVector projected_direction = orbital::rotate(Resolvent_Phi, A_proj_dir, orb_prec);
-                projected_direction = orbital::add(1.0, direction, -1.0, projected_direction, orb_prec);
-
+                
                 println(0, "Check that 0 = " << orbital::h1_inner_product(projected_direction, grad_E, nabla));
 
+                projected_direction = orbital::add(1.0, direction, -1.0, projected_direction, orb_prec);
                 // Necessary for Grassmann:
                 if (this->history > 0)
                     projected_direction = orbital::project_to_horizontal(projected_direction, Phi_n, nabla, orb_prec);
