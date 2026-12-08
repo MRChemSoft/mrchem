@@ -414,6 +414,9 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
                 println(0, "Check that 0 = " << orbital::h1_inner_product(projected_direction, grad_E, nabla));
 
                 projected_direction = orbital::add(1.0, direction, -1.0, projected_direction, orb_prec);
+                
+                println(0, "Compare with   " << orbital::h1_inner_product(projected_direction, grad_E, nabla));
+
                 // Necessary for Grassmann:
                 if (this->history > 0)
                     projected_direction = orbital::project_to_horizontal(projected_direction, Phi_n, nabla, orb_prec);
