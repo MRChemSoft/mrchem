@@ -138,6 +138,7 @@ void QMPotential::calc(mrcpp::CompFunction<3> &out, mrcpp::CompFunction<3> &inp,
     mrcpp::CompFunction<3> &V = *this;
     double coef = 1.0;
     mrcpp::copy_grid(out, inp);
+    if (this->name=="v_tau") adap = 0;
     mrcpp::multiply(prec, out, coef, inp, V, adap);
 }
 
