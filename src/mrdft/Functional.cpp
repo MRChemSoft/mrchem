@@ -96,7 +96,7 @@ Eigen::MatrixXd Functional::contract(const Eigen::MatrixXd &xc_data, const Eigen
     return out_data;
 }
 
-void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vector<mrcpp::FunctionNode<3> *> &xcNodes) const {
+void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vector<mrcpp::FunctionNode<3> *> &xcNodes, double prec) const {
     if (this->log_grad) { MSG_ERROR("log_grad not implemented"); } // see Functional::log_grad
 
     mrcpp::NodeIndex<3> nodeIdx = xcNodes[0]->getNodeIndex();
@@ -132,7 +132,6 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
         for (int j = 0; j < ncoefs; j++) { xclib_inp(j, i) = rho_coefs[j]; }
         node.mwTransform(mrcpp::Reconstruction);
         node.cvTransform(mrcpp::Forward);
-
         if (usesGradients()) {
             // make gradient of input
             for (int d = 0; d < 3; d++) {
@@ -184,11 +183,16 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
     //    so a closed shell (rho_s = rho/2, tau_s = tau/2) gets x and tau_eff,s = tau_eff/2 as in the unpolarized case.
     std::vector<double> smooth_x;  // x = tau_s/tau_c at points with x < 2, else -1 (not smoothed); index s * ncoefs + j
     std::vector<double> smooth_tc; // tau_c at those points
+    std::vector<char> smooth_rel;  // 1 if tau_c is the relative (rho dependent) floor, 0 if the precision floor
     if (isMetaGGA()) {
         if (lower_tau_cutoff > 0.0) {
             smooth_x.assign(spinsize * ncoefs, -1.0);
             smooth_tc.assign(spinsize * ncoefs, 0.0);
+            smooth_rel.assign(spinsize * ncoefs, 0);
         }
+        // Precision floor for tau in this node, with the same form as rho_min below: the error of a derivative of a
+        // function known to prec grows like prec / h = prec 2^scale
+        const double tau_eps = prec * std::pow(2.0, nodeIdx.getScale() - 0.5);
         for (int s = 0; s < spinsize; s++) {
             const int g_col = spinsize + 3 * s;
             const int tau_col = 4 * spinsize + s;
@@ -198,12 +202,17 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
                 double g2 = xclib_inp(j, g_col) * xclib_inp(j, g_col) + xclib_inp(j, g_col + 1) * xclib_inp(j, g_col + 1) + xclib_inp(j, g_col + 2) * xclib_inp(j, g_col + 2);
                 double tau_min = g2 / (8.0 * rho) * (1.0 + 1.0e-10);
                 if (xclib_inp(j, tau_col) < tau_min) xclib_inp(j, tau_col) = tau_min;
-                if (lower_tau_cutoff > 0.0) {
-                    double tau_c = lower_tau_cutoff * 2.871234000188191 * std::pow(spinsize * rho, 5.0 / 3.0) / spinsize;
+                if (!smooth_x.empty()) {
+                    // tau_c = max(c tau_unif, tau_eps): the relative floor depends on rho (chain rule term
+                    // in v_rho below), the precision floor does not
+                    double tau_c_rel = lower_tau_cutoff * 2.871234000188191 * std::pow(spinsize * rho, 5.0 / 3.0) / spinsize;
+                    bool rel = (tau_c_rel >= tau_eps);
+                    double tau_c = rel ? tau_c_rel : tau_eps;
                     double tau = xclib_inp(j, tau_col);
                     if (tau < 2.0 * tau_c) {
                         smooth_x[s * ncoefs + j] = tau / tau_c;
                         smooth_tc[s * ncoefs + j] = tau_c;
+                        smooth_rel[s * ncoefs + j] = rel ? 1 : 0;
                         xclib_inp(j, tau_col) = tau_c + tau * tau / (4.0 * tau_c);
                     }
                 }
@@ -226,7 +235,7 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
                 if (x < 0.0) continue;
                 double rho = xclib_inp(j, s);
                 double f_tau = xc_out(j, vtau_col);
-                xc_out(j, 1 + s) += f_tau * (1.0 - 0.25 * x * x) * (5.0 / 3.0) * smooth_tc[s * ncoefs + j] / rho;
+                if (smooth_rel[s * ncoefs + j]) xc_out(j, 1 + s) += f_tau * (1.0 - 0.25 * x * x) * (5.0 / 3.0) * smooth_tc[s * ncoefs + j] / rho; // d tau_c/d rho = 0 for the precision floor
                 xc_out(j, vtau_col) = f_tau * 0.5 * x;
             }
         }
@@ -238,10 +247,13 @@ void Functional::makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vec
     // (v_rho_s, dF/d(grad rho_s), v_tau_s) where 2 rho_s < rho_min (spin-scaled: a closed shell is screened
     // as in the unpolarized case). The energy density is only screened by the total density.
     if (isMetaGGA()) {
-        const double rho_min = std::max(this->cutoff, 1.0e-10);
+        // const double rho_min = prec*std::pow(2.0, (nodeIdx.getScale()-0.5));//std::max(this->cutoff, 1.0e-10);
+        const double rho_min = prec*std::pow(2.0, (nodeIdx.getScale()-0.5));
+
         for (int j = 0; j < ncoefs; j++) {
             double rho_tot = 0.0;
             for (int s = 0; s < spinsize; s++) rho_tot += xclib_inp(j, s);
+
             if (rho_tot < rho_min) {
                 xc_out.row(j).setZero();
                 continue;

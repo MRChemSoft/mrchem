@@ -109,9 +109,10 @@ public:
      *
      * @param[in] inp Input values
      * @param[out] xcNodes Output values
+     * @param[in] prec Current (relative) apply precision of the XC potential
      *
      */
-    void makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vector<mrcpp::FunctionNode<3> *> &xcNodes) const;
+    void makepot(const mrcpp::FunctionTreeVector<3> &inp, const std::vector<mrcpp::FunctionNode<3> *> &xcNodes, double prec) const;
 
     /**
      * Setters and getters
@@ -151,9 +152,9 @@ public:
     Eigen::MatrixXd evaluate(const Eigen::MatrixXd &inp) const;
 
     /**
-     * @brief Prints the splash screens, version info, and references for the 
+     * @brief Prints the splash screens, version info, and references for the
      * active xc libraries and functionals
-     * @details If Libxc is used, it iterates through 
+     * @details If Libxc is used, it iterates through
      * all initialized functional objects to print their specific DOIs
      */
     void print_functional_references() const;
@@ -184,7 +185,7 @@ protected:
 
     /**
      * @brief Contracts a collection of grid points
-     * @details This is used to implement the chain rule for functionals involving 
+     * @details This is used to implement the chain rule for functionals involving
      * gradients or when calculating higher-order properties
      * @param[in] xc_data xc_data Matrix of functional partial derivative values
      * @param[in] d_data  d_data Matrix of density input values

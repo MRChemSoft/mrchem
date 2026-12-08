@@ -71,7 +71,7 @@ namespace mrdft {
  * out_vec[1] = v_xc_a, out_vec[2] = v_xc_b
  * out_vec[3] = v_tau_a = dF/dtau_a, out_vec[4] = v_tau_b = dF/dtau_b
  */
-mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) {
+mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp, double prec) {
     grid().unify(inp);
     int nCoefs = mrcpp::get_func(inp, 0).getEndFuncNode(0).getNCoefs();
 
@@ -96,7 +96,7 @@ mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) 
 #pragma omp for schedule(guided) reduction (+: sum)
         for (int n = n_start; n < n_end; n++) {
             vector<mrcpp::FunctionNode<3> *> xcNodes = xc_utils::fetch_nodes(n, PotVec);
-            functional().makepot(inp, xcNodes);
+            functional().makepot(inp, xcNodes, prec);
             sum += xcNodes[0]->integrate();
         }
     }
@@ -148,11 +148,9 @@ mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) 
             mrcpp::FunctionTree<3> divW(v_rho.getMRA());
             mrcpp::divergence(divW, deriv, W_s); // divW = div W_s on the union of the component grids (+ derivative widening)
             auto *v_new = new mrcpp::FunctionTree<3>(v_rho.getMRA());
-            mrcpp::FunctionTreeVector<3> grids;
-            grids.push_back(std::make_tuple(1.0, &v_rho));
-            grids.push_back(std::make_tuple(1.0, &divW));
-            mrcpp::build_grid(*v_new, grids); // union grid, no refinement
-            mrcpp::add(-1.0, *v_new, 1.0, v_rho, -1.0, divW, 0); // maxIter 0: no refinement (add finishes with BottomUp + norm)
+            // v_new on the grid of v_rho only (= the XC grid), not the union with divW
+            mrcpp::copy_grid(*v_new, v_rho);
+            mrcpp::add(-1.0, *v_new, 1.0, v_rho, -1.0, divW, 0); // maxIter 0: no refinement
             mrcpp::print::tree(2, "meta-GGA div(W)", divW.getNNodes(), divW.getSizeNodes(), t_div.elapsed());
             mrcpp::print::tree(2, "meta-GGA v_rho old", v_rho.getNNodes(), v_rho.getSizeNodes(), t_div.elapsed());
             mrcpp::print::tree(2, "meta-GGA v_rho new", v_new->getNNodes(), v_new->getSizeNodes(), t_div.elapsed());
