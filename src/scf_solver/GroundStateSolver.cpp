@@ -406,11 +406,14 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
             {
                 // Project previous direction to tangent space
                 ComplexMatrix C_proj_dir = orbital::calc_overlap_matrix(direction, Phi_n);
-                DoubleMatrix C_proj_dir_sym = (C_proj_dir.real() + C_proj_dir.real().transpose()) * 0.5;
+                DoubleMatrix C_proj_dir_sym = (C_proj_dir.real() + C_proj_dir.real().transpose());
                 DoubleMatrix A_proj_dir = mrchem::math_utils::solve_symmetric_sylvester(B_proj_real, C_proj_dir_sym);
 
                 OrbitalVector projected_direction = orbital::rotate(Resolvent_Phi, A_proj_dir, orb_prec);
                 projected_direction = orbital::add(1.0, direction, -1.0, projected_direction, orb_prec);
+
+                println(0, "Check that 0 = " << orbital::h1_inner_product(projected_direction, grad_E, nabla));
+
                 // Necessary for Grassmann:
                 if (this->history > 0)
                     projected_direction = orbital::project_to_horizontal(projected_direction, Phi_n, nabla, orb_prec);
@@ -550,6 +553,7 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
         mrcpp::print::separator(0, '-');
 
         // Rotate orbitals
+/*
         if (needLocalization(nIter, converged)) {
             ComplexMatrix U_mat = orbital::localize(orb_prec, Phi_n, F_mat);
             F.rotate(U_mat);
@@ -559,7 +563,7 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
             F.rotate(U_mat);
             kain.clear();
         }
-
+*/
         // Save checkpoint file
         if (this->checkpoint) orbital::save_orbitals(Phi_n, this->chkFile);
 
