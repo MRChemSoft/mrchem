@@ -42,7 +42,7 @@ public:
     auto &grid() { return *G; }
     auto &functional() { return *F; }
 
-    mrcpp::FunctionTreeVector<3> evaluate(mrcpp::FunctionTreeVector<3> &inp);
+    mrcpp::FunctionTreeVector<3> evaluate(mrcpp::FunctionTreeVector<3> &inp, double prec);
 
 private:
     std::unique_ptr<Grid> G{nullptr};

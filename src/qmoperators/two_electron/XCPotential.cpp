@@ -64,6 +64,8 @@ void XCPotential::setup(double prec) {
     if (this->mrdft == nullptr) MSG_ERROR("XCFunctional not initialized");
     if (this->potentials.size() != 0) MSG_ERROR("Potential not properly cleared");
 
+    // Reset the XC grid: otherwise it is the union of the input grids of ALL earlier SCF iterations
+    this->mrdft->grid().clear();
     auto &grid = this->mrdft->grid().get();
     mrcpp::FunctionTreeVector<3> xc_inp = setupDensities(prec, grid);
 
@@ -126,7 +128,7 @@ void XCPotential::setup(double prec) {
         }
     }
 
-    mrcpp::FunctionTreeVector<3> xc_out = this->mrdft->evaluate(xc_inp);
+    mrcpp::FunctionTreeVector<3> xc_out = this->mrdft->evaluate(xc_inp, prec);
 
     // Fetch energy
     this->energy = this->mrdft->functional().XCenergy;

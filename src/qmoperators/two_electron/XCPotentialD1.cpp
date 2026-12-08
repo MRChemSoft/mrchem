@@ -130,12 +130,18 @@ mrcpp::FunctionTreeVector<3> XCPotentialD1::setupDensities(double prec, mrcpp::F
             // contributions of its own orbitals, then the result is reduced.
             // Contributions are accumulated with the in-place CompFunction::add
             // (extends to union grid), never with mrcpp::add(out, ..., out, ...).
-            // Products of orbital DERIVATIVES are built on the grid of the factors (maxIter = 0: no
+            // Products of orbital DERIVATIVES are built on a fixed grid (maxIter = 0: no
             // adaptive refinement). A multiwavelet derivative is discontinuous at every node boundary,
             // so refining |d phi|^2 to prec subdivides along all of them: the XC grid (union of rho,
             // tau, grad rho) grew to ~30x the GGA size (H2 TPSS at 1e-6: 20000 vs 600 nodes, out of
             // memory).
             const int tau_maxiter = 0;
+            // Reference grid: the grid of rho (restricted) or the union of the rho_alpha and rho_beta grids
+            // (dens_vec holds only the densities at this point). tau and grad rho are built on this grid, so
+            // they never extend the XC grid beyond rho (MRDFT::evaluate unifies the grids of all inputs).
+            Density rho_grid(false);
+            rho_grid.alloc(1);
+            mrcpp::build_grid(rho_grid.real(), dens_vec);
             std::vector<Density> tau_loc;  // per channel s
             std::vector<Density> grad_loc; // per channel s and direction d: index 3 s + d
             for (int s = 0; s < nCh; s++) tau_loc.push_back(Density(false));
@@ -152,16 +158,16 @@ mrcpp::FunctionTreeVector<3> XCPotentialD1::setupDensities(double prec, mrcpp::F
                 for (int d = 0; d < 3; d++) {
                     Orbital dphi = nabla[d](phi_i);
                     Density tau_d(false);
-                    mrcpp::copy_grid(tau_d, dphi);
+                    mrcpp::copy_grid(tau_d, rho_grid); // rho grid, not dphi's (see rho_grid above)
                     if (real_orbs) {
                         mrcpp::multiply(prec, tau_d, 1.0, dphi, dphi, tau_maxiter); // |d/dx_d phi_i|^2, no refinement
                     } else {
-                        mrcpp::make_density(tau_d, dphi, prec); // |d/dx_d phi_i|^2 (real, also for complex phi)
+                        mrcpp::make_density(tau_d, dphi, prec); // |d/dx_d phi_i|^2 (real, also for complex phi); NB: adaptive, may refine beyond the rho grid
                     }
                     tau_d.crop(prec);
                     Density g_d(false);
                     if (real_orbs) { // d_d rho_s += 2 occ_s phi_i d_d phi_i
-                        mrcpp::copy_grid(g_d, dphi); // grid of the factors: phi's grid, widened by one node for a bandwidth-1 derivative
+                        mrcpp::copy_grid(g_d, rho_grid); // rho grid, not dphi's (see rho_grid above)
                         mrcpp::multiply(prec, g_d, 1.0, phi_i, dphi, tau_maxiter);
                         g_d.crop(prec);
                     }
