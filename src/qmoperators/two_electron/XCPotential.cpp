@@ -64,6 +64,8 @@ void XCPotential::setup(double prec) {
     if (this->mrdft == nullptr) MSG_ERROR("XCFunctional not initialized");
     if (this->potentials.size() != 0) MSG_ERROR("Potential not properly cleared");
 
+    // Reset the XC grid: otherwise it is the union of the input grids of ALL earlier SCF iterations
+    this->mrdft->grid().clear();
     auto &grid = this->mrdft->grid().get();
     mrcpp::FunctionTreeVector<3> xc_inp = setupDensities(prec, grid);
 
@@ -126,7 +128,7 @@ void XCPotential::setup(double prec) {
         }
     }
 
-    mrcpp::FunctionTreeVector<3> xc_out = this->mrdft->evaluate(xc_inp);
+    mrcpp::FunctionTreeVector<3> xc_out = this->mrdft->evaluate(xc_inp, prec);
 
     // Fetch energy
     this->energy = this->mrdft->functional().XCenergy;
@@ -144,6 +146,7 @@ void XCPotential::setup(double prec) {
         for (int s = 0; s < nCh; s++) {
             auto &v_tau = mrcpp::get_func(xc_out, 1 + nCh + s);
             auto tau_op = std::make_shared<QMPotential>(1, false); // same adaptivity as the XC potential
+            tau_op->name = "v_tau";                                // CompFunction::name, visible in QMPotential::calc
             tau_op->alloc(1);                                      // real() is only valid after alloc
             mrcpp::copy_grid(tau_op->real(), v_tau);
             mrcpp::copy_func(tau_op->real(), v_tau);
