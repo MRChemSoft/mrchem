@@ -1034,8 +1034,8 @@ OrbitalVector orbital::project_to_horizontal(OrbitalVector &direction, OrbitalVe
     mrcpp::mpi::allreduce_matrix(B_local, mrcpp::mpi::comm_wrk);
 
     // ---- compute projected direction ----
-    A_local = 0.5 * (A_local + A_local.transpose());
-    B_local = B_local - B_local.transpose();
+    A_local = (0.5 * (A_local + A_local.transpose())).eval();
+    B_local = (B_local - B_local.transpose()).eval();
     DoubleMatrix minus_omega = mrchem::math_utils::solve_symmetric_sylvester(A_local, B_local);
     println(0, "-omega: " << std::endl << minus_omega);
     OrbitalVector minus_omega_Phi = orbital::matrix_multiply(Phi, minus_omega, prec);
