@@ -25,37 +25,38 @@
 
 #pragma once
 
-#include <XCFun/xcfun.h>
-
 #include "Functional.h"
-#include "Factory.h" // only to call Factory::libxc
+#include "xc_utils.h"
 
 namespace mrdft {
 
-class SpinLDA final : public Functional {
+/**
+ * @class mGGA
+ * @brief Meta-GGA xc functional (depends on the density, its gradient and the kinetic energy density tau)
+ * @details Spin-restricted and spin-polarized (unrestricted orbitals) ground state. Response (order > 1)
+ * is not implemented (XCPotentialD2 aborts).
+ */
+class mGGA final : public Functional {
 public:
-    SpinLDA(int k, XC_p &f);
-    ~SpinLDA() override = default;
+    /**
+     * @brief Construct a meta-GGA functional
+     * @param[in] k Polynomial order of the functional derivatives (0: energy,
+     *             1: potential, etc.)
+     * @param[in] s True for the spin-polarized case, false for spin-restricted
+     * @param[in] f XC library handle (Libxc/XCFun); ownership is transferred
+     */
+    mGGA(int k, bool s, XCLib_p &f)
+            : Functional(k, s, f) {
+        // The masks are only used by contract() (response), which meta-GGAs do not support yet
+        xc_mask = xc_utils::build_output_mask(false, spin, this->order);
+        d_mask = xc_utils::build_density_mask(false, spin, this->order);
+    }
+    ~mGGA() override = default;
 
-    bool isSpin() const override { return true; }
     bool isGGA() const override { return false; }
-    bool isMetaGGA() const override { return false; }
-    int numIn() const override { return 2; }
-    int numOut() const override { if (Factory::libxc) {return 3;} else {return xcfun_output_length(xcfun.get());} }
+    bool isMetaGGA() const override { return true; }
 
-private:
-    mrcpp::FunctionTreeVector<3> rho_a;
-    mrcpp::FunctionTreeVector<3> rho_b;
-
-    int getCtrInputLength() const override;
-    int getCtrOutputLength() const override { return 3; }
-
-    void clear() override;
-    virtual mrcpp::FunctionTreeVector<3> setupXCInput() override;
-    virtual mrcpp::FunctionTreeVector<3> setupCtrInput() override;
-
-    void preprocess(mrcpp::FunctionTreeVector<3> &inp) override;
-    mrcpp::FunctionTreeVector<3> postprocess(mrcpp::FunctionTreeVector<3> &inp) override;
+    bool usesGradients() const override { return true; }     ///< @brief Meta-GGA requires density gradients
 };
 
 } // namespace mrdft

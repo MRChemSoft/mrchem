@@ -50,8 +50,11 @@ public:
     QMPotential &operator=(const QMPotential &pot) = delete;
     virtual ~QMPotential() = default;
 
+    void setUnionGrid(bool u) { this->union_grid = u; }
+
 protected:
     int adap_build;
+    bool union_grid{false}; ///< Apply on the union of the input and potential grids, without refinement (adap_build is not used)
 
     ComplexDouble evalf(const mrcpp::Coord<3> &r) const override {
         ComplexDouble out(0.0, 0.0);

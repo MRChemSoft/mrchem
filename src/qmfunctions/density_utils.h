@@ -38,6 +38,7 @@ void compute(double prec, Density &rho, OrbitalVector &Phi, DensityType spin);
 void compute(double prec, Density &rho, OrbitalVector &Phi, OrbitalVector &X, OrbitalVector &Y, DensityType spin);
 void compute_local(double prec, Density &rho, OrbitalVector &Phi, DensityType spin);
 void compute_local(double prec, Density &rho, OrbitalVector &Phi, OrbitalVector &X, OrbitalVector &Y, DensityType spin);
+double compute_occupation(const Orbital &phi, DensityType dens_spin);
 
 /**
  * @brief Reads atomic density data from a file

@@ -60,17 +60,29 @@ namespace mrdft {
  * out_vec[0] = f_xc (XC energy density)
  * out_vec[1] = v_xc_a (XC alpha potential)
  * out_vec[2] = v_xc_b (XC beta potential)
+ *
+ * Meta-GGA, spin-restricted:
+ * out_vec[0] = f_xc (XC energy density)
+ * out_vec[1] = v_xc (XC potential, including -div(dF/d(grad rho)))
+ * out_vec[2] = v_tau = dF/dtau
+ *
+ * Meta-GGA, spin-polarized:
+ * out_vec[0] = f_xc
+ * out_vec[1] = v_xc_a, out_vec[2] = v_xc_b
+ * out_vec[3] = v_tau_a = dF/dtau_a, out_vec[4] = v_tau_b = dF/dtau_b
  */
-mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) {
-    mrcpp::Timer t_tot, t_pre;
+mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp, double prec) {
     grid().unify(inp);
     int nCoefs = mrcpp::get_func(inp, 0).getEndFuncNode(0).getNCoefs();
 
     // Note: we do not need to make the complete energy density (PotVec[0]) for each mpi,
     //       instead we compute the energy directly.
     mrcpp::Timer t_post;
-    int potvecSize = 2; // this size include PotVec[0], which is not used
-    if (functional().isSpin()) potvecSize = 3;
+    // this size includes PotVec[0], which is not used: one v_xc per density channel, plus for meta-GGA one v_tau (1 tree) and
+    // W = dF/d(grad rho) (3 trees) per channel
+    const bool mgga = functional().isMetaGGA();
+    const int nch = functional().densityChannels();
+    int potvecSize = 1 + nch * (mgga ? 5 : 1);
     mrcpp::FunctionTreeVector<3> PotVec = grid().generate(potvecSize);
     int nNodes = grid().size();
     // parallelization of loop both with omp (pragma omp for) and
@@ -84,7 +96,7 @@ mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) 
 #pragma omp for schedule(guided) reduction (+: sum)
         for (int n = n_start; n < n_end; n++) {
             vector<mrcpp::FunctionNode<3> *> xcNodes = xc_utils::fetch_nodes(n, PotVec);
-            functional().makepot(inp, xcNodes);
+            functional().makepot(inp, xcNodes, prec);
             sum += xcNodes[0]->integrate();
         }
     }
@@ -111,7 +123,6 @@ mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) 
         }
     }
     this->functional().XCenergy = XCenergy[0];
-    functional().clear();
     int outNodes = 0;
     int outSize = 0;
     for (size_t i = 1; i < PotVec.size(); i++) {
@@ -122,6 +133,33 @@ mrcpp::FunctionTreeVector<3> MRDFT::evaluate(mrcpp::FunctionTreeVector<3> &inp) 
         outSize += f_i.getSizeNodes();
     }
     mrcpp::print::tree(3, "Make potential", outNodes, outSize, t_post.elapsed());
+
+    if (mgga) {
+        // Meta-GGA: v_rho,s = (dF/drho_s, no divergence) - div W_s, with the global (bspline) getTauDerivOp(), as
+        // MADNESS does. Valid here because every rank holds the full trees after the bank exchange; each rank
+        // therefore computes the divergence redundantly.
+        // Layout on entry: f, v_rho (n), v_tau (n), W (3n, index 1 + 2n + 3s + d); on exit: f, v_rho (n), v_tau (n)
+        auto &deriv = *functional().getTauDerivOp();
+        for (int s = 0; s < nch; s++) {
+            mrcpp::Timer t_div;
+            mrcpp::FunctionTree<3> &v_rho = mrcpp::get_func(PotVec, 1 + s);
+            std::vector<mrcpp::FunctionTree<3> *> W_s;
+            for (int d = 0; d < 3; d++) W_s.push_back(&mrcpp::get_func(PotVec, 1 + 2 * nch + 3 * s + d));
+            mrcpp::FunctionTree<3> divW(v_rho.getMRA());
+            mrcpp::divergence(divW, deriv, W_s); // divW = div W_s on the union of the component grids (+ derivative widening)
+            auto *v_new = new mrcpp::FunctionTree<3>(v_rho.getMRA());
+            // v_new on the grid of v_rho only (= the XC grid), not the union with divW
+            mrcpp::copy_grid(*v_new, v_rho);
+            mrcpp::add(-1.0, *v_new, 1.0, v_rho, -1.0, divW, 0); // maxIter 0: no refinement
+            mrcpp::print::tree(2, "meta-GGA div(W)", divW.getNNodes(), divW.getSizeNodes(), t_div.elapsed());
+            mrcpp::print::tree(2, "meta-GGA v_rho old", v_rho.getNNodes(), v_rho.getSizeNodes(), t_div.elapsed());
+            mrcpp::print::tree(2, "meta-GGA v_rho new", v_new->getNNodes(), v_new->getSizeNodes(), t_div.elapsed());
+            delete &v_rho;                   // old v_rho, owned by PotVec (created by Grid::generate)
+            std::get<1>(PotVec[1 + s]) = v_new; // ownership passes to the caller; divW is a stack object
+        }
+        for (int i = 1 + 2 * nch; i < potvecSize; i++) delete &mrcpp::get_func(PotVec, i); // W trees
+        PotVec.resize(1 + 2 * nch);
+    }
     return PotVec;
 }
 

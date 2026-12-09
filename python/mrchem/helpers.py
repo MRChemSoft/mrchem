@@ -118,13 +118,13 @@ def write_scf_fock(user_dict, wf_dict, origin):
             "xc_functional": {
                 "spin": user_dict["DFT"]["spin"],
                 "cutoff": user_dict["DFT"]["density_cutoff"],
+                "lower_tau_cutoff": user_dict["DFT"]["lower_tau_cutoff"],
                 "functionals": func_dict,
             },
         }
 
     # Exchange-Correlation library
-    if wf_dict["method_type"] in ["dft"]:
-        fock_dict["xc_library"] = user_dict["DFT"]["xc_library"],
+    fock_dict["xc_library"] = user_dict["DFT"]["xc_library"]
 
     # External electric field
     if len(user_dict["ExternalFields"]["electric_field"]) > 0:
@@ -484,15 +484,13 @@ def write_rsp_fock(user_dict, wf_dict):
             "xc_functional": {
                 "spin": user_dict["DFT"]["spin"],
                 "cutoff": user_dict["DFT"]["density_cutoff"],
+                "lower_tau_cutoff": user_dict["DFT"]["lower_tau_cutoff"],
                 "functionals": func_dict,
             },
         }
 
     # Exchange-Correlation library
-    if wf_dict["method_type"] in ["dft"]:
-        fock_dict["xc_library"] = {
-            "xc_library": user_dict["DFT"]["xc_library"],
-        }
+    fock_dict["xc_library"] = user_dict["DFT"]["xc_library"]
 
     # Reaction
     if user_dict["WaveFunction"]["environment"].lower() != "none":

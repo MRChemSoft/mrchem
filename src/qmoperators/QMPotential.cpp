@@ -61,7 +61,8 @@ QMPotential::QMPotential(int adap, bool shared)
 QMPotential::QMPotential(const QMPotential &inp)
         : mrcpp::CompFunction<3>(0, inp.isShared())
         , QMOperator()
-        , adap_build(inp.adap_build) {}
+        , adap_build(inp.adap_build)
+        , union_grid(inp.union_grid) {}
 
 /** @brief apply potential
  *
@@ -138,7 +139,8 @@ void QMPotential::calc(mrcpp::CompFunction<3> &out, mrcpp::CompFunction<3> &inp,
     mrcpp::CompFunction<3> &V = *this;
     double coef = 1.0;
     mrcpp::copy_grid(out, inp);
-    mrcpp::multiply(prec, out, coef, inp, V, adap);
+    // union_grid: prec < 0 makes MRCPP build the union of the input and potential grids and multiply without refinement
+    mrcpp::multiply(this->union_grid ? -1.0 : prec, out, coef, inp, V, adap);
 }
 
 } // namespace mrchem

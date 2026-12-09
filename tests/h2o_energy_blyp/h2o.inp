@@ -29,6 +29,7 @@ $functionals
 BLYP
 $end
 xc_library = xcfun
+  density_cutoff = 0.0
 }
 
 Properties {
