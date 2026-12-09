@@ -29,5 +29,5 @@ WaveFunction {
 }
 
 DFT {
-  xc_library = xcfun
+  xc_library = auto
 }
