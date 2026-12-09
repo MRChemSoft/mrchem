@@ -11,10 +11,10 @@
 ***                                                                     ***
 ***         VERSION            1.2.0-alpha                              ***
 ***                                                                     ***
-***         Git branch         pseudopotential_rebase                   ***
-***         Git commit hash    abcad50a25b321c6d1bb                     ***
-***         Git commit author  Moritz Gubler                            ***
-***         Git commit date    Mon Feb 2 17:29:32 2026 +0100            ***
+***         Git branch         nlcc-grid                                ***
+***         Git commit hash    581da6f7a784db756993                     ***
+***         Git commit author  MarcusTL12                               ***
+***         Git commit date    Wed Dec 2 21:54:39 2026 +0100            ***
 ***                                                                     ***
 ***         Contact: luca.frediani@uit.no                               ***
 ***                                                                     ***
@@ -29,31 +29,22 @@
 ---------------------------------------------------------------------------
 
  MPI processes           :       (no bank)                               1
- OpenMP threads          :                                              12
- Total cores             :                                              12
+ OpenMP threads          :                                               8
+ Total cores             :                                               8
                                                                            
 ---------------------------------------------------------------------------
 
-XCFun DFT library Copyright 2009-2020 Ulf Ekstrom and contributors.
-See http://dftlibs.org/xcfun/ for more information.
-
-This is free software; see the source code for copying conditions.
-There is ABSOLUTELY NO WARRANTY; not even for MERCHANTABILITY or
-FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
-Scientific users of this library should cite
-U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
-J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 
 ---------------------------------------------------------------------------
 
  MRCPP version         : 1.6.0-alpha
- Git branch            : HEAD
- Git commit hash       : cec3cc96d578cdf77e8e
- Git commit author     : Niklas Göllmann
- Git commit date       : Tue Jan 6 16:29:30 2026 +0100
+ Git branch            : master
+ Git commit hash       : 8ea7876d458d67a45dbc
+ Git commit author     : Peter Wind
+ Git commit date       : Fri Nov 13 11:28:05 2026 +0100
 
  Linear algebra        : EIGEN v3.4.0
- Parallelization       : MPI/OpenMP (12 threads)
+ Parallelization       : OpenMP (8 threads)
 
 ---------------------------------------------------------------------------
 
@@ -98,6 +89,25 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 
 
                                                                            
+                                                                           
+***************************************************************************
+***                                                                     ***
+***                           XC Functional                             ***
+***                                                                     ***
+***************************************************************************
+
+XCFun DFT library Copyright 2009-2020 Ulf Ekstrom and contributors.
+See http://dftlibs.org/xcfun/ for more information.
+
+This is free software; see the source code for copying conditions.
+There is ABSOLUTELY NO WARRANTY; not even for MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
+Scientific users of this library should cite
+U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
+J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
+
+XCFun functionals used in this calculation:
+  - PBE exchange and correlation                                                                           
 ***************************************************************************
 ***                                                                     ***
 ***                Computing Initial Guess Wavefunction                 ***
@@ -118,7 +128,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 
  Mixing iteration        : 0
  Mixing iteration        : 1
- Initial LDA energy      :              au                   -2.3498775437
+ Initial LDA energy      :              au                   -2.3501054456
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
@@ -128,17 +138,19 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ---------------------------------------------------------------------------
     n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    1.00    a       :                              9.999999414905e-01
+    0    1.00    a       :                              9.999999315569e-01
 ===========================================================================
 
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  Calculation             : Compute initial energy
  Method                  : DFT (PBE)
+ XC Library              : XCFun
  Relativity              : None
  Environment             : None
  External fields         : None
  Precision               : 1.00000e-03
+ Density cutoff          : 0.00000e+00
  Localization            : Off
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -146,21 +158,21 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                         Molecular Energy (initial)
 ---------------------------------------------------------------------------
- Kinetic energy          :            (au)                  0.053280135715
- E-N energy              :            (au)                 -0.262978728891
- Coulomb energy          :            (au)                  0.093624896287
+ Kinetic energy          :            (au)                  0.053148218563
+ E-N energy              :            (au)                 -0.262793216039
+ Coulomb energy          :            (au)                  0.093543626662
  Exchange energy         :            (au)                  0.000000000000
- X-C energy              :            (au)                 -2.294535121741
+ X-C energy              :            (au)                 -2.154805285503
  N-N energy              :            (au)                  0.000000000000
- Non-local pp energy     :            (au)                  0.038679647452
+ Non-local pp energy     :            (au)                  0.038658410516
 ---------------------------------------------------------------------------
- Electronic energy       :            (au)                 -2.371929171178
+ Electronic energy       :            (au)                 -2.232248245801
  Nuclear energy          :            (au)                  0.000000000000
 ---------------------------------------------------------------------------
- Total energy            :            (au)             -2.371929171178e+00
-                         :      (kcal/mol)             -1.488408026721e+03
-                         :        (kJ/mol)             -6.227499183799e+03
-                         :            (eV)             -6.454348082505e+01
+ Total energy            :            (au)             -2.232248245801e+00
+                         :      (kcal/mol)             -1.400756922701e+03
+                         :        (kJ/mol)             -5.860766964581e+03
+                         :            (eV)             -6.074256921343e+01
 ===========================================================================
 
 
@@ -169,9 +181,9 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ---------------------------------------------------------------------------
     n     Occ Spin       :                                         Epsilon
 ---------------------------------------------------------------------------
-    0    1.00    a       :            (au)                 -0.127283250600
+    0    1.00    a       :            (au)                 -0.118553594397
 ---------------------------------------------------------------------------
- Sum occupied            :            (au)                 -0.127283250600
+ Sum occupied            :            (au)                 -0.118553594397
 ===========================================================================
 
 
@@ -186,6 +198,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  Calculation             : Optimize ground state orbitals
  Method                  : DFT (PBE)
+ XC library              : XCFun
  Relativity              : None
  Environment             : None
  External fields         : None
@@ -205,13 +218,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
  Iter           MO residual             Total energy                Update
 ---------------------------------------------------------------------------
-    0          1.000000e+00          -2.371929171178         -2.371929e+00
-    1          1.508630e-01          -2.459521865114         -8.759269e-02
-    2          3.429323e-02          -2.459985725031         -4.638599e-04
-    3          1.029602e-02          -2.460023425841         -3.770081e-05
-    4          4.844672e-03          -2.460031802440         -8.376599e-06
-    5          1.100937e-03          -2.460027071169          4.731271e-06
-    6          1.140214e-04          -2.460024562757          2.508412e-06
+    0          1.000000e+00          -2.232248245801         -2.232248e+00
+    1          1.456632e-01          -2.236466571778         -4.218326e-03
+    2          5.308497e-02          -2.237350845744         -8.842740e-04
+    3          2.031912e-02          -2.237472006062         -1.211603e-04
+    4          8.452509e-03          -2.237488318948         -1.631289e-05
+    5          2.703210e-03          -2.237494078873         -5.759924e-06
+    6          4.790052e-04          -2.237494061014          1.785872e-08
 ---------------------------------------------------------------------------
                       SCF converged in 6 iterations!
 ===========================================================================
@@ -242,21 +255,21 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                          Molecular Energy (final)
 ---------------------------------------------------------------------------
- Kinetic energy          :            (au)                  0.070570044776
- E-N energy              :            (au)                 -0.290405271002
- Coulomb energy          :            (au)                  0.108708017215
+ Kinetic energy          :            (au)                  0.075561975269
+ E-N energy              :            (au)                 -0.297730227825
+ Coulomb energy          :            (au)                  0.111735157203
  Exchange energy         :            (au)                  0.000000000000
- X-C energy              :            (au)                 -2.392614897342
+ X-C energy              :            (au)                 -2.173459622974
  N-N energy              :            (au)                  0.000000000000
- Non-local pp energy     :            (au)                  0.043717543596
+ Non-local pp energy     :            (au)                  0.046398657312
 ---------------------------------------------------------------------------
- Electronic energy       :            (au)                 -2.460024562757
+ Electronic energy       :            (au)                 -2.237494061014
  Nuclear energy          :            (au)                  0.000000000000
 ---------------------------------------------------------------------------
- Total energy            :            (au)             -2.460024562757e+00
-                         :      (kcal/mol)             -1.543688719558e+03
-                         :        (kJ/mol)             -6.458793602630e+03
-                         :            (eV)             -6.694067855180e+01
+ Total energy            :            (au)             -2.237494061014e+00
+                         :      (kcal/mol)             -1.404048721446e+03
+                         :        (kJ/mol)             -5.874539850531e+03
+                         :            (eV)             -6.088531511736e+01
 ===========================================================================
 
 
@@ -265,9 +278,9 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ---------------------------------------------------------------------------
     n     Occ Spin       :                                         Epsilon
 ---------------------------------------------------------------------------
-    0    1.00    a       :            (au)                 -0.107870374722
+    0    1.00    a       :            (au)                 -0.111510328331
 ---------------------------------------------------------------------------
- Sum occupied            :            (au)                 -0.107870374722
+ Sum occupied            :            (au)                 -0.111510328331
 ===========================================================================
 
 
@@ -305,7 +318,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ***                                                                     ***
 ***                            Exiting MRChem                           ***
 ***                                                                     ***
-***                       Wall time :  0h  0m 10s                       ***
+***                       Wall time :  0h  0m 23s                       ***
 ***                                                                     ***
 ***************************************************************************
                                                                            

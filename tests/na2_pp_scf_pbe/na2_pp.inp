@@ -1,0 +1,33 @@
+world_prec = 1e-03
+world_unit = bohr
+
+Pseudopotential {
+$pp_files
+{
+"Na": "psppar.Na"
+}
+$end
+}
+
+SCF {
+    orbital_thrs = 1e-03
+    initial_mixing_steps = 2
+}
+
+Molecule {
+charge = 0
+multiplicity = 1
+$coords
+Na 0.0 0.0 -2.9
+Na 0.0 0.0  2.9
+$end
+}
+
+WaveFunction {
+  method = pbe
+  restricted = true
+}
+
+DFT {
+  xc_library = xcfun
+}
