@@ -2,7 +2,7 @@ Documentation
 =============
 
 This documentation is generated using `Sphinx <http://sphinx-doc.org/>`_ and
-`Doxygen <http://www.stack.nl/~dimitri/doxygen/>`_ The two software are
+`Doxygen <http://www.stack.nl/~dimitri/doxygen/>`_ The two software packages are
 bridged by means of the `Breathe extension <https://breathe.readthedocs.org/>`_
 The online version of this documentation is built and served by `Read The Docs
 <https://readthedocs.org/>`_.  The webpage http://mrchem.readthedocs.io/ is
