@@ -309,6 +309,7 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
         DoubleMatrix C_proj_sym1 = C_proj_complex1.real() + C_proj_complex1.real().transpose();
         DoubleMatrix B_proj_real = (B_proj1.real() + B_proj1.real().transpose()) * 0.5;
         DoubleMatrix A_proj = mrchem::math_utils::solve_symmetric_sylvester(B_proj_real, C_proj_sym1);
+        A_proj = (0.5 * (A_proj + A_proj.transpose())).eval();
         OrbitalVector AR_Phi = orbital::rotate(Resolvent_Phi, A_proj, orb_prec);
         grad_E = orbital::add(1.0, grad_E, -1.0, AR_Phi, orb_prec);
         AR_Phi.clear();
@@ -350,6 +351,7 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
             C_proj_complex1 = orbital::calc_overlap_matrix(preconditioned_grad_E, Phi_n);
             C_proj_sym1 = C_proj_complex1.real() + C_proj_complex1.real().transpose();
             A_proj = mrchem::math_utils::solve_symmetric_sylvester(B_proj_real, C_proj_sym1);
+            A_proj = (0.5 * (A_proj + A_proj.transpose())).eval();
             AR_Phi = orbital::rotate(Resolvent_Phi, A_proj, orb_prec);
             preconditioned_grad_E = orbital::add(1.0, preconditioned_grad_E, -1.0, AR_Phi, orb_prec);
         }
@@ -367,7 +369,7 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
         }
         // End Preconditioning
         // ==============================
-
+/*
         // Debbuger:
         if (this->history > 0)
         {
@@ -376,7 +378,7 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
             double h1_vert = orbital::h1_norm(temp, nabla); println(0, "Horizontally,   0 = " << h1_vert);
             temp.clear();
         }
-
+*/
         // Check norm of gradient
         auto grad_E_norm = orbital::h1_norm(grad_E, nabla);
         println(0, "norm(grad_E) = " << grad_E_norm);
@@ -417,16 +419,16 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
                 ComplexMatrix C_proj_dir = orbital::calc_overlap_matrix(direction, Phi_n);
                 DoubleMatrix C_proj_dir_sym = (C_proj_dir.real() + C_proj_dir.real().transpose());
                 DoubleMatrix A_proj_dir = mrchem::math_utils::solve_symmetric_sylvester(B_proj_real, C_proj_dir_sym);
-
+                A_proj_dir = (0.5 * (A_proj_dir + A_proj_dir.transpose())).eval();
                 OrbitalVector projected_direction = orbital::rotate(Resolvent_Phi, A_proj_dir, orb_prec);
                 // Debbuger:
-                double check0 = orbital::h1_inner_product(projected_direction, grad_E, nabla);
-                println(0, "Check that 0 = " << check0);
+                //double check0 = orbital::h1_inner_product(projected_direction, grad_E, nabla);
+                //println(0, "Check that 0 = " << check0);
 
                 projected_direction = orbital::add(1.0, direction, -1.0, projected_direction, orb_prec);
                 // Debbuger:
-                double check1 = orbital::h1_inner_product(projected_direction, grad_E, nabla);
-                println(0, "Compare with   " << check1);
+                //double check1 = orbital::h1_inner_product(projected_direction, grad_E, nabla);
+                //println(0, "Compare with   " << check1);
 
                 // Necessary for Grassmann:
                 if (this->history > 0)
