@@ -374,8 +374,7 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
             OrbitalVector temp = orbital::project_to_horizontal(grad_E, Phi_n, nabla, orb_prec);
             temp = orbital::add(1.0, temp, -1.0, grad_E, orb_prec);
             println(0, "Horizontally,   0 = " << orbital::h1_norm(temp, nabla));
-            println(0, "L2 of the same, 0 = " << orbital::get_norms(temp).norm());
-
+            temp.clear();
         }
 
         // Check norm of gradient

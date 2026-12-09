@@ -999,7 +999,6 @@ OrbitalVector orbital::project_to_horizontal(OrbitalVector &direction, OrbitalVe
     B = (B - B.transpose()).eval();
     DoubleMatrix minus_omega = mrchem::math_utils::solve_symmetric_sylvester(A, B);
     minus_omega = (0.5 * (minus_omega - minus_omega.transpose())).eval();
-    println(0, "-omega: " << std::endl << minus_omega);
     OrbitalVector minus_omega_Phi = orbital::matrix_multiply(Phi, minus_omega, prec);
     return orbital::add(1.0, direction, 1.0, minus_omega_Phi, prec);
 }
