@@ -983,60 +983,21 @@ double orbital::h1_inner_product(mrcpp::CompFunction<3> &phi, mrcpp::CompFunctio
  */
 OrbitalVector orbital::project_to_horizontal(OrbitalVector &direction, OrbitalVector &Phi, MomentumOperator &nabla, double prec)
 {
-    int n = Phi.size();
-    if (direction.size() != n)
-        MSG_ABORT("OrbitalVector size mismatch in project_to_horizontal");
-
-    std::vector<std::array<Orbital,3>> gradPhi(n), gradDir(n);
-
-    for (int i = 0; i < n; ++i)
-    {
-        auto gP = nabla(Phi[i]);
-        for (int d = 0; d < 3; ++d)
-            gradPhi[i][d] = std::move(gP[d]);
+    // A = <Phi,Phi>_H1, B = <Phi,d>_H1, MPI-safe via calc_overlap_matrix
+    DoubleMatrix A = orbital::calc_overlap_matrix(Phi, Phi).real();
+    DoubleMatrix B = orbital::calc_overlap_matrix(Phi, direction).real();
+    for (int d = 0; d < 3; ++d) {
+        OrbitalVector dPhi = nabla[d](Phi);        // RankZeroOperator on OrbitalVector is MPI-aware
+        OrbitalVector dDir = nabla[d](direction);
+        A += orbital::calc_overlap_matrix(dPhi, dPhi).real();
+        B += orbital::calc_overlap_matrix(dPhi, dDir).real();
+        dPhi.clear(); dDir.clear();
     }
-
-    for (int j = 0; j < n; ++j)
-    {
-        auto gD = nabla(direction[j]);
-        for (int d = 0; d < 3; ++d)
-            gradDir[j][d] = std::move(gD[d]);
-    }
-        
-    DoubleMatrix A_local = DoubleMatrix::Zero(n,n);
-    for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < n; ++j) {
-            double val = 0.0;
-            if (mrcpp::mpi::my_func(Phi[i]) && mrcpp::mpi::my_func(Phi[j]))
-                val += std::real(mrcpp::dot(Phi[i], Phi[j]));
-            for (int d = 0; d < 3; ++d)
-                if (mrcpp::mpi::my_func(gradPhi[i][d]) && mrcpp::mpi::my_func(gradPhi[j][d]))
-                    val += std::real(mrcpp::dot(gradPhi[i][d], gradPhi[j][d]));
-            A_local(i,j) = val;
-        }
-    }
-
-    DoubleMatrix B_local = DoubleMatrix::Zero(n,n);
-    for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < n; ++j) {
-            double val = 0.0;
-            if (mrcpp::mpi::my_func(Phi[i]) && mrcpp::mpi::my_func(direction[j]))
-                val += std::real(mrcpp::dot(Phi[i], direction[j]));
-            for (int d = 0; d < 3; ++d)
-                if (mrcpp::mpi::my_func(gradPhi[i][d]) && mrcpp::mpi::my_func(gradDir[j][d]))
-                    val += std::real(mrcpp::dot(gradPhi[i][d], gradDir[j][d]));
-            B_local(i,j) = val;
-        }
-    }
-
-    mrcpp::mpi::allreduce_matrix(A_local, mrcpp::mpi::comm_wrk);
-
-    mrcpp::mpi::allreduce_matrix(B_local, mrcpp::mpi::comm_wrk);
 
     // ---- compute projected direction ----
-    A_local = (0.5 * (A_local + A_local.transpose())).eval();
-    B_local = (B_local - B_local.transpose()).eval();
-    DoubleMatrix minus_omega = mrchem::math_utils::solve_symmetric_sylvester(A_local, B_local);
+    A = (0.5 * (A + A.transpose())).eval();
+    B = (B - B.transpose()).eval();
+    DoubleMatrix minus_omega = mrchem::math_utils::solve_symmetric_sylvester(A, B);
     minus_omega = (0.5 * (minus_omega - minus_omega.transpose())).eval();
     println(0, "-omega: " << std::endl << minus_omega);
     OrbitalVector minus_omega_Phi = orbital::matrix_multiply(Phi, minus_omega, prec);
