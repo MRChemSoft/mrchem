@@ -368,6 +368,16 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
         // End Preconditioning
         // ==============================
 
+        // Debbuger:
+        if (this->history > 0)
+        {
+            OrbitalVector temp = orbital::project_to_horizontal(grad_E, Phi_n, nabla, orb_prec);
+            temp = orbital::add(1.0, temp, -1.0, grad_E, orb_prec);
+            println(0, "Horizontally,   0 = " << orbital::h1_norm(temp, nabla));
+            println(0, "L2 of the same, 0 = " << orbital::get_norms(temp).norm());
+
+        }
+
         // Check norm of gradient
         auto grad_E_norm = orbital::h1_norm(grad_E, nabla);
         println(0, "norm(grad_E) = " << grad_E_norm);
@@ -410,11 +420,11 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
                 DoubleMatrix A_proj_dir = mrchem::math_utils::solve_symmetric_sylvester(B_proj_real, C_proj_dir_sym);
 
                 OrbitalVector projected_direction = orbital::rotate(Resolvent_Phi, A_proj_dir, orb_prec);
-                
+                // Debbuger:
                 println(0, "Check that 0 = " << orbital::h1_inner_product(projected_direction, grad_E, nabla));
 
                 projected_direction = orbital::add(1.0, direction, -1.0, projected_direction, orb_prec);
-                
+                // Debbuger:
                 println(0, "Compare with   " << orbital::h1_inner_product(projected_direction, grad_E, nabla));
 
                 // Necessary for Grassmann:
