@@ -137,13 +137,13 @@ def stencil() -> JSONDict:
                                             'type': 'float'},
                                         {   'default': "user['world_prec']",
                                             'name': 'poisson_prec',
-                                            'predicates': [   '1.0e-10 < value '
-                                                              '< 1.0'],
+                                            'predicates': [ '1.0e-10 < value '
+                                                            '< 1.0'],
                                             'type': 'float'},
                                         {   'default': "user['world_prec']",
                                             'name': 'nuclear_prec',
                                             'predicates': [   '1.0e-10 < value '
-                                                              '< 1.0'],
+                                                            '< 1.0'],
                                             'type': 'float'}],
                         'name': 'Precisions'},
                     {   'keywords': [   {   'default': 0,
@@ -170,28 +170,28 @@ def stencil() -> JSONDict:
                                             'type': 'str'},
                                         {   'default': 'cube',
                                             'name': 'type',
-                                            'predicates': [   'value.lower() '
-                                                              "in ['line', "
-                                                              "'surf', "
-                                                              "'cube']"],
+                                            'predicates': [ 'value.lower() '
+                                                            "in ['line', "
+                                                            "'surf', "
+                                                            "'cube']"],
                                             'type': 'str'},
                                         {   'default': [20, 20, 20],
                                             'name': 'points',
-                                            'predicates': [   'all(p > 0 for p '
-                                                              'in value)',
-                                                              'not '
-                                                              "(user['Plotter']['type'] "
-                                                              "== 'line' and "
-                                                              'len(value) < 1)',
-                                                              'not '
-                                                              "(user['Plotter']['type'] "
-                                                              "== 'surf' and "
-                                                              'len(value) < 2)',
-                                                              'not '
-                                                              "(user['Plotter']['type'] "
-                                                              "== 'cube' and "
-                                                              'len(value) < '
-                                                              '3)'],
+                                            'predicates': [ 'all(p > 0 for p '
+                                                            'in value)',
+                                                            'not '
+                                                            "(user['Plotter']['type'] "
+                                                            "== 'line' and "
+                                                            'len(value) < 1)',
+                                                            'not '
+                                                            "(user['Plotter']['type'] "
+                                                            "== 'surf' and "
+                                                            'len(value) < 2)',
+                                                            'not '
+                                                            "(user['Plotter']['type'] "
+                                                            "== 'cube' and "
+                                                            'len(value) < '
+                                                            '3)'],
                                             'type': 'List[int]'},
                                         {   'default': [0.0, 0.0, 0.0],
                                             'name': 'O',
@@ -243,10 +243,10 @@ def stencil() -> JSONDict:
                                             'type': 'int'},
                                         {   'default': 'interpolating',
                                             'name': 'type',
-                                            'predicates': [   'value.lower() '
-                                                              'in '
-                                                              "['interpolating', "
-                                                              "'legendre']"],
+                                            'predicates': [ 'value.lower() '
+                                                            'in '
+                                                            "['interpolating', "
+                                                            "'legendre']"],
                                             'type': 'str'}],
                         'name': 'Basis'},
                     {   'keywords': [   {   'default': 'abgv_55',
@@ -280,54 +280,54 @@ def stencil() -> JSONDict:
                                             'type': 'str'}],
                         'name': 'Molecule'},
                     {   'keywords': [   {   'name': 'method',
-                                            'predicates': [   'value.lower() '
-                                                              "in ['core', "
-                                                              "'hartree', "
-                                                              "'hf', "
-                                                              "'hartreefock', "
-                                                              "'hartree-fock', "
-                                                              "'dft', 'lda', "
-                                                              "'svwn3', "
-                                                              "'svwn5', 'pbe', "
-                                                              "'pbe0', "
-                                                              "'bpw91', "
-                                                              "'bp86', "
-                                                              "'b3p86', "
-                                                              "'b3p86-g', "
-                                                              "'blyp', "
-                                                              "'b3lyp', "
-                                                              "'b3lyp-g', "
-                                                              "'olyp', 'kt1', "
-                                                              "'kt2', 'kt3']"],
+                                            'predicates': [ 'value.lower() '
+                                                            "in ['core', "
+                                                            "'hartree', "
+                                                            "'hf', "
+                                                            "'hartreefock', "
+                                                            "'hartree-fock', "
+                                                            "'dft', 'lda', "
+                                                            "'svwn3', "
+                                                            "'svwn5', 'pbe', "
+                                                            "'pbe0', "
+                                                            "'bpw91', "
+                                                            "'bp86', "
+                                                            "'b3p86', "
+                                                            "'b3p86-g', "
+                                                            "'blyp', "
+                                                            "'b3lyp', "
+                                                            "'b3lyp-g', "
+                                                            "'olyp', 'kt1', "
+                                                            "'kt2', 'kt3']"],
                                             'type': 'str'},
                                         {   'default': True,
                                             'name': 'restricted',
                                             'type': 'bool'},
                                         {   'default': 'none',
                                             'name': 'relativity',
-                                            'predicates': [   'value.lower() '
-                                                              "in ['none', "
-                                                              "'zora', "
-                                                              "'nzora', "
-                                                              "'azora']"],
+                                            'predicates': [ 'value.lower() '
+                                                            "in ['none', "
+                                                            "'zora', "
+                                                            "'nzora', "
+                                                            "'azora']"],
                                             'type': 'str'},
                                         {   'default': 'none',
                                             'name': 'environment',
-                                            'predicates': [   'value.lower() '
-                                                              "in ['none', "
-                                                              "'pcm', "
-                                                              "'pcm_pb', "
-                                                              "'pcm_lpb']"],
+                                            'predicates': [ 'value.lower() '
+                                                            "in ['none', "
+                                                            "'pcm', "
+                                                            "'pcm_pb', "
+                                                            "'pcm_lpb']"],
                                             'type': 'str'},
                                         {   'default': 'point_like',
                                             'name': 'nuclear_model',
-                                            'predicates': [   'value.lower() '
-                                                              'in '
-                                                              "['point_like', "
-                                                              "'point_parabola', "
-                                                              "'point_minimal', "
-                                                              "'finite_gaussian', "
-                                                              "'finite_sphere']"],
+                                            'predicates': [ 'value.lower() '
+                                                            'in '
+                                                            "['point_like', "
+                                                            "'point_parabola', "
+                                                            "'point_minimal', "
+                                                            "'finite_gaussian', "
+                                                            "'finite_sphere']"],
                                             'type': 'str'}],
                         'name': 'WaveFunction'},
                     {   'keywords': [   {   'default': '{}',
@@ -350,11 +350,14 @@ def stencil() -> JSONDict:
                                             'name': 'azora_potential_path',
                                             'type': 'str'}],
                         'name': 'ZORA'},
-                    {   'keywords': [   {   'default': 0.0,
+                    {   'keywords': [   {   'default': 1.0e-11,
                                             'name': 'density_cutoff',
                                             'type': 'float'},
-                                        {   'default': 'xcfun',
+                                        {   'default': 'auto',
                                             'name': 'xc_library',
+                                            'predicates': [ 'value.lower() in '
+                                                            '["auto", "xcfun", '
+                                                            '"libxc"]'],
                                             'type': 'str'},
                                         {   'default': ' ',
                                             'name': 'functionals',
@@ -392,8 +395,8 @@ def stencil() -> JSONDict:
                                             'type': 'bool'},
                                         {   'default': 0,
                                             'name': 'population_dimension',
-                                            'predicates': [   'value in [0, 1, '
-                                                              '2, 3]'],
+                                            'predicates': [ 'value in [0, 1, '
+                                                            '2, 3]'],
                                             'type': 'int'},
                                         {   'default': True,
                                             'name': 'population_orbitals',
@@ -407,17 +410,17 @@ def stencil() -> JSONDict:
                         'name': 'Properties'},
                     {   'keywords': [   {   'default': 'surface_integrals',
                                             'name': 'method',
-                                            'predicates': [   'value.lower() '
-                                                              'in '
-                                                              "['surface_integrals', "
-                                                              "'hellmann_feynman']"],
+                                            'predicates': [ 'value.lower() '
+                                                            'in '
+                                                            "['surface_integrals', "
+                                                            "'hellmann_feynman']"],
                                             'type': 'str'},
                                         {   'default': 'medium',
                                             'name': 'surface_integral_precision',
-                                            'predicates': [   'value.lower() '
-                                                              "in ['low', "
-                                                              "'medium', "
-                                                              "'high']"],
+                                            'predicates': [ 'value.lower() '
+                                                            "in ['low', "
+                                                            "'medium', "
+                                                            "'high']"],
                                             'type': 'str'},
                                         {   'default': 0.5,
                                             'name': 'radius_factor',
@@ -425,9 +428,9 @@ def stencil() -> JSONDict:
                         'name': 'Forces'},
                     {   'keywords': [   {   'default': [],
                                             'name': 'electric_field',
-                                            'predicates': [   'len(value) == 0 '
-                                                              'or len(value) '
-                                                              '== 3'],
+                                            'predicates': [ 'len(value) == 0 '
+                                                            'or len(value) '
+                                                            '== 3'],
                                             'type': 'List[float]'}],
                         'name': 'ExternalFields'},
                     {   'keywords': [   {   'default': [0.0],
@@ -531,8 +534,8 @@ def stencil() -> JSONDict:
                                             'type': 'float'},
                                         {   'default': 0.001,
                                             'name': 'guess_prec',
-                                            'predicates': [   '1.0e-10 < value '
-                                                              '< 1.0'],
+                                            'predicates': [ '1.0e-10 < value '
+                                                            '< 1.0'],
                                             'type': 'float'},
                                         {   'default': 12.0,
                                             'name': 'guess_screen',
@@ -545,19 +548,19 @@ def stencil() -> JSONDict:
                                             'type': 'float'},
                                         {   'default': 'sad_gto',
                                             'name': 'guess_type',
-                                            'predicates': [   'value.lower() '
-                                                              "in ['mw', "
-                                                              "'chk', 'gto', "
-                                                              "'core_sz', "
-                                                              "'core_dz', "
-                                                              "'core_tz', "
-                                                              "'core_qz', "
-                                                              "'sad_sz', "
-                                                              "'sad_dz', "
-                                                              "'sad_tz', "
-                                                              "'sad_qz', "
-                                                              "'sad_gto', "
-                                                              "'cube', 'nao']"],
+                                            'predicates': [ 'value.lower() '
+                                                            "in ['mw', "
+                                                            "'chk', 'gto', "
+                                                            "'core_sz', "
+                                                            "'core_dz', "
+                                                            "'core_tz', "
+                                                            "'core_qz', "
+                                                            "'sad_sz', "
+                                                            "'sad_dz', "
+                                                            "'sad_tz', "
+                                                            "'sad_qz', "
+                                                            "'sad_gto', "
+                                                            "'cube', 'nao']"],
                                             'type': 'str'},
                                         {   'default': 'none',
                                             'name': 'nao_directory',
@@ -619,15 +622,15 @@ def stencil() -> JSONDict:
                                             'type': 'float'},
                                         {   'default': 0.001,
                                             'name': 'guess_prec',
-                                            'predicates': [   '1.0e-10 < value '
-                                                              '< 1.0'],
+                                            'predicates': [ '1.0e-10 < value '
+                                                            '< 1.0'],
                                             'type': 'float'},
                                         {   'default': 'none',
                                             'name': 'guess_type',
-                                            'predicates': [   'value.lower() '
-                                                              "in ['none', "
-                                                              "'chk', 'mw', "
-                                                              "'cube']"],
+                                            'predicates': [ 'value.lower() '
+                                                            "in ['none', "
+                                                            "'chk', 'mw', "
+                                                            "'cube']"],
                                             'type': 'str'},
                                         {   'default': False,
                                             'name': 'write_checkpoint',
@@ -660,11 +663,11 @@ def stencil() -> JSONDict:
                                                                 'type': 'bool'},
                                                             {   'default': 'total',
                                                                 'name': 'density_type',
-                                                                'predicates': [   'value.lower() '
-                                                                                  'in '
-                                                                                  "['total', "
-                                                                                  "'nuclear', "
-                                                                                  "'electronic']"],
+                                                                'predicates': [ 'value.lower() '
+                                                                                'in '
+                                                                                "['total', "
+                                                                                "'nuclear', "
+                                                                                "'electronic']"],
                                                                 'type': 'str'},
                                                             {   'default': "user['SCF']['kain']",
                                                                 'name': 'kain',
@@ -676,9 +679,9 @@ def stencil() -> JSONDict:
                                                                                     'type': 'float'},
                                                                                 {   'default': 'exponential',
                                                                                     'name': 'formulation',
-                                                                                    'predicates': [   'value.lower() '
-                                                                                                      'in '
-                                                                                                      "['exponential']"],
+                                                                                    'predicates': [ 'value.lower() '
+                                                                                                    'in '
+                                                                                                    "['exponential']"],
                                                                                     'type': 'str'}],
                                                                 'name': 'Permittivity',
                                                                 'sections': [   {   'keywords': [   {   'default': False,
@@ -702,17 +705,17 @@ def stencil() -> JSONDict:
                                                                                     'type': 'float'},
                                                                                 {   'default': 'variable',
                                                                                     'name': 'formulation',
-                                                                                    'predicates': [   'value.lower() '
-                                                                                                      'in '
-                                                                                                      "['variable']"],
+                                                                                    'predicates': [ 'value.lower() '
+                                                                                                    'in '
+                                                                                                    "['variable']"],
                                                                                     'type': 'str'}],
                                                                 'name': 'DebyeHuckelScreening'}]},
                                         {   'keywords': [   {   'default': 'atoms',
                                                                 'name': 'mode',
-                                                                'predicates': [   'value.lower() '
-                                                                                  'in '
-                                                                                  "['atoms', "
-                                                                                  "'explicit']"],
+                                                                'predicates': [ 'value.lower() '
+                                                                                'in '
+                                                                                "['atoms', "
+                                                                                "'explicit']"],
                                                                 'type': 'str'},
                                                             {   'default': '',
                                                                 'name': 'spheres',
