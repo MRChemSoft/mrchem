@@ -373,7 +373,7 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
         {
             OrbitalVector temp = orbital::project_to_horizontal(grad_E, Phi_n, nabla, orb_prec);
             temp = orbital::add(1.0, temp, -1.0, grad_E, orb_prec);
-            println(0, "Horizontally,   0 = " << orbital::h1_norm(temp, nabla));
+            double h1_vert = orbital::h1_norm(temp, nabla); println(0, "Horizontally,   0 = " << h1_vert);
             temp.clear();
         }
 
@@ -420,11 +420,13 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
 
                 OrbitalVector projected_direction = orbital::rotate(Resolvent_Phi, A_proj_dir, orb_prec);
                 // Debbuger:
-                println(0, "Check that 0 = " << orbital::h1_inner_product(projected_direction, grad_E, nabla));
+                double check0 = orbital::h1_inner_product(projected_direction, grad_E, nabla);
+                println(0, "Check that 0 = " << check0);
 
                 projected_direction = orbital::add(1.0, direction, -1.0, projected_direction, orb_prec);
                 // Debbuger:
-                println(0, "Compare with   " << orbital::h1_inner_product(projected_direction, grad_E, nabla));
+                double check1 = orbital::h1_inner_product(projected_direction, grad_E, nabla);
+                println(0, "Compare with   " << check1);
 
                 // Necessary for Grassmann:
                 if (this->history > 0)
