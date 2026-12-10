@@ -37,6 +37,7 @@ public:
 
     auto &get() { return tree; }
     auto size() const { return tree.getNEndNodes(); }
+    void clear() { tree.clear(); }
 
     auto generate(int n) {
         mrcpp::FunctionTreeVector<3> out;

@@ -40,7 +40,16 @@
           ]
         }
       ],
-      "multiplicity": 1
+      "multiplicity": 1,
+      "pseudopotentials": {
+        "pp_list": [
+          {
+            "use_pp": false
+          }
+        ],
+        "pp_prec": 0.0001,
+        "use_pp": false
+      }
     },
     "mpi": {
       "bank_per_node": -1,
@@ -94,6 +103,9 @@
           "shared_memory": false,
           "smooth_prec": 0.0001
         },
+        "xc_library": [
+          "xcfun"
+        ],
         "xc_operator": {
           "shared_memory": false,
           "xc_functional": {
@@ -115,6 +127,7 @@
         }
       },
       "initial_guess": {
+        "cutoff": 0.0,
         "environment": "None",
         "external_field": "None",
         "file_CUBE_a": "cube_vectors/CUBE_a_vector.json",
@@ -128,6 +141,8 @@
         "file_phi_a": "initial_guess/phi_a_scf",
         "file_phi_b": "initial_guess/phi_b_scf",
         "file_phi_p": "initial_guess/phi_p_scf",
+        "initial_mixing_step_size": 0.4,
+        "initial_mixing_steps": 4,
         "localize": false,
         "method": "DFT (SVWN5)",
         "prec": 0.001,
@@ -136,8 +151,10 @@
         "rotate": true,
         "screen": 12.0,
         "type": "sad_gto",
+        "xc_library": "xcfun",
         "zeta": 0
       },
+      "occupancies": [],
       "properties": {
         "dipole_moment": {
           "dip-1": {
@@ -153,6 +170,7 @@
       },
       "scf_solver": {
         "checkpoint": false,
+        "deltascf_method": "none",
         "energy_thrs": -1.0,
         "environment": "None",
         "external_field": "None",
@@ -166,7 +184,8 @@
         "orbital_thrs": 0.001,
         "relativity": "AZORA",
         "rotation": 0,
-        "start_prec": 0.0001
+        "start_prec": 0.0001,
+        "xc_library": "xcfun"
       }
     },
     "schema_name": "mrchem_input",
@@ -182,7 +201,7 @@
       "charge": 0,
       "dipole_moment": {
         "dip-1": {
-          "magnitude": 1.5403390400647914e-12,
+          "magnitude": 1.6386416226411655e-12,
           "r_O": [
             0.0,
             0.0,
@@ -218,7 +237,7 @@
       "multiplicity": 1,
       "orbital_energies": {
         "energy": [
-          -0.5704646767928188
+          -0.5704645768362211
         ],
         "occupation": [
           2.0
@@ -226,20 +245,28 @@
         "spin": [
           "p"
         ],
-        "sum_occupied": -1.1409293535856375
+        "sum_occupied": -1.1409291536724422
       },
+      "orbital_positions": [
+        [
+          8.547657775834111e-16,
+          6.227238717822766e-16,
+          1.1260002404840298e-15
+        ]
+      ],
       "scf_energy": {
-        "E_ee": 1.996222259046278,
+        "E_ee": 1.9962211196626374,
         "E_eext": 0.0,
-        "E_el": -2.835003957249344,
-        "E_en": -6.625820752383878,
-        "E_kin": 2.767952681624064,
+        "E_el": -2.8350027894406677,
+        "E_en": -6.62581790400628,
+        "E_kin": 2.7679516054584408,
         "E_next": 0.0,
+        "E_nl": 0.0,
         "E_nn": 0.0,
         "E_nuc": 0.0,
-        "E_tot": -2.835003957249344,
+        "E_tot": -2.8350027894406677,
         "E_x": 0.0,
-        "E_xc": -0.9733581455358084,
+        "E_xc": -0.9733576105554657,
         "Er_el": 0.0,
         "Er_nuc": 0.0,
         "Er_tot": 0.0
@@ -256,17 +283,18 @@
     "rsp_calculations": null,
     "scf_calculation": {
       "initial_energy": {
-        "E_ee": 2.0262669266534568,
+        "E_ee": 2.026266926653459,
         "E_eext": 0.0,
-        "E_el": -2.806120292160809,
-        "E_en": -6.5952092581348785,
-        "E_kin": 2.747077263833284,
+        "E_el": -2.8061202921608017,
+        "E_en": -6.59520925813487,
+        "E_kin": 2.7470772638332788,
         "E_next": 0.0,
+        "E_nl": 0.0,
         "E_nn": 0.0,
         "E_nuc": 0.0,
-        "E_tot": -2.806120292160809,
+        "E_tot": -2.8061202921608017,
         "E_x": 0.0,
-        "E_xc": -0.9842552245126713,
+        "E_xc": -0.98425522451267,
         "Er_el": 0.0,
         "Er_nuc": 0.0,
         "Er_tot": 0.0
@@ -276,94 +304,98 @@
         "cycles": [
           {
             "energy_terms": {
-              "E_ee": 1.973384770011602,
+              "E_ee": 1.9733847700115965,
               "E_eext": 0.0,
-              "E_el": -2.8339954872565833,
-              "E_en": -6.528194042879954,
-              "E_kin": 2.683320028053839,
+              "E_el": -2.8339954872565674,
+              "E_en": -6.528194042879933,
+              "E_kin": 2.6833200280538367,
               "E_next": 0.0,
+              "E_nl": 0.0,
               "E_nn": 0.0,
               "E_nuc": 0.0,
-              "E_tot": -2.8339954872565833,
+              "E_tot": -2.8339954872565674,
               "E_x": 0.0,
-              "E_xc": -0.9625062424420705,
+              "E_xc": -0.962506242442067,
               "Er_el": 0.0,
               "Er_nuc": 0.0,
               "Er_tot": 0.0
             },
-            "energy_total": -2.8339954872565833,
-            "energy_update": 0.02787519509577452,
-            "mo_residual": 0.07083631943807206,
-            "wall_time": 15.645580787
+            "energy_total": -2.8339954872565674,
+            "energy_update": 0.027875195095765637,
+            "mo_residual": 0.07083631945403114,
+            "wall_time": 15.951343815
           },
           {
             "energy_terms": {
-              "E_ee": 1.9943122268582367,
+              "E_ee": 1.994312226858237,
               "E_eext": 0.0,
-              "E_el": -2.834926534359785,
-              "E_en": -6.608158554734306,
-              "E_kin": 2.7511473471975485,
+              "E_el": -2.834926534359764,
+              "E_en": -6.6081585547342945,
+              "E_kin": 2.751147347197556,
               "E_next": 0.0,
+              "E_nl": 0.0,
               "E_nn": 0.0,
               "E_nuc": 0.0,
-              "E_tot": -2.834926534359785,
+              "E_tot": -2.834926534359764,
               "E_x": 0.0,
-              "E_xc": -0.9722275536812641,
+              "E_xc": -0.9722275536812626,
               "Er_el": 0.0,
               "Er_nuc": 0.0,
               "Er_tot": 0.0
             },
-            "energy_total": -2.834926534359785,
-            "energy_update": 0.0009310471032017986,
-            "mo_residual": 0.008304298927008189,
-            "wall_time": 12.169185136
+            "energy_total": -2.834926534359764,
+            "energy_update": 0.0009310471031964695,
+            "mo_residual": 0.00830429892709068,
+            "wall_time": 13.396120833
           },
           {
             "energy_terms": {
-              "E_ee": 1.9954809349707463,
+              "E_ee": 1.9954809348886944,
               "E_eext": 0.0,
-              "E_el": -2.834996567086987,
-              "E_en": -6.620132791598992,
-              "E_kin": 2.7626023275513423,
+              "E_el": -2.834995438301676,
+              "E_en": -6.620135121951764,
+              "E_kin": 2.7626057867578244,
               "E_next": 0.0,
+              "E_nl": 0.0,
               "E_nn": 0.0,
               "E_nuc": 0.0,
-              "E_tot": -2.834996567086987,
+              "E_tot": -2.834995438301676,
               "E_x": 0.0,
-              "E_xc": -0.9729470380100839,
+              "E_xc": -0.9729470379964309,
               "Er_el": 0.0,
               "Er_nuc": 0.0,
               "Er_tot": 0.0
             },
-            "energy_total": -2.834996567086987,
-            "energy_update": 7.003272720185194e-05,
-            "mo_residual": 0.0016099439355721679,
-            "wall_time": 14.203002487
+            "energy_total": -2.834995438301676,
+            "energy_update": 6.890394191216842e-05,
+            "mo_residual": 0.0016099432822007393,
+            "wall_time": 15.579174127
           },
           {
             "energy_terms": {
-              "E_ee": 1.996222259046278,
+              "E_ee": 1.9962211196626374,
               "E_eext": 0.0,
-              "E_el": -2.835003957249344,
-              "E_en": -6.625820752383878,
-              "E_kin": 2.767952681624064,
+              "E_el": -2.8350027894406677,
+              "E_en": -6.62581790400628,
+              "E_kin": 2.7679516054584408,
               "E_next": 0.0,
+              "E_nl": 0.0,
               "E_nn": 0.0,
               "E_nuc": 0.0,
-              "E_tot": -2.835003957249344,
+              "E_tot": -2.8350027894406677,
               "E_x": 0.0,
-              "E_xc": -0.9733581455358084,
+              "E_xc": -0.9733576105554657,
               "Er_el": 0.0,
               "Er_nuc": 0.0,
               "Er_tot": 0.0
             },
-            "energy_total": -2.835003957249344,
-            "energy_update": 7.390162357179264e-06,
-            "mo_residual": 0.0005919708202049992,
-            "wall_time": 13.559184575
+            "energy_total": -2.8350027894406677,
+            "energy_update": 7.351138991751327e-06,
+            "mo_residual": 0.0005917750108100065,
+            "wall_time": 16.212555776
           }
         ],
-        "wall_time": 55.581986785
+        "wall_time": 61.14458324
       },
       "success": true
     },

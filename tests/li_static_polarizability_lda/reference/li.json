@@ -1,10 +1,38 @@
 {
   "input": {
+    "constants": {
+      "N_a": 6.02214076e+23,
+      "angstrom2bohrs": 1.8897261246257702,
+      "boltzmann_constant": 1.380649e-23,
+      "dipmom_au2debye": 2.5417464739297717,
+      "e0": 8.8541878128e-12,
+      "electron_g_factor": -2.00231930436256,
+      "elementary_charge": 1.602176634e-19,
+      "fine_structure_constant": 0.0072973525693,
+      "hartree2ev": 27.211386245988,
+      "hartree2kcalmol": 627.5094740630558,
+      "hartree2kjmol": 2625.4996394798254,
+      "hartree2simagnetizability": 78.9451185,
+      "hartree2wavenumbers": 219474.6313632,
+      "light_speed": 137.035999084,
+      "meter2bohr": 18897261246.2577
+    },
+    "geom_opt": {
+      "init_step_size": -0.5,
+      "max_force_component": 0.005,
+      "max_history_length": 10,
+      "max_iter": 100,
+      "minimal_step_size": 0.01,
+      "run": false,
+      "subspace_tolerance": 0.001,
+      "use_previous_guess": false
+    },
     "molecule": {
       "charge": 0,
       "coords": [
         {
           "atom": "li",
+          "r_rms": 4.0992133976e-05,
           "xyz": [
             0.0,
             0.0,
@@ -12,12 +40,24 @@
           ]
         }
       ],
-      "multiplicity": 2
+      "multiplicity": 2,
+      "pseudopotentials": {
+        "pp_list": [
+          {
+            "use_pp": false
+          }
+        ],
+        "pp_prec": 0.001,
+        "use_pp": false
+      }
     },
     "mpi": {
+      "bank_per_node": -1,
       "bank_size": -1,
       "numerically_exact": true,
-      "shared_memory_size": 10000
+      "omp_threads": -1,
+      "shared_memory_size": 10000,
+      "use_omp_num_threads": false
     },
     "mra": {
       "basis_order": 5,
@@ -37,6 +77,7 @@
     },
     "printer": {
       "file_name": "li",
+      "print_constants": false,
       "print_level": 0,
       "print_mpi": false,
       "print_prec": 6,
@@ -47,6 +88,12 @@
         "components": [
           {
             "initial_guess": {
+              "file_CUBE_x_a": "cube_vectors/CUBE_x_a_0_vector.json",
+              "file_CUBE_x_b": "cube_vectors/CUBE_x_b_0_vector.json",
+              "file_CUBE_x_p": "cube_vectors/CUBE_x_p_0_vector.json",
+              "file_CUBE_y_a": "cube_vectors/CUBE_y_a_0_vector.json",
+              "file_CUBE_y_b": "cube_vectors/CUBE_y_b_0_vector.json",
+              "file_CUBE_y_p": "cube_vectors/CUBE_y_p_0_vector.json",
               "file_chk_x": "checkpoint/X_rsp_0",
               "file_chk_y": "checkpoint/Y_rsp_0",
               "file_x_a": "initial_guess/X_a_rsp_0",
@@ -55,12 +102,18 @@
               "file_y_a": "initial_guess/Y_a_rsp_0",
               "file_y_b": "initial_guess/Y_b_rsp_0",
               "file_y_p": "initial_guess/Y_p_rsp_0",
-              "precision": 0.001,
+              "prec": 0.001,
               "type": "none"
             }
           },
           {
             "initial_guess": {
+              "file_CUBE_x_a": "cube_vectors/CUBE_x_a_1_vector.json",
+              "file_CUBE_x_b": "cube_vectors/CUBE_x_b_1_vector.json",
+              "file_CUBE_x_p": "cube_vectors/CUBE_x_p_1_vector.json",
+              "file_CUBE_y_a": "cube_vectors/CUBE_y_a_1_vector.json",
+              "file_CUBE_y_b": "cube_vectors/CUBE_y_b_1_vector.json",
+              "file_CUBE_y_p": "cube_vectors/CUBE_y_p_1_vector.json",
               "file_chk_x": "checkpoint/X_rsp_1",
               "file_chk_y": "checkpoint/Y_rsp_1",
               "file_x_a": "initial_guess/X_a_rsp_1",
@@ -69,12 +122,18 @@
               "file_y_a": "initial_guess/Y_a_rsp_1",
               "file_y_b": "initial_guess/Y_b_rsp_1",
               "file_y_p": "initial_guess/Y_p_rsp_1",
-              "precision": 0.001,
+              "prec": 0.001,
               "type": "none"
             }
           },
           {
             "initial_guess": {
+              "file_CUBE_x_a": "cube_vectors/CUBE_x_a_2_vector.json",
+              "file_CUBE_x_b": "cube_vectors/CUBE_x_b_2_vector.json",
+              "file_CUBE_x_p": "cube_vectors/CUBE_x_p_2_vector.json",
+              "file_CUBE_y_a": "cube_vectors/CUBE_y_a_2_vector.json",
+              "file_CUBE_y_b": "cube_vectors/CUBE_y_b_2_vector.json",
+              "file_CUBE_y_p": "cube_vectors/CUBE_y_p_2_vector.json",
               "file_chk_x": "checkpoint/X_rsp_2",
               "file_chk_y": "checkpoint/Y_rsp_2",
               "file_x_a": "initial_guess/X_a_rsp_2",
@@ -83,22 +142,24 @@
               "file_y_a": "initial_guess/Y_a_rsp_2",
               "file_y_b": "initial_guess/Y_b_rsp_2",
               "file_y_p": "initial_guess/Y_p_rsp_2",
-              "precision": 0.001,
+              "prec": 0.001,
               "type": "none"
             },
             "rsp_solver": {
               "checkpoint": false,
+              "cutoff": 0.0,
               "file_chk_x": "checkpoint/X_rsp_2",
               "file_chk_y": "checkpoint/Y_rsp_2",
               "final_prec": 0.001,
-              "helmholtz_prec": 0.001,
+              "helmholtz_prec": -1.0,
               "kain": 3,
               "max_iter": 10,
               "method": "DFT (SVWN5)",
               "orbital_thrs": 0.01,
               "orth_prec": 1e-14,
               "property_thrs": -1.0,
-              "start_prec": 0.001
+              "start_prec": 0.001,
+              "xc_library": "xcfun"
             }
           }
         ],
@@ -109,8 +170,11 @@
             "shared_memory": false
           },
           "exchange_operator": {
-            "poisson_prec": 0.001,
-            "screen": false
+            "exchange_prec": -1.0,
+            "poisson_prec": 0.001
+          },
+          "xc_library": {
+            "xc_library": "xcfun"
           },
           "xc_operator": {
             "shared_memory": false,
@@ -156,17 +220,21 @@
               "shared_memory": false
             },
             "exchange_operator": {
-              "poisson_prec": 0.001,
-              "screen": false
+              "exchange_prec": -1.0,
+              "poisson_prec": 0.001
             },
             "kinetic_operator": {
               "derivative": "abgv_55"
             },
             "nuclear_operator": {
+              "nuclear_model": "point_like",
               "proj_prec": 0.001,
               "shared_memory": false,
               "smooth_prec": 0.001
             },
+            "xc_library": [
+              "xcfun"
+            ],
             "xc_operator": {
               "shared_memory": false,
               "xc_functional": {
@@ -193,17 +261,21 @@
           "shared_memory": false
         },
         "exchange_operator": {
-          "poisson_prec": 0.001,
-          "screen": false
+          "exchange_prec": -1.0,
+          "poisson_prec": 0.001
         },
         "kinetic_operator": {
           "derivative": "abgv_55"
         },
         "nuclear_operator": {
+          "nuclear_model": "point_like",
           "proj_prec": 0.001,
           "shared_memory": false,
           "smooth_prec": 0.001
         },
+        "xc_library": [
+          "xcfun"
+        ],
         "xc_operator": {
           "shared_memory": false,
           "xc_functional": {
@@ -219,6 +291,12 @@
         }
       },
       "initial_guess": {
+        "cutoff": 0.0,
+        "environment": "None",
+        "external_field": "None",
+        "file_CUBE_a": "cube_vectors/CUBE_a_vector.json",
+        "file_CUBE_b": "cube_vectors/CUBE_b_vector.json",
+        "file_CUBE_p": "cube_vectors/CUBE_p_vector.json",
         "file_basis": "initial_guess/mrchem.bas",
         "file_chk": "checkpoint/phi_scf",
         "file_gto_a": "initial_guess/mrchem.moa",
@@ -227,14 +305,36 @@
         "file_phi_a": "initial_guess/phi_a_scf",
         "file_phi_b": "initial_guess/phi_b_scf",
         "file_phi_p": "initial_guess/phi_p_scf",
+        "initial_mixing_step_size": 0.4,
+        "initial_mixing_steps": 4,
         "localize": false,
         "method": "DFT (SVWN5)",
         "prec": 0.001,
+        "relativity": "None",
         "restricted": false,
+        "rotate": true,
+        "screen": 12.0,
         "type": "sad",
+        "xc_library": "xcfun",
         "zeta": 2
+      },
+      "occupancies": [],
+      "properties": {
+        "dipole_moment": {
+          "dip-1": {
+            "operator": "h_e_dip",
+            "precision": 0.001,
+            "r_O": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
       }
-    }
+    },
+    "schema_name": "mrchem_input",
+    "schema_version": 1
   },
   "output": {
     "properties": {
@@ -244,6 +344,31 @@
         0.0
       ],
       "charge": 0,
+      "dipole_moment": {
+        "dip-1": {
+          "magnitude": 1.9856828956063626e-13,
+          "r_O": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vector": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vector_el": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vector_nuc": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
       "geometry": [
         {
           "symbol": "Li",
@@ -257,9 +382,9 @@
       "multiplicity": 2,
       "orbital_energies": {
         "energy": [
-          -1.8145747656849782,
-          -0.11431598899927582,
-          -1.8057552274758275
+          -1.8145744333585945,
+          -0.11431595141799378,
+          -1.8057548975950177
         ],
         "occupation": [
           1.0,
@@ -271,8 +396,25 @@
           "a",
           "b"
         ],
-        "sum_occupied": -3.7346459821600817
+        "sum_occupied": -3.734645282371606
       },
+      "orbital_positions": [
+        [
+          2.2514458684557684e-15,
+          1.936993169321741e-15,
+          2.783292100561335e-15
+        ],
+        [
+          3.569839903745464e-14,
+          4.027222606844964e-14,
+          4.030429359926193e-14
+        ],
+        [
+          2.2567887407949063e-15,
+          2.0396735181507906e-15,
+          2.8605370675587487e-15
+        ]
+      ],
       "polarizability": {
         "pol-0.000000": {
           "frequency": 0.0,
@@ -291,23 +433,35 @@
             null,
             0.0,
             0.0,
-            141.06141402240465
+            141.06379303344397
           ]
         }
       },
       "scf_energy": {
-        "E_ee": 4.103869443010732,
+        "E_ee": 4.103870198634162,
         "E_eext": 0.0,
-        "E_el": -7.297027368977878,
-        "E_en": -17.614352857842967,
-        "E_kin": 7.933164943366601,
+        "E_el": -7.297027318725692,
+        "E_en": -17.614354946917118,
+        "E_kin": 7.9331665165304,
         "E_next": 0.0,
+        "E_nl": 0.0,
         "E_nn": 0.0,
         "E_nuc": 0.0,
-        "E_tot": -7.297027368977878,
+        "E_tot": -7.297027318725692,
         "E_x": 0.0,
-        "E_xc": -1.7197088975122456
+        "E_xc": -1.719709086973135,
+        "Er_el": 0.0,
+        "Er_nuc": 0.0,
+        "Er_tot": 0.0
       }
+    },
+    "provenance": {
+      "creator": "MRChem",
+      "mpi_processes": 1,
+      "nthreads": 1,
+      "routine": "mrchem.x",
+      "total_cores": 1,
+      "version": "1.2.0-alpha"
     },
     "rsp_calculations": {
       "ext_el-0.000000": {
@@ -319,61 +473,61 @@
               "converged": true,
               "cycles": [
                 {
-                  "mo_residual": 11.85032897847127,
-                  "property_update": -54.52688253434393,
-                  "symmetric_property": -54.52688253434393,
-                  "wall_time": 3.336808723
+                  "mo_residual": 11.85032810689235,
+                  "property_update": -54.52687811631079,
+                  "symmetric_property": -54.52687811631079,
+                  "wall_time": 5.0693852680000004
                 },
                 {
-                  "mo_residual": 6.3334947925333225,
-                  "property_update": -62.743609709823595,
-                  "symmetric_property": -117.27049224416753,
-                  "wall_time": 4.128379612
+                  "mo_residual": 6.333492407532553,
+                  "property_update": -62.743343515728576,
+                  "symmetric_property": -117.27022163203937,
+                  "wall_time": 5.629138487
                 },
                 {
-                  "mo_residual": 1.553630349920989,
-                  "property_update": -4.19256227786633,
-                  "symmetric_property": -121.46305452203386,
-                  "wall_time": 4.927467642
+                  "mo_residual": 1.553717047969325,
+                  "property_update": -4.192698876004286,
+                  "symmetric_property": -121.46292050804365,
+                  "wall_time": 6.341075925
                 },
                 {
-                  "mo_residual": 1.1939941263464864,
-                  "property_update": -15.921246236679409,
-                  "symmetric_property": -137.38430075871327,
-                  "wall_time": 5.30010358
+                  "mo_residual": 1.1940088560301936,
+                  "property_update": -15.91961973809768,
+                  "symmetric_property": -137.38254024614133,
+                  "wall_time": 6.1462798
                 },
                 {
-                  "mo_residual": 0.34977404108706817,
-                  "property_update": -1.3978653836574892,
-                  "symmetric_property": -138.78216614237076,
-                  "wall_time": 5.350231059
+                  "mo_residual": 0.3529411926138921,
+                  "property_update": -1.3969471157373619,
+                  "symmetric_property": -138.7794873618787,
+                  "wall_time": 6.463771173
                 },
                 {
-                  "mo_residual": 0.16317381002347361,
-                  "property_update": -1.3060521484028698,
-                  "symmetric_property": -140.08821829077363,
-                  "wall_time": 6.225177272
+                  "mo_residual": 0.16291950898753482,
+                  "property_update": -1.2840926210803048,
+                  "symmetric_property": -140.063579982959,
+                  "wall_time": 6.574234241
                 },
                 {
-                  "mo_residual": 0.06046423667729363,
-                  "property_update": -0.8861414687373212,
-                  "symmetric_property": -140.97435975951095,
-                  "wall_time": 5.592616098
+                  "mo_residual": 0.0613977514535661,
+                  "property_update": -0.7887357202596661,
+                  "symmetric_property": -140.85231570321866,
+                  "wall_time": 6.609063097
                 },
                 {
-                  "mo_residual": 0.013139290455068231,
-                  "property_update": -0.07959422790307258,
-                  "symmetric_property": -141.05395398741402,
-                  "wall_time": 5.430974135
+                  "mo_residual": 0.019018131937061866,
+                  "property_update": -0.20607642205493448,
+                  "symmetric_property": -141.0583921252736,
+                  "wall_time": 6.581169272
                 },
                 {
-                  "mo_residual": 0.0037791613757060644,
-                  "property_update": -0.007460034990629083,
-                  "symmetric_property": -141.06141402240465,
-                  "wall_time": 5.402166943
+                  "mo_residual": 0.0037540536373460217,
+                  "property_update": -0.0054009081703725315,
+                  "symmetric_property": -141.06379303344397,
+                  "wall_time": 6.756727893
                 }
               ],
-              "wall_time": 45.694092488
+              "wall_time": 56.170952477
             }
           }
         ],
@@ -384,19 +538,26 @@
     },
     "scf_calculation": {
       "initial_energy": {
-        "E_ee": 4.103869443010732,
+        "E_ee": 4.103870198634162,
         "E_eext": 0.0,
-        "E_el": -7.297027368977878,
-        "E_en": -17.614352857842967,
-        "E_kin": 7.933164943366601,
+        "E_el": -7.297027318725692,
+        "E_en": -17.614354946917118,
+        "E_kin": 7.9331665165304,
         "E_next": 0.0,
+        "E_nl": 0.0,
         "E_nn": 0.0,
         "E_nuc": 0.0,
-        "E_tot": -7.297027368977878,
+        "E_tot": -7.297027318725692,
         "E_x": 0.0,
-        "E_xc": -1.7197088975122456
+        "E_xc": -1.719709086973135,
+        "Er_el": 0.0,
+        "Er_nuc": 0.0,
+        "Er_tot": 0.0
       },
       "success": true
-    }
+    },
+    "schema_name": "mrchem_output",
+    "schema_version": 1,
+    "success": true
   }
 }

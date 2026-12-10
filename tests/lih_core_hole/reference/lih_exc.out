@@ -1,3 +1,4 @@
+WARNING: only 1 threads used per node while 16 logical cpus are accessible 
                                                                            
                                                                            
 ***************************************************************************
@@ -11,10 +12,10 @@
 ***                                                                     ***
 ***         VERSION            1.2.0-alpha                              ***
 ***                                                                     ***
-***         Git branch         fixing_tests                             ***
-***         Git commit hash    3f52af0576ab5360daac-dirty               ***
-***         Git commit author  ylvao                                    ***
-***         Git commit date    Thu Apr 23 18:13:05 2026 +0200           ***
+***         Git branch         performance                              ***
+***         Git commit hash    4f2c1baf3b698d4f8ef0                     ***
+***         Git commit author  gitpeterwind                             ***
+***         Git commit date    Tue Dec 8 12:48:23 2026 +0100            ***
 ***                                                                     ***
 ***         Contact: luca.frediani@uit.no                               ***
 ***                                                                     ***
@@ -29,8 +30,8 @@
 ---------------------------------------------------------------------------
 
  MPI processes           :       (no bank)                               1
- OpenMP threads          :                                              32
- Total cores             :                                              32
+ OpenMP threads          :                                               1
+ Total cores             :                                               1
                                                                            
 ---------------------------------------------------------------------------
 
@@ -39,12 +40,12 @@
 
  MRCPP version         : 1.6.0-alpha
  Git branch            : HEAD
- Git commit hash       : ad080014842f898e9529
- Git commit author     : Niklas Göllmann
- Git commit date       : Wed Mar 11 11:25:17 2026 +0100
+ Git commit hash       : f73b863d3af98b9bae45
+ Git commit author     : Valentyn113
+ Git commit date       : Tue Sep 15 14:24:48 2026 +0200
 
  Linear algebra        : EIGEN v3.4.0
- Parallelization       : MPI/OpenMP (32 threads)
+ Parallelization       : MPI/OpenMP (1 threads)
 
 ---------------------------------------------------------------------------
 
@@ -106,10 +107,9 @@ FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
 Scientific users of this library should cite
 U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
 J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
-                                                                           
----------------------------------------------------------------------------
 
-                                                                           
+XCFun functionals used in this calculation:
+  - PBE exchange and correlation                                                                           
 ***************************************************************************
 ***                                                                     ***
 ***                Computing Initial Guess Wavefunction                 ***
@@ -219,11 +219,11 @@ Warning: guess_orbitals(), line 461: Occupancies for alpha and beta orbitals are
  Iter           MO residual             Total energy                Update
 ---------------------------------------------------------------------------
     0          1.414214e+00          -5.379431347591         -5.379431e+00
-    1          1.618553e-01          -5.514221824310         -1.347905e-01
-    2          8.569812e-02          -5.545265156736         -3.104333e-02
-    3          4.804409e-02          -5.554886093682         -9.620937e-03
-    4          6.086900e-02          -5.559820979674         -4.934886e-03
-    5          6.044563e-03          -5.559965860123         -1.448804e-04
+    1          1.619184e-01          -5.513133178195         -1.337018e-01
+    2          8.571505e-02          -5.544707132204         -3.157395e-02
+    3          4.810039e-02          -5.554384310209         -9.677178e-03
+    4          6.023631e-02          -5.559158361907         -4.774052e-03
+    5          5.705365e-03          -5.559376842940         -2.184810e-04
 ---------------------------------------------------------------------------
                       SCF converged in 5 iterations!
 ===========================================================================
@@ -255,21 +255,21 @@ Warning: guess_orbitals(), line 461: Occupancies for alpha and beta orbitals are
 ===========================================================================
                          Molecular Energy (final)
 ---------------------------------------------------------------------------
- Kinetic energy          :            (au)                  5.360620958336
- E-N energy              :            (au)                -13.346944798359
- Coulomb energy          :            (au)                  2.768745554662
+ Kinetic energy          :            (au)                  5.363445597364
+ E-N energy              :            (au)                -13.349415613911
+ Coulomb energy          :            (au)                  2.769243105854
  Exchange energy         :            (au)                  0.000000000000
- X-C energy              :            (au)                 -1.331838924208
+ X-C energy              :            (au)                 -1.332101281693
  N-N energy              :            (au)                  0.989451349446
  Non-local pp energy     :            (au)                  0.000000000000
 ---------------------------------------------------------------------------
- Electronic energy       :            (au)                 -6.549417209569
+ Electronic energy       :            (au)                 -6.548828192386
  Nuclear energy          :            (au)                  0.989451349446
 ---------------------------------------------------------------------------
- Total energy            :            (au)             -5.559965860123e+00
-                         :      (kcal/mol)             -3.488931252694e+03
-                         :        (kJ/mol)             -1.459768836127e+04
-                         :            (eV)             -1.512943785343e+02
+ Total energy            :            (au)             -5.559376842940e+00
+                         :      (kcal/mol)             -3.488561638832e+03
+                         :        (kJ/mol)             -1.459614189687e+04
+                         :            (eV)             -1.512783505602e+02
 ===========================================================================
 
 
@@ -278,10 +278,10 @@ Warning: guess_orbitals(), line 461: Occupancies for alpha and beta orbitals are
 ---------------------------------------------------------------------------
     n     Occ Spin       :                                         Epsilon
 ---------------------------------------------------------------------------
-    0    1.00    p       :            (au)                 -3.130548364999
-    1    2.00    p       :            (au)                 -0.508412326554
+    0    1.00    p       :            (au)                 -3.130142597432
+    1    2.00    p       :            (au)                 -0.508110066618
 ---------------------------------------------------------------------------
- Sum occupied            :            (au)                 -4.147373018107
+ Sum occupied            :            (au)                 -4.146362730669
 ===========================================================================
 
 
@@ -290,8 +290,8 @@ Warning: guess_orbitals(), line 461: Occupancies for alpha and beta orbitals are
 ---------------------------------------------------------------------------
   Index       Occ        :               x               y               z
 ---------------------------------------------------------------------------
-      0      1.00        :       -3.782444        2.243196        0.013999
-      1      2.00        :       -5.367584        1.075079        0.824641
+      0      1.00        :       -3.782429        2.243192        0.013996
+      1      2.00        :       -5.368114        1.075229        0.824681
 ===========================================================================
 
 
@@ -300,17 +300,17 @@ Warning: guess_orbitals(), line 461: Occupancies for alpha and beta orbitals are
 ---------------------------------------------------------------------------
  r_O                     :        0.000000        0.000000        0.000000
 ---------------------------------------------------------------------------
- Electronic vector       :       14.517612       -4.393354       -1.663281
- Magnitude               :            (au)                       15.258740
-                         :         (Debye)                       38.783848
+ Electronic vector       :       14.518656       -4.393649       -1.663357
+ Magnitude               :            (au)                       15.259826
+                         :         (Debye)                       38.786610
 ---------------------------------------------------------------------------
  Nuclear vector          :      -17.406775        7.294799        1.219982
  Magnitude               :            (au)                       18.912913
                          :         (Debye)                       48.071830
 ---------------------------------------------------------------------------
- Total vector            :       -2.889163        2.901445       -0.443299
- Magnitude               :            (au)                        4.118514
-                         :         (Debye)                       10.468219
+ Total vector            :       -2.888119        2.901150       -0.443375
+ Magnitude               :            (au)                        4.117582
+                         :         (Debye)                       10.465849
 ===========================================================================
 
 
@@ -320,7 +320,7 @@ Warning: guess_orbitals(), line 461: Occupancies for alpha and beta orbitals are
 ***                                                                     ***
 ***                            Exiting MRChem                           ***
 ***                                                                     ***
-***                       Wall time :  0h  0m  6s                       ***
+***                       Wall time :  0h  0m 30s                       ***
 ***                                                                     ***
 ***************************************************************************
                                                                            

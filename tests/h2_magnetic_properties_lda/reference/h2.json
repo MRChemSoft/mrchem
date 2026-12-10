@@ -1,16 +1,31 @@
 {
   "input": {
     "constants": {
+      "N_a": 6.02214076e+23,
       "angstrom2bohrs": 1.8897261246257702,
+      "boltzmann_constant": 1.380649e-23,
       "dipmom_au2debye": 2.5417464739297717,
+      "e0": 8.8541878128e-12,
       "electron_g_factor": -2.00231930436256,
+      "elementary_charge": 1.602176634e-19,
       "fine_structure_constant": 0.0072973525693,
       "hartree2ev": 27.211386245988,
       "hartree2kcalmol": 627.5094740630558,
       "hartree2kjmol": 2625.4996394798254,
       "hartree2simagnetizability": 78.9451185,
       "hartree2wavenumbers": 219474.6313632,
-      "light_speed": 137.035999084
+      "light_speed": 137.035999084,
+      "meter2bohr": 18897261246.2577
+    },
+    "geom_opt": {
+      "init_step_size": -0.5,
+      "max_force_component": 0.005,
+      "max_history_length": 10,
+      "max_iter": 100,
+      "minimal_step_size": 0.01,
+      "run": false,
+      "subspace_tolerance": 0.001,
+      "use_previous_guess": false
     },
     "molecule": {
       "charge": 0,
@@ -34,12 +49,27 @@
           ]
         }
       ],
-      "multiplicity": 1
+      "multiplicity": 1,
+      "pseudopotentials": {
+        "pp_list": [
+          {
+            "use_pp": false
+          },
+          {
+            "use_pp": false
+          }
+        ],
+        "pp_prec": 0.001,
+        "use_pp": false
+      }
     },
     "mpi": {
+      "bank_per_node": -1,
       "bank_size": -1,
       "numerically_exact": true,
-      "shared_memory_size": 10000
+      "omp_threads": -1,
+      "shared_memory_size": 10000,
+      "use_omp_num_threads": false
     },
     "mra": {
       "basis_order": 5,
@@ -89,6 +119,7 @@
             },
             "rsp_solver": {
               "checkpoint": false,
+              "cutoff": 0.0,
               "file_chk_x": "checkpoint/X_rsp_0",
               "file_chk_y": "checkpoint/Y_rsp_0",
               "final_prec": 0.001,
@@ -99,7 +130,8 @@
               "orbital_thrs": 0.01,
               "orth_prec": 1e-14,
               "property_thrs": -1.0,
-              "start_prec": 0.001
+              "start_prec": 0.001,
+              "xc_library": "xcfun"
             }
           },
           {
@@ -153,6 +185,9 @@
             "exchange_prec": -1.0,
             "poisson_prec": 0.001
           },
+          "xc_library": {
+            "xc_library": "xcfun"
+          },
           "xc_operator": {
             "shared_memory": false,
             "xc_functional": {
@@ -160,7 +195,7 @@
               "functionals": [
                 {
                   "coef": 1.0,
-                  "name": "lda"
+                  "name": "svwn5"
                 }
               ],
               "spin": true
@@ -231,6 +266,9 @@
               "shared_memory": false,
               "smooth_prec": 0.001
             },
+            "xc_library": [
+              "xcfun"
+            ],
             "xc_operator": {
               "shared_memory": false,
               "xc_functional": {
@@ -238,7 +276,7 @@
                 "functionals": [
                   {
                     "coef": 1.0,
-                    "name": "lda"
+                    "name": "svwn5"
                   }
                 ],
                 "spin": true
@@ -269,6 +307,9 @@
           "shared_memory": false,
           "smooth_prec": 0.001
         },
+        "xc_library": [
+          "xcfun"
+        ],
         "xc_operator": {
           "shared_memory": false,
           "xc_functional": {
@@ -276,7 +317,7 @@
             "functionals": [
               {
                 "coef": 1.0,
-                "name": "lda"
+                "name": "svwn5"
               }
             ],
             "spin": true
@@ -284,6 +325,7 @@
         }
       },
       "initial_guess": {
+        "cutoff": 0.0,
         "environment": "None",
         "external_field": "None",
         "file_CUBE_a": "cube_vectors/CUBE_a_vector.json",
@@ -297,15 +339,20 @@
         "file_phi_a": "initial_guess/phi_a_scf",
         "file_phi_b": "initial_guess/phi_b_scf",
         "file_phi_p": "initial_guess/phi_p_scf",
+        "initial_mixing_step_size": 0.4,
+        "initial_mixing_steps": 4,
         "localize": false,
         "method": "DFT",
         "prec": 0.001,
         "relativity": "None",
         "restricted": false,
+        "rotate": true,
         "screen": 12.0,
         "type": "gto",
+        "xc_library": "xcfun",
         "zeta": 0
       },
+      "occupancies": [],
       "properties": {
         "dipole_moment": {
           "dip-1": {
@@ -384,7 +431,7 @@
             0.0
           ],
           "tensor": [
-            -0.8858098671165622,
+            -0.8858269823263418,
             0.0,
             0.0,
             null,
@@ -395,18 +442,18 @@
             null
           ],
           "tensor_dia": [
-            -0.913111252055222,
+            -0.9131112520552218,
             0.0,
             0.0,
             0.0,
-            -0.9131112520552314,
+            -0.9131112520552311,
             0.0,
             0.0,
             0.0,
-            -0.7722102648042788
+            -0.7722102648042783
           ],
           "tensor_para": [
-            0.0273013849386598,
+            0.027284269728880022,
             0.0,
             0.0,
             null,
@@ -439,9 +486,9 @@
             0.0
           ],
           "tensor": [
-            26.07747616835781,
+            26.076020893310012,
             0.0,
-            1.3677196201292798e-12,
+            2.970823448402953e-12,
             null,
             null,
             null,
@@ -450,7 +497,7 @@
             null
           ],
           "tensor_dia": [
-            25.527087632399677,
+            25.527087632399674,
             0.0,
             0.0,
             0.0,
@@ -458,12 +505,12 @@
             0.0,
             0.0,
             0.0,
-            26.74753488502477
+            26.747534885024763
           ],
           "tensor_para": [
-            0.5503885359581321,
+            0.5489332609103388,
             0.0,
-            1.418610741934619e-12,
+            3.0202838026946025e-12,
             null,
             null,
             null,
@@ -475,8 +522,8 @@
       },
       "orbital_energies": {
         "energy": [
-          -0.3452839682920535,
-          -0.34528396829205393
+          -0.3452839682791909,
+          -0.3452839682791911
         ],
         "occupation": [
           1.0,
@@ -486,20 +533,33 @@
           "a",
           "b"
         ],
-        "sum_occupied": -0.6905679365841074
+        "sum_occupied": -0.690567936558382
       },
+      "orbital_positions": [
+        [
+          9.334367778382433e-16,
+          7.838385361083478e-16,
+          -1.1562762034148258e-05
+        ],
+        [
+          8.080354492376275e-16,
+          7.875632680109665e-16,
+          -1.1562762033966299e-05
+        ]
+      ],
       "scf_energy": {
-        "E_ee": 1.328363917977608,
+        "E_ee": 1.3283639179776083,
         "E_eext": 0.0,
-        "E_el": -1.8186520280662704,
+        "E_el": -1.8186520281579917,
         "E_en": -3.5666315558595887,
         "E_kin": 1.0734860652323053,
         "E_next": 0.0,
+        "E_nl": 0.0,
         "E_nn": 0.7141392859689609,
         "E_nuc": 0.7141392859689609,
-        "E_tot": -1.1045127420973095,
+        "E_tot": -1.1045127421890308,
         "E_x": 0.0,
-        "E_xc": -0.6538704554165949,
+        "E_xc": -0.6538704555083167,
         "Er_el": 0.0,
         "Er_nuc": 0.0,
         "Er_tot": 0.0
@@ -508,9 +568,9 @@
     "provenance": {
       "creator": "MRChem",
       "mpi_processes": 1,
-      "nthreads": 8,
+      "nthreads": 1,
       "routine": "mrchem.x",
-      "total_cores": 8,
+      "total_cores": 1,
       "version": "1.2.0-alpha"
     },
     "rsp_calculations": {
@@ -521,25 +581,25 @@
               "converged": true,
               "cycles": [
                 {
-                  "mo_residual": 0.08780898201504643,
-                  "property_update": -0.020433596780801602,
-                  "symmetric_property": -0.020433596780801602,
-                  "wall_time": 1.80950626
+                  "mo_residual": 0.08780899159115875,
+                  "property_update": -0.020419798067688684,
+                  "symmetric_property": -0.020419798067688684,
+                  "wall_time": 5.029813444
                 },
                 {
-                  "mo_residual": 0.02040507065870614,
-                  "property_update": -0.006635248970956756,
-                  "symmetric_property": -0.027068845751758358,
-                  "wall_time": 2.602521863
+                  "mo_residual": 0.0204050972866523,
+                  "property_update": -0.006632123828247377,
+                  "symmetric_property": -0.02705192189593606,
+                  "wall_time": 5.810574714
                 },
                 {
-                  "mo_residual": 0.0006574223357317515,
-                  "property_update": -0.0002325391869014426,
-                  "symmetric_property": -0.0273013849386598,
-                  "wall_time": 2.454146546
+                  "mo_residual": 0.0006574659940465928,
+                  "property_update": -0.00023234783294396114,
+                  "symmetric_property": -0.027284269728880022,
+                  "wall_time": 6.630186505
                 }
               ],
-              "wall_time": 6.866252376
+              "wall_time": 17.470635859
             }
           },
           null,
@@ -552,17 +612,18 @@
     },
     "scf_calculation": {
       "initial_energy": {
-        "E_ee": 1.328363917977608,
+        "E_ee": 1.3283639179776083,
         "E_eext": 0.0,
-        "E_el": -1.8186520280662704,
+        "E_el": -1.8186520281579917,
         "E_en": -3.5666315558595887,
         "E_kin": 1.0734860652323053,
         "E_next": 0.0,
+        "E_nl": 0.0,
         "E_nn": 0.7141392859689609,
         "E_nuc": 0.7141392859689609,
-        "E_tot": -1.1045127420973095,
+        "E_tot": -1.1045127421890308,
         "E_x": 0.0,
-        "E_xc": -0.6538704554165949,
+        "E_xc": -0.6538704555083167,
         "Er_el": 0.0,
         "Er_nuc": 0.0,
         "Er_tot": 0.0
