@@ -1,3 +1,4 @@
+WARNING: only 1 threads used per node while 16 logical cpus are accessible 
                                                                            
                                                                            
 ***************************************************************************
@@ -11,10 +12,10 @@
 ***                                                                     ***
 ***         VERSION            1.2.0-alpha                              ***
 ***                                                                     ***
-***         Git branch         morestable                               ***
-***         Git commit hash    2aed2cef237391d28892-dirty               ***
+***         Git branch         performance                              ***
+***         Git commit hash    4f2c1baf3b698d4f8ef0                     ***
 ***         Git commit author  gitpeterwind                             ***
-***         Git commit date    Tue Nov 25 14:03:31 2025 +0100           ***
+***         Git commit date    Tue Dec 8 12:48:23 2026 +0100            ***
 ***                                                                     ***
 ***         Contact: luca.frediani@uit.no                               ***
 ***                                                                     ***
@@ -29,31 +30,22 @@
 ---------------------------------------------------------------------------
 
  MPI processes           :       (no bank)                               1
- OpenMP threads          :                                               8
- Total cores             :                                               8
+ OpenMP threads          :                                               1
+ Total cores             :                                               1
                                                                            
 ---------------------------------------------------------------------------
 
-XCFun DFT library Copyright 2009-2020 Ulf Ekstrom and contributors.
-See http://dftlibs.org/xcfun/ for more information.
-
-This is free software; see the source code for copying conditions.
-There is ABSOLUTELY NO WARRANTY; not even for MERCHANTABILITY or
-FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
-Scientific users of this library should cite
-U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
-J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 
 ---------------------------------------------------------------------------
 
  MRCPP version         : 1.6.0-alpha
- Git branch            : ToComplex
- Git commit hash       : 82e65c83f186dcd31ec9
- Git commit author     : gitpeterwind
- Git commit date       : Mon Nov 24 15:47:38 2025 +0100
+ Git branch            : HEAD
+ Git commit hash       : f73b863d3af98b9bae45
+ Git commit author     : Valentyn113
+ Git commit date       : Tue Sep 15 14:24:48 2026 +0200
 
  Linear algebra        : EIGEN v3.4.0
- Parallelization       : MPI/OpenMP (8 threads)
+ Parallelization       : MPI/OpenMP (1 threads)
 
 ---------------------------------------------------------------------------
 
@@ -99,6 +91,25 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 
 
                                                                            
+                                                                           
+***************************************************************************
+***                                                                     ***
+***                           XC Functional                             ***
+***                                                                     ***
+***************************************************************************
+
+XCFun DFT library Copyright 2009-2020 Ulf Ekstrom and contributors.
+See http://dftlibs.org/xcfun/ for more information.
+
+This is free software; see the source code for copying conditions.
+There is ABSOLUTELY NO WARRANTY; not even for MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
+Scientific users of this library should cite
+U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
+J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
+
+XCFun functionals used in this calculation:
+                                                                           
 ***************************************************************************
 ***                                                                     ***
 ***                Computing Initial Guess Wavefunction                 ***
@@ -113,6 +124,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
  Screening               : 1.20000e+01 StdDev
  Restricted              : True
  Functional              : LDA (SVWN5)
+ XC Library              : XCFun
  AO basis                : Hydrogenic orbitals
  Zeta quality            : 2
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -121,23 +133,25 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              1.000000000000e+00
+    0    2.00    p       :                              1.000000000000e+00
 ===========================================================================
 
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  Calculation             : Compute initial energy
  Method                  : DFT
+ XC Library              : XCFun
  Relativity              : None
  Environment             : None
  External fields         : None
  Precision               : 1.00000e-03
+ Density cutoff          : 0.00000e+00
  Localization            : Off
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -151,6 +165,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
  Exchange energy         :            (au)                  0.000000000000
  X-C energy              :            (au)                  0.000000000000
  N-N energy              :            (au)                  0.714139285969
+ Non-local pp energy     :            (au)                  0.000000000000
 ---------------------------------------------------------------------------
  Electronic energy       :            (au)                 -1.213964891715
  Nuclear energy          :            (au)                  0.714139285969
@@ -165,9 +180,9 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                         Orbital Energies (initial)
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                         Epsilon
+    n     Occ Spin       :                                         Epsilon
 ---------------------------------------------------------------------------
-    0    2    p          :            (au)                 -0.014358251529
+    0    2.00    p       :            (au)                 -0.014358251529
 ---------------------------------------------------------------------------
  Sum occupied            :            (au)                 -0.028716503059
 ===========================================================================
@@ -181,6 +196,44 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ***************************************************************************
                                                                            
                                                                            
+                                                                           
+                                                                           
+***************************************************************************
+***                                                                     ***
+***                           XC Functional                             ***
+***                                                                     ***
+***************************************************************************
+
+XCFun DFT library Copyright 2009-2020 Ulf Ekstrom and contributors.
+See http://dftlibs.org/xcfun/ for more information.
+
+This is free software; see the source code for copying conditions.
+There is ABSOLUTELY NO WARRANTY; not even for MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
+Scientific users of this library should cite
+U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
+J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
+
+XCFun functionals used in this calculation:
+                                                                           
+                                                                           
+***************************************************************************
+***                                                                     ***
+***                           XC Functional                             ***
+***                                                                     ***
+***************************************************************************
+
+XCFun DFT library Copyright 2009-2020 Ulf Ekstrom and contributors.
+See http://dftlibs.org/xcfun/ for more information.
+
+This is free software; see the source code for copying conditions.
+There is ABSOLUTELY NO WARRANTY; not even for MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
+Scientific users of this library should cite
+U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
+J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
+
+XCFun functionals used in this calculation:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  Calculation             : Compute initial orbitals
  Method                  : Zero guess
@@ -190,13 +243,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              0.000000000000e+00
+    0    2.00    p       :                              0.000000000000e+00
 ===========================================================================
 
 
@@ -209,13 +262,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              0.000000000000e+00
+    0    2.00    p       :                              0.000000000000e+00
 ===========================================================================
 
 
@@ -231,13 +284,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              5.978072820497e+00
+    0    2.00    p       :                              5.978072820497e+00
 ===========================================================================
 
 
@@ -262,12 +315,12 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
  Iter           MO residual       Symmetric property                Update
 ---------------------------------------------------------------------------
     0          1.000000e+00           0.000000000000          0.000000e+00
-    1          1.226781e+01         -24.885483846958         -2.488548e+01
-    2          5.518208e+00         -10.690699142876          1.419478e+01
-    3          3.983519e-01         -11.652274743628         -9.615756e-01
-    4          4.692192e-02         -11.653858299049         -1.583555e-03
-    5          1.435665e-02         -11.650953817499          2.904482e-03
-    6          9.067546e-04         -11.653311015585         -2.357198e-03
+    1          1.226781e+01         -24.885532294489         -2.488553e+01
+    2          5.517928e+00         -10.691623509015          1.419391e+01
+    3          3.982048e-01         -11.652770730640         -9.611472e-01
+    4          4.694656e-02         -11.654145325337         -1.374595e-03
+    5          1.426969e-02         -11.650017499111          4.127826e-03
+    6          6.634636e-04         -11.651195019536         -1.177520e-03
 ---------------------------------------------------------------------------
                       SCF converged in 6 iterations!
 ===========================================================================
@@ -281,6 +334,44 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ***************************************************************************
                                                                            
                                                                            
+                                                                           
+                                                                           
+***************************************************************************
+***                                                                     ***
+***                           XC Functional                             ***
+***                                                                     ***
+***************************************************************************
+
+XCFun DFT library Copyright 2009-2020 Ulf Ekstrom and contributors.
+See http://dftlibs.org/xcfun/ for more information.
+
+This is free software; see the source code for copying conditions.
+There is ABSOLUTELY NO WARRANTY; not even for MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
+Scientific users of this library should cite
+U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
+J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
+
+XCFun functionals used in this calculation:
+                                                                           
+                                                                           
+***************************************************************************
+***                                                                     ***
+***                           XC Functional                             ***
+***                                                                     ***
+***************************************************************************
+
+XCFun DFT library Copyright 2009-2020 Ulf Ekstrom and contributors.
+See http://dftlibs.org/xcfun/ for more information.
+
+This is free software; see the source code for copying conditions.
+There is ABSOLUTELY NO WARRANTY; not even for MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
+Scientific users of this library should cite
+U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
+J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
+
+XCFun functionals used in this calculation:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  Calculation             : Compute initial orbitals
  Method                  : Zero guess
@@ -290,13 +381,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              0.000000000000e+00
+    0    2.00    p       :                              0.000000000000e+00
 ===========================================================================
 
 
@@ -309,13 +400,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              0.000000000000e+00
+    0    2.00    p       :                              0.000000000000e+00
 ===========================================================================
 
 
@@ -328,13 +419,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              0.000000000000e+00
+    0    2.00    p       :                              0.000000000000e+00
 ===========================================================================
 
 
@@ -347,13 +438,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              0.000000000000e+00
+    0    2.00    p       :                              0.000000000000e+00
 ===========================================================================
 
 
@@ -369,13 +460,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              5.978072820497e+00
+    0    2.00    p       :                              5.978072820497e+00
 ===========================================================================
 
 
@@ -391,13 +482,13 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                             Molecular Orbitals
 ---------------------------------------------------------------------------
- Alpha electrons         :                                               1
- Beta electrons          :                                               1
- Total electrons         :                                               2
+ Alpha electrons         :                                           1.000
+ Beta electrons          :                                           1.000
+ Total electrons         :                                           2.000
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                            Norm
+    n     Occ Spin       :                                            Norm
 ---------------------------------------------------------------------------
-    0    2    p          :                              5.978072820497e+00
+    0    2.00    p       :                              5.978072820497e+00
 ===========================================================================
 
 
@@ -422,15 +513,14 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
  Iter           MO residual       Symmetric property                Update
 ---------------------------------------------------------------------------
     0          1.000000e+00           0.000000000000          0.000000e+00
-    1          1.735034e+01         -24.886487517623         -2.488649e+01
-    2          7.806040e+00         -10.691272561105          1.419521e+01
-    3          5.635547e-01         -11.653018112962         -9.617456e-01
-    4          6.662383e-02         -11.654597988900         -1.579876e-03
-    5          2.032787e-02         -11.651680141832          2.917847e-03
-    6          1.415917e-03         -11.654133955725         -2.453814e-03
-    7          6.951073e-04         -11.652399575526          1.734380e-03
+    1          1.735034e+01         -24.886536098333         -2.488654e+01
+    2          7.805645e+00         -10.692196789815          1.419434e+01
+    3          5.633467e-01         -11.653513988616         -9.613172e-01
+    4          6.665685e-02         -11.654884668058         -1.370679e-03
+    5          2.018590e-02         -11.650743224609          4.141443e-03
+    6          1.113229e-03         -11.651963730824         -1.220506e-03
 ---------------------------------------------------------------------------
-                      SCF converged in 7 iterations!
+                      SCF converged in 6 iterations!
 ===========================================================================
 
 
@@ -466,6 +556,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
  Exchange energy         :            (au)                  0.000000000000
  X-C energy              :            (au)                  0.000000000000
  N-N energy              :            (au)                  0.714139285969
+ Non-local pp energy     :            (au)                  0.000000000000
 ---------------------------------------------------------------------------
  Electronic energy       :            (au)                 -1.213964891715
  Nuclear energy          :            (au)                  0.714139285969
@@ -480,11 +571,20 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ===========================================================================
                          Orbital Energies (final)
 ---------------------------------------------------------------------------
-    n  Occ Spin          :                                         Epsilon
+    n     Occ Spin       :                                         Epsilon
 ---------------------------------------------------------------------------
-    0    2    p          :            (au)                 -0.014358251529
+    0    2.00    p       :            (au)                 -0.014358251529
 ---------------------------------------------------------------------------
  Sum occupied            :            (au)                 -0.028716503059
+===========================================================================
+
+
+===========================================================================
+                             Orbital Positions
+---------------------------------------------------------------------------
+  Index       Occ        :               x               y               z
+---------------------------------------------------------------------------
+      0      2.00        :        0.000000        0.000000       -0.000763
 ===========================================================================
 
 
@@ -497,7 +597,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
  Magnitude               :            (au)                        0.001527
                          :         (Debye)                        0.003880
 ---------------------------------------------------------------------------
- Nuclear vector          :        0.000000        0.000000       -0.000000
+ Nuclear vector          :        0.000000        0.000000        0.000000
  Magnitude               :            (au)                        0.000000
                          :         (Debye)                        0.000000
 ---------------------------------------------------------------------------
@@ -516,7 +616,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ---------------------------------------------------------------------------
  Total tensor            :             N/A             N/A             N/A
                          :             N/A             N/A             N/A
-                         :       -0.000000       -0.000000       11.653311
+                         :       -0.000000       -0.000000       11.651195
  Isotropic average       :            (au)                             N/A
 ===========================================================================
 
@@ -531,7 +631,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ---------------------------------------------------------------------------
  Total tensor            :             N/A             N/A             N/A
                          :             N/A             N/A             N/A
-                         :        0.000000        0.000000       11.652400
+                         :       -0.000000       -0.000000       11.651964
  Isotropic average       :            (au)                             N/A
 ===========================================================================
 
@@ -542,7 +642,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ***                                                                     ***
 ***                            Exiting MRChem                           ***
 ***                                                                     ***
-***                       Wall time :  0h  0m 40s                       ***
+***                       Wall time :  0h  1m 43s                       ***
 ***                                                                     ***
 ***************************************************************************
                                                                            

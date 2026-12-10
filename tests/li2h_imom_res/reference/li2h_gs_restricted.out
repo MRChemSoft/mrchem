@@ -1,3 +1,4 @@
+WARNING: only 1 threads used per node while 16 logical cpus are accessible 
                                                                            
                                                                            
 ***************************************************************************
@@ -11,10 +12,10 @@
 ***                                                                     ***
 ***         VERSION            1.2.0-alpha                              ***
 ***                                                                     ***
-***         Git branch         fixing_tests                             ***
-***         Git commit hash    3f52af0576ab5360daac-dirty               ***
-***         Git commit author  ylvao                                    ***
-***         Git commit date    Thu Apr 23 18:13:05 2026 +0200           ***
+***         Git branch         performance                              ***
+***         Git commit hash    4f2c1baf3b698d4f8ef0                     ***
+***         Git commit author  gitpeterwind                             ***
+***         Git commit date    Tue Dec 8 12:48:23 2026 +0100            ***
 ***                                                                     ***
 ***         Contact: luca.frediani@uit.no                               ***
 ***                                                                     ***
@@ -29,8 +30,8 @@
 ---------------------------------------------------------------------------
 
  MPI processes           :       (no bank)                               1
- OpenMP threads          :                                              32
- Total cores             :                                              32
+ OpenMP threads          :                                               1
+ Total cores             :                                               1
                                                                            
 ---------------------------------------------------------------------------
 
@@ -39,12 +40,12 @@
 
  MRCPP version         : 1.6.0-alpha
  Git branch            : HEAD
- Git commit hash       : ad080014842f898e9529
- Git commit author     : Niklas Göllmann
- Git commit date       : Wed Mar 11 11:25:17 2026 +0100
+ Git commit hash       : f73b863d3af98b9bae45
+ Git commit author     : Valentyn113
+ Git commit date       : Tue Sep 15 14:24:48 2026 +0200
 
  Linear algebra        : EIGEN v3.4.0
- Parallelization       : MPI/OpenMP (32 threads)
+ Parallelization       : MPI/OpenMP (1 threads)
 
 ---------------------------------------------------------------------------
 
@@ -107,10 +108,9 @@ FITNESS FOR A PARTICULAR PURPOSE. For details see the documentation.
 Scientific users of this library should cite
 U. Ekstrom, L. Visscher, R. Bast, A. J. Thorvaldsen and K. Ruud;
 J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
-                                                                           
----------------------------------------------------------------------------
 
-                                                                           
+XCFun functionals used in this calculation:
+  - PBE exchange and correlation                                                                           
 ***************************************************************************
 ***                                                                     ***
 ***                Computing Initial Guess Wavefunction                 ***
@@ -188,7 +188,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
     1    2.00    p       :            (au)                 -2.124625165735
     2    2.00    p       :            (au)                 -0.121708386088
 ---------------------------------------------------------------------------
- Sum occupied            :            (au)                 -8.884525069425
+ Sum occupied            :            (au)                 -8.884525069424
 ===========================================================================
 
 
@@ -246,7 +246,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
     1    2.00    p       :            (au)                 -2.124625165735
     2    2.00    p       :            (au)                 -0.121708386088
 ---------------------------------------------------------------------------
- Sum occupied            :            (au)                 -8.884525069425
+ Sum occupied            :            (au)                 -8.884525069424
 ===========================================================================
 
 
@@ -286,7 +286,7 @@ J.Chem.Theor.Comp. 2010, DOI: 10.1021/ct100117s
 ***                                                                     ***
 ***                            Exiting MRChem                           ***
 ***                                                                     ***
-***                       Wall time :  0h  0m 14s                       ***
+***                       Wall time :  0h  1m 56s                       ***
 ***                                                                     ***
 ***************************************************************************
                                                                            

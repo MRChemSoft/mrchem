@@ -1,3 +1,4 @@
+WARNING: only 1 threads used per node while 16 logical cpus are accessible 
                                                                            
                                                                            
 ***************************************************************************
@@ -11,10 +12,10 @@
 ***                                                                     ***
 ***         VERSION            1.2.0-alpha                              ***
 ***                                                                     ***
-***         Git branch         fixing_tests                             ***
-***         Git commit hash    774b75eba6cb455c9de3-dirty               ***
-***         Git commit author  ylvao                                    ***
-***         Git commit date    Tue Apr 21 10:18:56 2026 +0200           ***
+***         Git branch         performance                              ***
+***         Git commit hash    4f2c1baf3b698d4f8ef0                     ***
+***         Git commit author  gitpeterwind                             ***
+***         Git commit date    Tue Dec 8 12:48:23 2026 +0100            ***
 ***                                                                     ***
 ***         Contact: luca.frediani@uit.no                               ***
 ***                                                                     ***
@@ -29,8 +30,8 @@
 ---------------------------------------------------------------------------
 
  MPI processes           :       (no bank)                               1
- OpenMP threads          :                                               6
- Total cores             :                                               6
+ OpenMP threads          :                                               1
+ Total cores             :                                               1
                                                                            
 ---------------------------------------------------------------------------
 
@@ -39,12 +40,12 @@
 
  MRCPP version         : 1.6.0-alpha
  Git branch            : HEAD
- Git commit hash       : ad080014842f898e9529
- Git commit author     : Niklas Göllmann
- Git commit date       : Wed Mar 11 11:25:17 2026 +0100
+ Git commit hash       : f73b863d3af98b9bae45
+ Git commit author     : Valentyn113
+ Git commit date       : Tue Sep 15 14:24:48 2026 +0200
 
  Linear algebra        : EIGEN v3.4.0
- Parallelization       : MPI/OpenMP (6 threads)
+ Parallelization       : MPI/OpenMP (1 threads)
 
 ---------------------------------------------------------------------------
 
@@ -97,24 +98,23 @@
 ***                                                                     ***
 ***************************************************************************
 
-Using Libxc (version 7.0.0) to evaluate density functionals. Libxc is free
+Using Libxc (version 7.1.2) to evaluate density functionals. Libxc is free
 software. It is distributed under the Mozilla Public License, version 2.0.
 For more information, please check the Libxc manual. You should cite
 
-S. Lehtola, C. Steigemann, M. J.T. Oliveira, and M. A.L. Marques., 
+S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques, 
 SoftwareX 7, 1–5 (2018) DOI: 10.1016/j.softx.2017.11.002
 
 when reporting the results of your calculation in a scientific article.
 
 Libxc functionals used in this calculation:
   - lda_c_vwn (ID 7): Vosko, Wilk & Nusair (VWN5)
-     * S. H. Vosko, L. Wilk, and M. Nusair.,  Can. J. Phys. 58, 1200 (1980)
+     * S. H. Vosko, L. Wilk, and M. Nusair,  Can. J. Phys. 58, 1200 (1980),
        DOI:10.1139/p80-159
   - lda_x (ID 1): Slater exchange
-     * P. A. M. Dirac.,  Math. Proc. Cambridge Philos. Soc. 26, 376 (1930)
+     * P. A. M. Dirac,  Math. Proc. Cambridge Philos. Soc. 26, 376 (1930),
        DOI:10.1017/S0305004100016108
-     * F. Bloch.,  Z. Phys. 57, 545 (1929)
-       DOI:10.1007/BF01340281
+     * F. Bloch,  Z. Phys. 57, 545 (1929), DOI:10.1007/BF01340281
                                                                            
 ***************************************************************************
 ***                                                                     ***
@@ -223,8 +223,8 @@ Libxc functionals used in this calculation:
  Iter           MO residual             Total energy                Update
 ---------------------------------------------------------------------------
     0          1.000000e+00          -1.104512742189         -1.104513e+00
-    1          4.926459e-02          -1.111747010485         -7.234268e-03
-    2          6.223220e-03          -1.111921804296         -1.747938e-04
+    1          4.926432e-02          -1.111750038961         -7.237297e-03
+    2          6.222898e-03          -1.111926374178         -1.763352e-04
 ---------------------------------------------------------------------------
                       SCF converged in 2 iterations!
 ===========================================================================
@@ -256,21 +256,21 @@ Libxc functionals used in this calculation:
 ===========================================================================
                          Molecular Energy (final)
 ---------------------------------------------------------------------------
- Kinetic energy          :            (au)                  1.026223333141
- E-N energy              :            (au)                 -3.493189863421
- Coulomb energy          :            (au)                  1.273120232062
+ Kinetic energy          :            (au)                  1.026192411109
+ E-N energy              :            (au)                 -3.493163268321
+ Coulomb energy          :            (au)                  1.273119614131
  Exchange energy         :            (au)                  0.000000000000
- X-C energy              :            (au)                 -0.632214792047
+ X-C energy              :            (au)                 -0.632214417067
  N-N energy              :            (au)                  0.714139285969
  Non-local pp energy     :            (au)                  0.000000000000
 ---------------------------------------------------------------------------
- Electronic energy       :            (au)                 -1.826061090265
+ Electronic energy       :            (au)                 -1.826065660147
  Nuclear energy          :            (au)                  0.714139285969
 ---------------------------------------------------------------------------
- Total energy            :            (au)             -1.111921804296e+00
-                         :      (kcal/mol)             -6.977414666133e+02
-                         :        (kJ/mol)             -2.919350296310e+03
-                         :            (eV)             -3.025693369204e+01
+ Total energy            :            (au)             -1.111926374178e+00
+                         :      (kcal/mol)             -6.977443342573e+02
+                         :        (kJ/mol)             -2.919362294533e+03
+                         :            (eV)             -3.025705804486e+01
 ===========================================================================
 
 
@@ -279,9 +279,9 @@ Libxc functionals used in this calculation:
 ---------------------------------------------------------------------------
     n     Occ Spin       :                                         Epsilon
 ---------------------------------------------------------------------------
-    0    2.00    p       :            (au)                 -0.373213640612
+    0    2.00    p       :            (au)                 -0.373216174173
 ---------------------------------------------------------------------------
- Sum occupied            :            (au)                 -0.746427281223
+ Sum occupied            :            (au)                 -0.746432348347
 ===========================================================================
 
 
@@ -290,7 +290,7 @@ Libxc functionals used in this calculation:
 ---------------------------------------------------------------------------
   Index       Occ        :               x               y               z
 ---------------------------------------------------------------------------
-      0      2.00        :        0.000000        0.000000       -0.000001
+      0      2.00        :       -0.000000       -0.000000       -0.000001
 ===========================================================================
 
 
@@ -299,11 +299,11 @@ Libxc functionals used in this calculation:
 ---------------------------------------------------------------------------
  r_O                     :        0.000000        0.000000        0.000000
 ---------------------------------------------------------------------------
- Electronic vector       :       -0.000000       -0.000000        0.000003
+ Electronic vector       :        0.000000        0.000000        0.000003
  Magnitude               :            (au)                        0.000003
                          :         (Debye)                        0.000007
 ---------------------------------------------------------------------------
- Nuclear vector          :        0.000000        0.000000       -0.000000
+ Nuclear vector          :        0.000000        0.000000        0.000000
  Magnitude               :            (au)                        0.000000
                          :         (Debye)                        0.000000
 ---------------------------------------------------------------------------
@@ -319,7 +319,7 @@ Libxc functionals used in this calculation:
 ***                                                                     ***
 ***                            Exiting MRChem                           ***
 ***                                                                     ***
-***                       Wall time :  0h  0m  1s                       ***
+***                       Wall time :  0h  0m  5s                       ***
 ***                                                                     ***
 ***************************************************************************
                                                                            
