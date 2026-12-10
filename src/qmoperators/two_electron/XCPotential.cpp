@@ -119,10 +119,10 @@ void XCPotential::setup(double prec) {
             mrcpp::project(rho_nlcc, rho_analytic_func, prec);
 
             if (pairedDensity) {
-                mrcpp::get_func(xc_inp, 0).add(1.0, rho_nlcc.real());
+                mrcpp::get_func(xc_inp, 0).add_inplace(1.0, rho_nlcc.real());
             } else {
-                mrcpp::get_func(xc_inp, 0).add(0.5, rho_nlcc.real());
-                mrcpp::get_func(xc_inp, 1).add(0.5, rho_nlcc.real());
+                mrcpp::get_func(xc_inp, 0).add_inplace(0.5, rho_nlcc.real());
+                mrcpp::get_func(xc_inp, 1).add_inplace(0.5, rho_nlcc.real());
             }
         }
     }
