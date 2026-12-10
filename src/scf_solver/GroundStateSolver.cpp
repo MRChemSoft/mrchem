@@ -569,17 +569,15 @@ json GroundStateSolver::optimize(Molecule &mol, FockBuilder &F) {
         mrcpp::print::separator(0, '-');
 
         // Rotate orbitals
-/*
-        if (needLocalization(nIter, converged)) {
-            ComplexMatrix U_mat = orbital::localize(orb_prec, Phi_n, F_mat);
-            F.rotate(U_mat);
-            kain.clear();
-        } else if (needDiagonalization(nIter, converged)) {
-            ComplexMatrix U_mat = orbital::diagonalize(orb_prec, Phi_n, F_mat);
-            F.rotate(U_mat);
-            kain.clear();
+        if (needLocalization(nIter, converged) || needDiagonalization(nIter, converged)) {
+            ComplexMatrix U = this->localize ? orbital::localize(orb_prec, Phi_n, F_mat)
+                                            : orbital::diagonalize(orb_prec, Phi_n, F_mat);
+            F.rotate(U);                                   // precomputed exchange
+            direction                      = orbital::rotate(direction, U, orb_prec);
+            previous_preconditioned_grad_E = orbital::rotate(previous_preconditioned_grad_E, U, orb_prec);
+            previous_grad_E                = orbital::rotate(previous_grad_E, U, orb_prec);
         }
-*/
+
         // Save checkpoint file
         if (this->checkpoint) orbital::save_orbitals(Phi_n, this->chkFile);
 
