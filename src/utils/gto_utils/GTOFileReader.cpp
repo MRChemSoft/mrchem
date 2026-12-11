@@ -60,6 +60,14 @@ GTOFileReader::GTOFileReader(const std::string &GTOType, const std::string &basi
         MSG_ABORT("GTOType " << GTOType << " not supported");
 }
 
+void GTOFileReader::translate(const mrcpp::Coord<3> &shift) {
+    for (size_t i = 0; i < this->reader->getNNuclei(); i++) {
+        mrcpp::Coord<3> r = this->reader->getNucleus(i)->getCoord();
+        for (int d = 0; d < 3; d++) r[d] += shift[d];
+        this->reader->getNucleus(i)->setCoord(r);
+    }
+}
+
 void GTOFileReader::projectMO(OrbitalVector &Phi, const std::string &mo_file, double prec, double screen, size_t nSpinors) {
     auto pprec = mrcpp::Printer::getPrecision();
     auto w0 = mrcpp::Printer::getWidth() - 2;

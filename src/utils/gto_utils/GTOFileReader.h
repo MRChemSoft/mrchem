@@ -50,6 +50,12 @@ public:
     virtual ~GTOFileReader() = default;
 
     /**
+     * @brief Translate all nuclei of the GTO files rigidly.
+     * @param shift The translation vector (bohr).
+     */
+    void translate(const mrcpp::Coord<3> &shift);
+
+    /**
      * @brief Project molecular orbitals from a file.
      * @param Phi The vector of molecular orbitals.
      * @param mo_file The path to the molecular orbital file.
