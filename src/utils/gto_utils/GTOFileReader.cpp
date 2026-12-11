@@ -27,6 +27,7 @@
 
 #include "utils/print_utils.h"
 #include "utils/gto_utils/DaltonAOReader.h"
+#include "utils/gto_utils/OrcaAOReader.h"
 #include "qmfunctions/Orbital.h"
 
 #ifdef MRCHEM_HAS_HDF5 
@@ -48,7 +49,7 @@ GTOFileReader::GTOFileReader(const std::string &GTOType, const std::string &basi
     if (GTOType == "dalton")
         this->reader = std::make_unique<DaltonAOReader>(basisFile);
     else if (GTOType == "orca")
-        this->reader = std::make_unique<DaltonAOReader>(basisFile);
+        this->reader = std::make_unique<OrcaAOReader>(basisFile);
     else if (GTOType == "dirac") {
 #ifdef MRCHEM_HAS_HDF5
         this->reader = std::make_unique<DiracAOReader>(basisFile);
@@ -86,7 +87,7 @@ void GTOFileReader::projectMO(OrbitalVector &Phi, const std::string &mo_file, do
 
     // Read MO file (transpose)
     mrcpp::Timer t1;
-    std::vector<ComplexMatrix> MOCoefficients = this->reader->getMOCoefficients(mo_file, Phi.size(), nSpinors);
+    std::vector<ComplexMatrix> MOCoefficients = this->reader->getMOCoefficients(mo_file, Phi.size(), Phi[0].spin(), nSpinors);
     std::vector<DoubleMatrix> Re(nSpinors), Im(nSpinors);
     for (size_t c = 0; c < nSpinors; c++) {
         Re[c] = MOCoefficients[c].real().transpose(); // nMOs x nAO

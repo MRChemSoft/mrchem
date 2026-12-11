@@ -173,7 +173,7 @@ size_t DiracAOReader::findAtom(const mrcpp::Coord<3> &r) const {
     MSG_ABORT("DIRAC shell centre (" << r[0] << ", " << r[1] << ", " << r[2] << ") does not match any atom");
 }
 
-std::vector<ComplexMatrix> DiracAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, size_t nSpinors) const {
+std::vector<ComplexMatrix> DiracAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors) const {
     if (nSpinors != 2 and nSpinors != 4)
         MSG_ABORT("DIRAC MO coefficients need nSpinors = 2 or 4, got " << nSpinors);
     if (nSpinors == 4 and this->smallBasis.empty())

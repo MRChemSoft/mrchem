@@ -44,10 +44,11 @@ public:
      * @brief Get the molecular orbital coefficients from a file.
      * @param MOFile The path to the molecular orbital file.
      * @param nMOs The number of molecular orbitals to read.
+     * @param spin Ignored (one spin per MO file).
      * @param nSpinors The number of spinors to read.
      * @return A vector of ComplexMatrix containing the molecular orbital coefficients.
      */
-    std::vector<ComplexMatrix> getMOCoefficients(const std::string &MOFile, size_t nMOs, size_t nSpinors = 1) const override;
+    std::vector<ComplexMatrix> getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors = 1) const override;
 
 private:
     /**

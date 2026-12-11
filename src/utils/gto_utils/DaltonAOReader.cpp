@@ -117,7 +117,7 @@ void DaltonAOReader::readContractionBlock(std::ifstream &ifs, AOBasis &bas, size
     }
 }
 
-std::vector<ComplexMatrix> DaltonAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, size_t nSpinors) const {
+std::vector<ComplexMatrix> DaltonAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors) const {
     int nTerms;
     std::ifstream ifs(MOFile.c_str());
     if (not ifs)
