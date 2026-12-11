@@ -1,0 +1,13 @@
+# ORCA 6.1.1 input for the GTO guess of tests/h2o_gto_orca_uhf_hf (MRChem).
+# H2O off-centre and in a generic orientation (rotated 25 deg about x, 50 deg about y, shifted by
+# (0.5, -0.3, 0.8) Angstrom). After translate = true no coordinate is near 0: a nucleus at a coordinate
+# of about -1e-16 bohr (on a root-box boundary) is evaluated as 0 in MRCPP, which zeroes its share of
+# the nuclear dipole.
+# Regenerate: orca orca_h2o_uhf.inp > orca_h2o_uhf.out; orca_2json orca_h2o_uhf.gbw
+#             python3 -c "import json;d=json.load(open('orca_h2o_uhf.json'));[a.pop('BasisAuxJ',None) for a in d['Molecule']['Atoms']];json.dump(d,open('orca.json','w'),indent=1)"
+!UHF HF def2-TZVP NoRI VeryTightSCF
+* xyz 0 1
+O     0.454075882017535  -0.272045005871923   0.761465089538772
+H     0.387614220366878  -0.529230951850233   1.698710329673397
+H     1.365541314545550  -0.529230951850233   0.533262201890749
+*
