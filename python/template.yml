@@ -301,7 +301,7 @@ sections:
           ``hartreefock`` and ``hartree-fock`` all mean the same thing, while ``lda``
           is an alias for ``svwn5``. You can set a non-standard DFT functional
           (e.g. varying the amount of exact exchange) by choosing ``dft`` and
-          specifing the functional(s) in the ``DFT`` section below.
+          specifying the functional(s) in the ``DFT`` section below.
       - name: restricted
         type: bool
         default: true
@@ -348,7 +348,7 @@ sections:
         docstring: |
           Json string of pseudopotential files. The key can be the element symbol or a number.
           When the key is an element symbol, all atoms of that element will use the given pseudopotential.
-          When the key is a number (index is 1 based), the corresponding atom will use the given pseudopotential.
+          When the key is a number (index is 0 based), the corresponding atom will use the given pseudopotential.
           When the value is an empty string, an all electron calculation will 
           be performed for the corresponding atom or element.
         default: '{}'
@@ -797,6 +797,8 @@ sections:
           ``nao`` will start from orbitals saved in NAO format from external calculations. 
           It also allows for some mixing iterations to converge the initial guess within the
           nao basis.
+          With pseudopotentials, the all-electron guesses ``sad_*`` and ``core_*`` are
+          replaced by ``nao``.
       - name: nao_directory
         type: str
         default: none
@@ -996,7 +998,7 @@ sections:
             default: user['SCF']['kain']
             docstring: |
               Number of previous reaction field iterates kept for convergence
-              acceleration during the nested precedure.
+              acceleration during the nested procedure.
           - name: density_type
             type: str
             default: total
@@ -1225,7 +1227,7 @@ sections:
         type: float
         default: 0.005
         docstring: |
-          The geometry optimization stopps when the absolute value of all force components is smaller than this keyword.
+          The geometry optimization stops when the absolute value of all force components is smaller than this keyword.
           A value between 1e-3 and 1e-4 is tight enough for most applications.
   - name: OrbitalOccupancies
     docstring: |

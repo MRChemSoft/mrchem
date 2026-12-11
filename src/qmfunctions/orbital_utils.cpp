@@ -302,7 +302,10 @@ OrbitalVector orbital::disjoin(OrbitalVector &Phi, int spin) {
         if (i.spin() == spin) {
             if (i.getRank() % mrcpp::mpi::wrk_size != out.size() % mrcpp::mpi::wrk_size) {
                 // need to send orbital from owner to new owner
-                if (mrcpp::mpi::my_func(i)) { mrcpp::mpi::send_function(i, out.size() % mrcpp::mpi::wrk_size, i.getRank(), mrcpp::mpi::comm_wrk); }
+                if (mrcpp::mpi::my_func(i)) {
+                    mrcpp::mpi::send_function(i, out.size() % mrcpp::mpi::wrk_size, i.getRank(), mrcpp::mpi::comm_wrk);
+                    i.free();
+                }
                 if (mrcpp::mpi::my_func(out.size())) { mrcpp::mpi::recv_function(i, i.getRank() % mrcpp::mpi::wrk_size, i.getRank(), mrcpp::mpi::comm_wrk); }
             }
             i.setRank(out.size());
@@ -310,7 +313,10 @@ OrbitalVector orbital::disjoin(OrbitalVector &Phi, int spin) {
         } else {
             if (i.getRank() % mrcpp::mpi::wrk_size != tmp.size() % mrcpp::mpi::wrk_size) {
                 // need to send orbital from owner to new owner
-                if (mrcpp::mpi::my_func(i)) { mrcpp::mpi::send_function(i, tmp.size() % mrcpp::mpi::wrk_size, i.getRank(), mrcpp::mpi::comm_wrk); }
+                if (mrcpp::mpi::my_func(i)) {
+                    mrcpp::mpi::send_function(i, tmp.size() % mrcpp::mpi::wrk_size, i.getRank(), mrcpp::mpi::comm_wrk);
+                    i.free();
+                }
                 if (mrcpp::mpi::my_func(tmp.size())) { mrcpp::mpi::recv_function(i, i.getRank() % mrcpp::mpi::wrk_size, i.getRank(), mrcpp::mpi::comm_wrk); }
             }
             i.setRank(tmp.size());
@@ -505,7 +511,7 @@ ComplexMatrix orbital::localize(double prec, OrbitalVector &Phi, ComplexMatrix &
 
 /** @brief Localize a set of orbitals with the same spin
 
-@param Phi_s: Orbital vector containig orbitals with given spin (p/a/b)
+@param Phi_s: Orbital vector containing orbitals with given spin (p/a/b)
 
 Localization is done for each set of spins separately (we don't want to mix spins when localizing).
 The localization matrix is returned for further processing.

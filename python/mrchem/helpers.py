@@ -443,7 +443,7 @@ def write_scf_plot(user_dict):
                 k: [
                     user_dict["Constants"]["angstrom2bohrs"] * r
                     for r in plot_dict["plotter"][k]
-                ]
+                ] if len(k) == 1 else plot_dict["plotter"][k]
                 for k in plot_dict["plotter"].keys()
             }
     return plot_dict
