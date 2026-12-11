@@ -1,0 +1,37 @@
+# vim:syntax=sh:
+
+# GTO initial guess read directly from an ORCA JSON file (orca_2json, gto_type detected).
+# The ORCA geometry is off-centre and in a generic orientation (initial_guess/orca_h2o_uhf.inp);
+# translate = true must move the guess orbitals together with the molecule.
+
+world_prec = 1.0e-4
+world_unit = angstrom
+
+Molecule {
+multiplicity = 1
+translate = true
+$coords
+O     0.454075882017535  -0.272045005871923   0.761465089538772
+H     0.387614220366878  -0.529230951850233   1.698710329673397
+H     1.365541314545550  -0.529230951850233   0.533262201890749
+$end
+}
+
+WaveFunction {
+  method = hf
+  restricted = false
+}
+
+Properties {
+  dipole_moment = true
+}
+
+SCF {
+  run = false
+  guess_type = gto
+  guess_prec = 1.0e-4
+}
+
+Files {
+  gto_basis = "initial_guess/orca.json"
+}

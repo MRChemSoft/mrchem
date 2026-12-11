@@ -23,6 +23,7 @@
 # <https://mrchem.readthedocs.io/>
 #
 
+import json
 from math import sqrt
 from pathlib import Path
 
@@ -234,6 +235,18 @@ def _looks_like_dalton(path):
     return True
 
 
+def _looks_like_orca_json(path):
+    """Check whether the file is an ORCA JSON file (orca_2json) with molecular orbitals."""
+    try:
+        with path.open() as f:
+            if f.read(1) != "{":
+                return False
+            f.seek(0)
+            return "MolecularOrbitals" in json.load(f)["Molecule"]
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError):
+        return False
+
+
 def detect_gto_type(basis_file):
     """Return the GTO format of the basis file, or None if it cannot be determined."""
     path = Path(basis_file)
@@ -247,6 +260,9 @@ def detect_gto_type(basis_file):
 
     if _looks_like_dalton(path):
         return "dalton"
+
+    if _looks_like_orca_json(path):
+        return "orca"
 
     return None
 
