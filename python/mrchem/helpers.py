@@ -243,7 +243,7 @@ def _looks_like_orca_json(path):
                 return False
             f.seek(0)
             return "MolecularOrbitals" in json.load(f)["Molecule"]
-    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError):
         return False
 
 
