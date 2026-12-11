@@ -32,6 +32,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <nlohmann/json.hpp>
 
 using nlohmann::json;
 
@@ -41,54 +42,51 @@ namespace gto_utils {
 OrcaAOReader::OrcaAOReader(const std::string &basisFile) {
     if (not std::filesystem::is_regular_file(basisFile)) MSG_ABORT("Failed to open ORCA JSON file: " << basisFile);
     this->AOFile = basisFile;
-    this->cartesian = false;
     readBasisFile();
 }
 
-void OrcaAOReader::readBasisFile() {
-    try {
-        std::ifstream ifs(this->AOFile);
-        readMolecule(json::parse(ifs).at("Molecule"));
-    } catch (const json::exception &e) { MSG_ABORT("Error reading ORCA JSON file " << this->AOFile << ": " << e.what()); }
-}
+void OrcaAOReader::readBasisFile() try {
+    std::ifstream ifs(this->AOFile);
+    const json mol = json::parse(ifs).at("Molecule");
 
-void OrcaAOReader::readMolecule(const json &mol) {
     const std::string units = mol.at("CoordinateUnits");
     if (units != "Bohrs" and units != "Angs") MSG_ABORT("Unknown CoordinateUnits '" << units << "' in ORCA JSON file " << this->AOFile);
     const double toBohr = (units == "Angs") ? PhysicalConstants::get("angstrom2bohrs") : 1.0;
 
     // Nuclei, basis, and the map from OrbitalExp AO index to (ORCA AO index, sign)
+    // ORCA's AO names within a shell, in ORCA order (as in OrbitalLabels)
+    const std::vector<std::vector<std::string>> aoNames = {
+        {"s"}, {"pz", "px", "py"}, {"dz2", "dxz", "dyz", "dx2y2", "dxy"}, {"f0", "f+1", "f-1", "f+2", "f-2", "f+3", "f-3"}, {"g0", "g+1", "g-1", "g+2", "g-2", "g+3", "g-3", "g+4", "g-4"}};
     const std::string lLetters = "spdfg";
     std::vector<int> aoMap;
     std::vector<double> aoSign;
-    std::vector<int> aoL; // angular momentum of each ORCA AO, to check OrbitalLabels
+    std::vector<std::string> orcaNames; // expected name of each ORCA AO, to check OrbitalLabels
     PeriodicTable pt;
     for (const auto &atom : mol.at("Atoms")) {
         const Element &element = pt.getElement(atom.at("ElementNumber").get<int>());
         std::vector<double> r = atom.at("Coords");
         mrcpp::Coord<3> coord{r[0] * toBohr, r[1] * toBohr, r[2] * toBohr};
-        this->nuclei.push_back(std::make_shared<Nucleus>(element, element.getZ(), coord));
+        this->nuclei.push_back(std::make_shared<Nucleus>(element, coord));
 
         AOBasis bas;
         for (const auto &shell : atom.at("Basis")) {
             const std::string name = shell.at("Shell");
-            const int l = static_cast<int>(lLetters.find(name));
-            if (name.size() != 1 or l < 0) MSG_ABORT("Unsupported shell '" << name << "' in ORCA JSON file " << this->AOFile << " (only s, p, d, f, g)");
+            const size_t l = lLetters.find(name);
+            if (name.size() != 1 or l == std::string::npos) MSG_ABORT("Unsupported shell '" << name << "' in ORCA JSON file " << this->AOFile << " (only s, p, d, f, g)");
             std::vector<double> expo = shell.at("Exponents");
             std::vector<double> coef = shell.at("Coefficients");
-            AOContraction ctr(l);
+            AOContraction ctr(static_cast<int>(l));
             for (size_t k = 0; k < expo.size(); k++) ctr.append(expo[k], coef[k]);
             bas.append(ctr);
 
             // ORCA order in a shell: m = 0, +1, -1, +2, -2, ... (p: z, x, y); OrbitalExp: m = -l..l (p: x, y, z)
-            const int offset = static_cast<int>(aoL.size());
-            for (int m = -l; m <= l; m++) {
-                int pos = (m == 0) ? 0 : ((m > 0) ? 2 * m - 1 : -2 * m);
-                if (l == 1) pos = (m + 2) % 3; // x, y, z <- ORCA 1, 2, 0
+            const int offset = static_cast<int>(orcaNames.size());
+            for (int m = -static_cast<int>(l); m <= static_cast<int>(l); m++) {
+                int pos = (l == 1) ? (m + 2) % 3 : ((m > 0) ? 2 * m - 1 : -2 * m); // p: x, y, z <- ORCA 1, 2, 0
                 aoMap.push_back(offset + pos);
                 aoSign.push_back((std::abs(m) == 3 or std::abs(m) == 4) ? -1.0 : 1.0);
-                aoL.push_back(l);
             }
+            orcaNames.insert(orcaNames.end(), aoNames[l].begin(), aoNames[l].end());
         }
         this->basis.push_back(std::make_shared<AOBasis>(bas));
     }
@@ -99,11 +97,12 @@ void OrcaAOReader::readMolecule(const json &mol) {
     if (mos.empty() or mos[0].at("MOCoefficients").size() != aoMap.size())
         MSG_ABORT("ORCA JSON file " << this->AOFile << ": basis has " << nAO << " spherical AOs, but the MOs have " << (mos.empty() ? 0 : mos[0].at("MOCoefficients").size()) << " coefficients");
     if (mol.at("MolecularOrbitals").contains("OrbitalLabels")) {
-        const std::vector<std::string> labels = mol.at("MolecularOrbitals").at("OrbitalLabels");
-        for (int i = 0; i < nAO and i < static_cast<int>(labels.size()); i++) {
+        const std::vector<std::string> labels = mol.at("MolecularOrbitals").at("OrbitalLabels"); // nAO (RHF) or 2 nAO (UHF) entries
+        if (labels.size() < aoMap.size()) MSG_ABORT("ORCA JSON file " << this->AOFile << ": " << labels.size() << " OrbitalLabels for " << nAO << " AOs");
+        for (int i = 0; i < nAO; i++) {
             std::string lab = labels[i].substr(labels[i].find_last_of(' ') + 1); // e.g. "2px"
             size_t k = lab.find_first_not_of("0123456789");
-            if (k == std::string::npos or lLetters.find(lab[k]) != static_cast<size_t>(aoL[i]))
+            if (k == std::string::npos or lab.substr(k) != orcaNames[i])
                 MSG_ABORT("ORCA JSON file " << this->AOFile << ": OrbitalLabels[" << i << "] = '" << labels[i] << "' does not match the basis");
         }
     }
@@ -113,6 +112,7 @@ void OrcaAOReader::readMolecule(const json &mol) {
     if (hfTyp != "RHF" and hfTyp != "UHF") MSG_ABORT("ORCA JSON file " << this->AOFile << ": HFTyp " << hfTyp << " is not supported (only RHF and UHF)");
     this->restricted = (hfTyp == "RHF");
     const size_t nBlocks = this->restricted ? 1 : 2;
+    if (mos.size() % nBlocks != 0) MSG_ABORT("ORCA JSON file " << this->AOFile << ": odd number of MOs (" << mos.size() << ") for UHF");
     const size_t blockSize = mos.size() / nBlocks;
     for (size_t b = 0; b < nBlocks; b++) {
         std::vector<size_t> occ;
@@ -125,9 +125,10 @@ void OrcaAOReader::readMolecule(const json &mol) {
         }
         this->occMOs.push_back(C);
     }
-}
+} catch (const json::exception &e) { MSG_ABORT("Error reading ORCA JSON file " << this->AOFile << ": " << e.what()); }
 
 std::vector<ComplexMatrix> OrcaAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors) const {
+    if (nSpinors != 1) MSG_ABORT("ORCA JSON files hold one-component orbitals, got nSpinors = " << nSpinors);
     if ((spin == SPIN::Paired) != this->restricted)
         MSG_ABORT("ORCA JSON file " << this->AOFile << " is " << (this->restricted ? "RHF" : "UHF") << ", but MRChem needs " << (this->restricted ? "unrestricted" : "restricted") << " orbitals");
     const DoubleMatrix &C = this->occMOs[(spin == SPIN::Beta) ? 1 : 0];

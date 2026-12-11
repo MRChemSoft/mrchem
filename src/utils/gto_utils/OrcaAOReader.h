@@ -27,8 +27,6 @@
 
 #include "utils/gto_utils/AOFileReader.h"
 
-#include <nlohmann/json.hpp>
-
 namespace mrchem {
 namespace gto_utils {
 
@@ -59,15 +57,9 @@ public:
 
 private:
     /**
-     * @brief Parse the JSON file; aborts on missing keys or wrong types.
+     * @brief Read nuclei, basis and occupied MOs from the JSON file; aborts on missing keys or wrong types.
      */
     void readBasisFile() override final;
-
-    /**
-     * @brief Read nuclei, basis and occupied MOs from the parsed "Molecule" object.
-     * @param mol The "Molecule" object of the ORCA JSON file.
-     */
-    void readMolecule(const nlohmann::json &mol);
 
     bool restricted = true;           ///< RHF (one MO block) or UHF (alpha and beta blocks)
     std::vector<DoubleMatrix> occMOs; ///< Occupied MO coefficients (nAO x nOcc, OrbitalExp order) per spin block
