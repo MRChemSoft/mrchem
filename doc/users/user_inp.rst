@@ -547,11 +547,12 @@ bases are hydrogenic orbitals of single ``sz``, double ``dz``, triple ``tz``
 and quadruple ``qz`` zeta size.
 
 The SAD guess can also be computed in a small GTO basis (3-21G), using the guess
-type ``sad_gto``. In this case another input keyword ``guess_screen`` becomes active
-for screening in the MW projection of the Gaussians. The screening value is given in
-standard deviations. Such screening will greatly improve the efficiency of the guess
+type ``sad_gto``. The keyword ``guess_screen`` (used by the ``sad_XX`` and ``gto``
+guesses) sets the screening in the MW projection of the Gaussians: each primitive
+is cut where its amplitude falls to exp(-N) (N = 12 is about 4.9 standard
+deviations). Such screening will greatly improve the efficiency of the guess
 for large systems. It is, however, not recommended to reduce the value much below
-10 StdDevs, as this will have the *opposite* effect on efficiency due to introduction
+10, as this will have the *opposite* effect on efficiency due to introduction
 of discontinuities at the cutoff point, which leads to higher grid refinement.
 ``sad_gto`` is usually the preferred guess both for accuracy and efficiency, and
 is thus the default choice.
@@ -564,7 +565,7 @@ The ``core`` and ``sad`` guesses are fully specified with the following keywords
     SCF {
       guess_prec = 1.0e-3                   # Numerical precision used in guess
       guess_type = sad_gto                  # Type of initial guess (chk, mw, cube, core_XX, sad_XX)
-      guess_screen = 12.0                   # GTO screening exponent, exp(-N) cutoff (sad_gto, gto)
+      guess_screen = 12.0                   # GTO screening exponent, exp(-N) cutoff (sad_XX, gto)
       guess_rotate = true                   # Localize/Diagonalize guess orbitals before calculating the initial guess energy
     }
 

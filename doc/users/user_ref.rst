@@ -592,7 +592,7 @@ User input reference
  :Files: Defines file paths used for program input/output. Note: all paths must be given in quotes if they contain slashes "path/to/file". 
 
   :red:`Keywords`
-   :gto_type: Format of the files used with the ``gto`` guess. ``dalton``: Dalton basis in ``gto_basis`` and MO coefficients in ``gto_p`` (restricted) or ``gto_a``/``gto_b`` (unrestricted). ``orca``: ``gto_basis`` is an ORCA JSON file (``orca_2json <name>.gbw``) with both basis and MO coefficients; ``gto_p``/``gto_a``/``gto_b`` are not used. ``dirac``: DIRAC HDF5 files (requires HDF5 support). ``auto`` detects ``dalton`` and ``orca`` from ``gto_basis``. The guess uses the nuclear coordinates of the file, which must match the input molecule (moved along with ``translate = true``). 
+   :gto_type: Format of the files used with the ``gto`` guess. ``dalton``: Dalton basis in ``gto_basis`` and MO coefficients in ``gto_p`` (restricted) or ``gto_a``/``gto_b`` (unrestricted). ``orca``: ``gto_basis`` is an ORCA JSON file (``orca_2json <name>.gbw``) with both basis and MO coefficients; ``gto_p``/``gto_a``/``gto_b`` are not used. ``dirac``: DIRAC HDF5 files (requires HDF5 support). ``veloxchem``, ``serenity``: not implemented. ``auto`` detects ``dalton`` and ``orca`` from ``gto_basis``. The guess uses the nuclear coordinates of the file, which must match the input molecule (moved along with ``translate = true``). 
   
     **Type** ``str``
   
@@ -787,7 +787,7 @@ User input reference
     **Predicates**
       - ``1.0e-10 < value < 1.0``
   
-   :guess_screen: Screening parameter used in GTO evaluations. Each primitive is set to zero outside a box of half-width sqrt(N/alpha) around its center, where its amplitude along an axis falls to exp(-N) (about 4.9 standard deviations for N = 12). This limits the accuracy of the guess (about 1e-5 Eh in the energy). Note that too aggressive screening is counter productive, because it leads to a sharp cutoff in the resulting function which requires higher grid refinement. Negative value means no screening. 
+   :guess_screen: Screening parameter used in GTO evaluations. Each primitive is set to zero outside a box of half-width sqrt(N/alpha) around its center, where its amplitude along an axis falls to exp(-N) (about 4.9 standard deviations for N = 12). This limits the accuracy of the guess (e.g. about 1e-5 Eh in the energy of small molecules). Note that too aggressive screening is counter productive, because it leads to a sharp cutoff in the resulting function which requires higher grid refinement. Negative value means no screening. 
   
     **Type** ``float``
   
