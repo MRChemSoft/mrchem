@@ -68,6 +68,7 @@ add_subdirectory(lih_core_hole)
 add_subdirectory(na2_pp_scf_pbe)
 add_subdirectory(na_pp_scf_hf)
 add_subdirectory(ne_zora_scf_pbe)
+add_subdirectory(o2_gto_orca_uhf_hf)
 add_subdirectory(o2_gto_qzvp_libxc_pbe)
 
 endif()
