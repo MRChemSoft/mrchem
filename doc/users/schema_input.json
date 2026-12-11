@@ -106,6 +106,8 @@
       "relativity": string,                  # Name of relativistic method
       "screen": float,                       # Screening used in GTO evaluations
       "file_chk": string,                    # Path to checkpoint file
+      "gto_type": string,                    # Format of GTO files (dalton, orca, dirac)
+      "gto_shift": array[float],             # Translation of GTO nuclei (bohr)
       "file_basis": string,                  # Path to GTO basis file
       "file_gto_a": string,                  # Path to GTO MO file (alpha)
       "file_gto_b": string,                  # Path to GTO MO file (beta)

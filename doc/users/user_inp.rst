@@ -564,7 +564,7 @@ The ``core`` and ``sad`` guesses are fully specified with the following keywords
     SCF {
       guess_prec = 1.0e-3                   # Numerical precision used in guess
       guess_type = sad_gto                  # Type of initial guess (chk, mw, cube, core_XX, sad_XX)
-      guess_screen = 12.0                   # Number of StdDev before a GTO is set to zero (sad_gto)
+      guess_screen = 12.0                   # GTO screening exponent, exp(-N) cutoff (sad_gto, gto)
       guess_rotate = true                   # Localize/Diagonalize guess orbitals before calculating the initial guess energy
     }
 
@@ -572,6 +572,12 @@ The ``gto`` initial guess requires ``.bas`` and ``.mop`` (or ``.moa/.mob``)
 files containing information about the gto basis (in the ``.bas`` file), and the
 mo coefficients (in the ``.mo...`` files). These files are in dalton format, but
 can be generated from orca calculations using the script ``tools/initial_guess/from_orca.py``.
+Alternatively, the ORCA JSON file from ``orca_2json <name>.gbw`` can be used
+directly as ``gto_basis`` (``gto_type = orca``, detected automatically), since it
+holds both the basis and the MO coefficients. The guess uses the nuclear
+coordinates of the GTO file, which must match the input molecule; with
+``translate = true`` the guess is moved along with the molecule.
+
 .. note::
     For previous users of MRChem: The code for gto initial guess has been generalized
     to allow for arbitrary high angular momentum.

@@ -312,7 +312,7 @@ User input reference
     **Predicates**
       - ``value > 0``
   
-   :translate: Translate coordinates such that center of mass coincides with the global gauge origin. 
+   :translate: Translate coordinates such that center of mass coincides with the global gauge origin. A ``gto`` initial guess is moved along. 
   
     **Type** ``bool``
   
@@ -592,7 +592,7 @@ User input reference
  :Files: Defines file paths used for program input/output. Note: all paths must be given in quotes if they contain slashes "path/to/file". 
 
   :red:`Keywords`
-   :gto_type: Where does the GTO data come from? 
+   :gto_type: Format of the files used with the ``gto`` guess. ``dalton``: Dalton basis in ``gto_basis`` and MO coefficients in ``gto_p`` (restricted) or ``gto_a``/``gto_b`` (unrestricted). ``orca``: ``gto_basis`` is an ORCA JSON file (``orca_2json <name>.gbw``) with both basis and MO coefficients; ``gto_p``/``gto_a``/``gto_b`` are not used. ``dirac``: DIRAC HDF5 files (requires HDF5 support). ``auto`` detects ``dalton`` and ``orca`` from ``gto_basis``. The guess uses the nuclear coordinates of the file, which must match the input molecule (moved along with ``translate = true``). 
   
     **Type** ``str``
   
@@ -601,25 +601,25 @@ User input reference
     **Predicates**
       - ``value.lower() in ['auto', 'dalton', 'orca', 'dirac', 'veloxchem', 'serenity']``
   
-   :gto_basis: File name for GTO basis set, used with ``gto`` guess. 
+   :gto_basis: File name for GTO basis set, used with ``gto`` guess. For ``gto_type = orca`` the ORCA JSON file with basis and orbitals. 
   
     **Type** ``str``
   
     **Default** ``initial_guess/mrchem.bas``
   
-   :gto_p: File name for paired orbitals, used with ``gto`` guess. 
+   :gto_p: File name for paired orbitals, used with ``gto`` guess (not with ``gto_type = orca``). 
   
     **Type** ``str``
   
     **Default** ``initial_guess/mrchem.mop``
   
-   :gto_a: File name for alpha orbitals, used with ``gto`` guess. 
+   :gto_a: File name for alpha orbitals, used with ``gto`` guess (not with ``gto_type = orca``). 
   
     **Type** ``str``
   
     **Default** ``initial_guess/mrchem.moa``
   
-   :gto_b: File name for beta orbitals, used with ``gto`` guess. 
+   :gto_b: File name for beta orbitals, used with ``gto`` guess (not with ``gto_type = orca``). 
   
     **Type** ``str``
   
@@ -787,7 +787,7 @@ User input reference
     **Predicates**
       - ``1.0e-10 < value < 1.0``
   
-   :guess_screen: Screening parameter used in GTO evaluations, in number of standard deviations. Every coordinate beyond N StdDev from the Gaussian center is evaluated to zero. Note that too aggressive screening is counter productive, because it leads to a sharp cutoff in the resulting function which requires higher grid refinement. Negative value means no screening. 
+   :guess_screen: Screening parameter used in GTO evaluations. Each primitive is set to zero outside a box of half-width sqrt(N/alpha) around its center, where its amplitude along an axis falls to exp(-N) (about 4.9 standard deviations for N = 12). This limits the accuracy of the guess (about 1e-5 Eh in the energy). Note that too aggressive screening is counter productive, because it leads to a sharp cutoff in the resulting function which requires higher grid refinement. Negative value means no screening. 
   
     **Type** ``float``
   
