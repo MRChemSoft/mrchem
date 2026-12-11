@@ -104,8 +104,7 @@
  Precision               : 1.00000e-04
  Screening               : 1.20000e+01 StdDev
  Restricted              : False
- MO alpha file           : initial_guess/mrchem.moa
- MO beta file            : initial_guess/mrchem.mob
+ ORCA file               : initial_guess/orca.json
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
