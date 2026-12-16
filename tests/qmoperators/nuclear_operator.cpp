@@ -23,6 +23,8 @@
  * <https://mrchem.readthedocs.io/>
  */
 
+#include <cmath>
+
 #include "catch2/catch_all.hpp"
 
 #include "MRCPP/MWOperators"
@@ -349,7 +351,8 @@ TEST_CASE("NuclearGradientFunction", "[nuclear_operator]") {
     auto du_dr = [&f](double s) { return f.evalf({s, 0.0, 0.0}); };
 
     SECTION("matches reference values on both sides of the series threshold 0.01") {
-        std::vector<std::pair<double, double>> ref = {{1.0e-6, -2.5200468065035998e-05}, // mpmath
+        // reference values from mpmath
+        std::vector<std::pair<double, double>> ref = {{1.0e-6, -2.5200468065035998e-05},
                                                       {1.0e-3, -2.5200370949492392e-02},
                                                       {5.0e-3, -1.2599020144933316e-01},
                                                       {1.0e-2, -2.5190758410771178e-01},
