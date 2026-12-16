@@ -352,11 +352,13 @@ TEST_CASE("NuclearGradientFunction", "[nuclear_operator]") {
 
     SECTION("matches reference values on both sides of the series threshold 0.01") {
         // reference values from mpmath
-        std::vector<std::pair<double, double>> ref = {{1.0e-6, -2.5200468065035998e-05},
-                                                      {1.0e-3, -2.5200370949492392e-02},
-                                                      {5.0e-3, -1.2599020144933316e-01},
-                                                      {1.0e-2, -2.5190758410771178e-01},
-                                                      {2.0e-2, -5.0323305166792006e-01}};
+        std::vector<std::pair<double, double>> ref = {
+            {1.0e-6, -2.5200468065035998e-05},
+            {1.0e-3, -2.5200370949492392e-02},
+            {5.0e-3, -1.2599020144933316e-01},
+            {1.0e-2, -2.5190758410771178e-01},
+            {2.0e-2, -5.0323305166792006e-01},
+        };
         for (auto &[s, val] : ref) REQUIRE(du_dr(s) == Catch::Approx(val).epsilon(1.0e-12));
     }
     SECTION("is continuous at the series threshold") {
