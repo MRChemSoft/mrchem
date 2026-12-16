@@ -68,11 +68,11 @@ double NuclearGradientFunction::du_dr(double r1) const {
         double r5 = r3*r2;
         double r7 = r5*r2;
         double r9 = r7*r2;
-        out = - 4.0/3.0*r1
-              + 4.0/5.0*r3
-              - 2.0/7.0*r5
-              + 2.0/27.0*r7
-              - 1.0/66.0*r9
+        out = (- 4.0/3.0*r1
+               + 4.0/5.0*r3
+               - 2.0/7.0*r5
+               + 2.0/27.0*r7
+               - 1.0/66.0*r9)/mrcpp::root_pi
               - 1.0/(3.0*mrcpp::root_pi)
               * (2.0*r1*std::exp(-r2) + 128.0*r1*std::exp(-4.0*r2));
     } else {
