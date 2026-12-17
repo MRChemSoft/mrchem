@@ -529,7 +529,7 @@ User input reference
  :Forces: Define parameters for the computation of forces. 
 
   :red:`Keywords`
-   :method: Method for computing forces. ``surface_integrals`` (more accurate) uses surface integrals over the quantum mechanical stress tensor, while ``hellmann_feynman`` uses the Hellmann-Feynman theorem. 
+   :method: Method for computing forces. ``surface_integrals`` (more accurate) uses surface integrals over the quantum mechanical stress tensor, while ``hellmann_feynman`` uses the Hellmann-Feynman theorem. ``surface_integrals`` requires a DFT functional without exact exchange, or Hartree; use ``hellmann_feynman`` for Hartree-Fock, hybrid functionals and the core Hamiltonian. 
   
     **Type** ``str``
   
