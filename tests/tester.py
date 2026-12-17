@@ -334,7 +334,7 @@ def compare_values(
     if expected_is_list:
         is_none = [x is None for x in expected]
         if [c is None for c in computed] != is_none or all(is_none):
-            return False, f"\t{label}: None (not computed) at other components, or nothing to compare.\n  Expected: {expected}\n  Observed: {computed}"
+            return False, f"\t{label}: not-computed (None) pattern or length differs, or nothing to compare.\n  Expected: {expected}\n  Observed: {computed}"
 
     # filter None from expected and computed lists
     if expected_is_list:
