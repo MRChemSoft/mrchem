@@ -106,7 +106,9 @@ def main():
     if args.dryrun:
         print("launch command: " + cmd)
     else:
-        subprocess.call(cmd, shell=True)
+        rc = subprocess.call(cmd, shell=True)
+        # without redirection the shell execs mrchem.x, and signal n gives -n: report it as a shell would
+        sys.exit(128 - rc if rc < 0 else rc)
 
 
 if __name__ == "__main__":
