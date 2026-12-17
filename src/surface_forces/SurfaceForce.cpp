@@ -269,9 +269,10 @@ VectorXd distanceToNearestNeighbour(MatrixXd pos) {
 Eigen::MatrixXd surface_forces(mrchem::Molecule &mol, mrchem::OrbitalVector &Phi, double prec, const json &json_fock, std::string leb_prec, double radius_factor) {
 
     if (radius_factor > 0.95 || radius_factor < 0.05) { MSG_ABORT("Invalid value of radius_factor") }
-    if (not json_fock.contains("coulomb_operator")) MSG_ABORT("Forces computed with surface integrals need the Coulomb operator; use Forces { method = hellmann_feynman }");
-    if (json_fock.contains("exchange_operator") and not json_fock.contains("xc_operator"))
-        MSG_ABORT("Exact exchange is not implemented for forces computed with surface integrals; use Forces { method = hellmann_feynman }");
+    if (not json_fock.contains("coulomb_operator")) { MSG_ABORT("Forces computed with surface integrals are not implemented for the core Hamiltonian; use Forces { method = hellmann_feynman }") }
+    if (json_fock.contains("exchange_operator") and not json_fock.contains("xc_operator")) {
+        MSG_ABORT("Exact exchange is not implemented for forces computed with surface integrals; use Forces { method = hellmann_feynman }")
+    }
 
     // setup density
     mrchem::Density rho(false);
