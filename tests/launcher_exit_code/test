@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+
+from tester import *  # isort:skip
+
+options = script_cli()
+
+# the mrchem launcher must pass on the exit status of the executable: true succeeds, false fails
+ierr = run(options, input_file="h2", filters=None, extra_args=["--executable=true"])
+if run(options, input_file="h2", filters=None, extra_args=["--executable=false"]) == 0:
+    sys.stdout.write("\nlauncher returned 0 for a failing executable\n")
+    ierr += 1
+
+sys.exit(ierr)
