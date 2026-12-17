@@ -1,0 +1,32 @@
+world_prec = 1.0e-3                 # Overall relative precision
+world_size = 5                      # Size of simulation box 2^n
+world_unit = bohr
+
+MPI {
+  numerically_exact = true          # Guarantee identical results in MPI
+}
+
+Molecule {
+$coords
+H            0.031     0.104    -0.693
+H           -0.027     0.087     0.712
+$end
+translate = false
+}
+
+Forces {
+  method = 'surface_integrals'
+}
+
+WaveFunction {
+  method = hartree                  # Hartree: kinetic + Maxwell stress, no XC stress
+}
+
+Properties {
+  geometric_derivative = true       # Compute geometric derivative
+}
+
+SCF {
+  run = false
+  guess_type = CORE_DZ              # Type of initial guess: none, mw, gto
+}
