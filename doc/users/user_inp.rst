@@ -605,9 +605,10 @@ Notes on the Serenity guess:
  - MRChem must be built with HDF5 (``./setup --hdf5=default``, see the
    installation instructions); otherwise the run stops with a message.
  - Spherical and Cartesian basis sets (``MAKESPHERICALBASIS``) with shells up
-   to l = 6 are supported. Effective core potentials, ghost atoms and truncated
-   or extended basis sets (``<NAME>.basis.h5``) are not supported: the run
-   stops with a message.
+   to l = 6 are read (validated against Serenity up to l = 5 for spherical and
+   l = 3 for Cartesian basis sets). Effective core potentials, ghost atoms and
+   truncated or extended basis sets (``<NAME>.basis.h5``) are not supported:
+   the run stops with a message.
  - A restricted Serenity SCF needs ``restricted = true``, an unrestricted one
    ``restricted = false``. Serenity's ``SPIN`` is N_alpha - N_beta, i.e.
    MRChem's ``multiplicity`` minus one; ``charge`` and ``multiplicity`` must
@@ -617,9 +618,11 @@ Notes on the Serenity guess:
    are a good guess either way, but the MRChem guess energy then differs from
    the Serenity energy by the density-fitting error. With ``densFitJ none`` in
    the ``basis`` block of the Serenity system, the two energies agreed within
-   1e-6 Eh at ``world_prec = guess_prec = 1e-6`` (H2O, def2-TZVP to cc-pV5Z).
+   1e-6 Eh at ``world_prec = guess_prec = 1e-6`` and ``guess_screen = 40``
+   (H2O, def2-TZVP to cc-pV5Z).
  - All MPI ranks open the HDF5 files read-only at the same time. On file
-   systems without file locking, set ``HDF5_USE_FILE_LOCKING=FALSE``.
+   systems without file locking, set ``HDF5_USE_FILE_LOCKING=FALSE`` in the
+   environment of every rank (e.g. exported before ``mpirun``).
  - Tested with Serenity 1.6.3.
 
 .. note::
