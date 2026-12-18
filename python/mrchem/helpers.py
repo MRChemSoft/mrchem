@@ -252,10 +252,10 @@ def _looks_like_serenity_settings(path):
     and an "IDENTIFIER <id>" line."""
     try:
         with path.open() as f:
-            keys = {line.split()[0] for line in f if line.split()}
+            keys = {words[0] for words in map(str.split, f) if words}
     except (OSError, UnicodeDecodeError):
         return False
-    return "+system" in keys and "IDENTIFIER" in keys
+    return {"+system", "IDENTIFIER"} <= keys
 
 
 def detect_gto_type(basis_file):
