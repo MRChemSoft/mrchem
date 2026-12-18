@@ -30,6 +30,7 @@
 
 #include <filesystem>
 #include <map>
+#include <utility>
 
 namespace mrchem {
 namespace gto_utils {
@@ -59,6 +60,14 @@ public:
      * @return One nAO x nMOs matrix.
      */
     std::vector<ComplexMatrix> getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors = 1) const override;
+
+    /**
+     * @brief Read all orbitals of one spin from `<NAME>.orbs.res.h5` (SPIN::Paired) or `<NAME>.orbs.unres.h5` (SPIN::Alpha/Beta).
+     * @param spin The spin of the orbitals; must match the Serenity SCF mode.
+     * @return The nAO x nAO coefficient matrix with rows in MRChem's AO order (columns = MOs in ascending energy),
+     *         and the nAO orbital energies.
+     */
+    std::pair<DoubleMatrix, DoubleVector> readCoefficients(int spin) const;
 
 private:
     /** @brief Read settings, geometry and basis; aborts on missing files or unsupported content. */
@@ -96,7 +105,7 @@ private:
     std::string identifier;    ///< System ID (`IDENTIFIER`), stored in every file of the system
     bool restricted = true;    ///< `SCFMODE` RESTRICTED or UNRESTRICTED
     int charge = 0;            ///< `CHARGE`
-    int spin = 0;              ///< `SPIN` = N_alpha - N_beta
+    int nUnpaired = 0;         ///< `SPIN` = N_alpha - N_beta
     std::string basisLabel;    ///< `LABEL` = file name of the basis
     std::string basisLibPath;  ///< `BASISLIBPATH`
     int firstECP = 0;          ///< `FIRSTECP`: ECPs are used for Z >= firstECP

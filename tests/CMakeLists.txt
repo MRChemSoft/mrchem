@@ -29,6 +29,10 @@ target_link_libraries(mrchem-tests
     mrchem
     Catch2::Catch2WithMain
   )
+if(ENABLE_HDF5) # GTO file readers that need HDF5
+  add_subdirectory(gto_utils)
+  target_link_libraries(mrchem-tests PRIVATE ${MRCHEM_HDF5_LIBRARIES})
+endif()
 
 # Integration tests
 add_subdirectory(2h2o_far_energy_pbe)

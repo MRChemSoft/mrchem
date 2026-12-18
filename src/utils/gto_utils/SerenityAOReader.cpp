@@ -28,6 +28,7 @@
 #include "chemistry/PeriodicTable.h"
 #include "chemistry/PhysicalConstants.h"
 
+#include <H5Cpp.h>
 #include <MRCPP/Printer>
 
 #include <cctype>
@@ -38,6 +39,23 @@
 
 namespace mrchem {
 namespace gto_utils {
+
+/**
+ * @brief Read a two-dimensional double dataset of an HDF5 file (file-local, so the header needs no HDF5 include).
+ * @param file The open HDF5 file.
+ * @param name The name of the dataset in the root group.
+ * @return The dataset as a matrix; Serenity (Eigen3-HDF5) stores matrices row-major with dims (rows, cols).
+ */
+static DoubleMatrix readMatrix(const H5::H5File &file, const std::string &name) {
+    H5::DataSet ds = file.openDataSet(name);
+    H5::DataSpace space = ds.getSpace();
+    if (space.getSimpleExtentNdims() != 2) MSG_ABORT("Serenity file " << file.getFileName() << ": dataset " << name << " is not two-dimensional");
+    hsize_t dims[2];
+    space.getSimpleExtentDims(dims);
+    Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor> M(dims[0], dims[1]);
+    ds.read(M.data(), H5::PredType::NATIVE_DOUBLE);
+    return M;
+}
 
 SerenityAOReader::SerenityAOReader(const std::string &settingsFile) {
     if (not std::filesystem::is_regular_file(settingsFile)) MSG_ABORT("Failed to open Serenity settings file: " << settingsFile);
@@ -75,7 +93,7 @@ void SerenityAOReader::readSettings() {
     this->dir = file.parent_path();
     this->identifier = getSetting(settings, "IDENTIFIER");
     this->charge = getIntSetting(settings, "CHARGE");
-    this->spin = getIntSetting(settings, "SPIN");
+    this->nUnpaired = getIntSetting(settings, "SPIN");
     this->basisLabel = getSetting(settings, "LABEL");
     this->basisLibPath = getSetting(settings, "BASISLIBPATH");
     this->firstECP = getIntSetting(settings, "FIRSTECP");
@@ -250,8 +268,60 @@ std::string SerenityAOReader::toLower(std::string s) const {
     return s;
 }
 
+std::pair<DoubleMatrix, DoubleVector> SerenityAOReader::readCoefficients(int spin) const {
+    // Serenity writes "<NAME>.orbs.res.h5" (datasets "coefficients", "eigenvalues") for a restricted SCF and
+    // "<NAME>.orbs.unres.h5" (same names + "_alpha"/"_beta") for an unrestricted one; only "tmp.orbs.*.h5" if not converged
+    bool paired = (spin == SPIN::Paired);
+    if (paired and not this->restricted)
+        MSG_ABORT("Serenity system " << this->AOFile << " is unrestricted (SPIN = N_alpha - N_beta = " << this->nUnpaired
+                                     << "), but the MRChem input is restricted: use restricted = false and multiplicity = SPIN + 1");
+    if (not paired and this->restricted) MSG_ABORT("Serenity system " << this->AOFile << " is restricted, but the MRChem input is unrestricted: use restricted = true");
+
+    std::string mode = paired ? "res" : "unres";
+    std::filesystem::path file = this->dir / (this->name + ".orbs." + mode + ".h5");
+    if (not std::filesystem::is_regular_file(file)) {
+        std::filesystem::path tmpFile = this->dir / ("tmp.orbs." + mode + ".h5");
+        if (std::filesystem::exists(tmpFile)) MSG_ABORT("Serenity orbital file " << file.string() << " not found, but " << tmpFile.string() << " exists: the Serenity SCF did not converge");
+        MSG_ABORT("Serenity orbital file " << file.string() << " not found");
+    }
+
+    std::string suffix = paired ? "" : (spin == SPIN::Alpha) ? "_alpha" : "_beta";
+    std::string id;
+    DoubleMatrix C, eps;
+    try {
+        H5::Exception::dontPrint();
+        H5::H5File h5(file.string(), H5F_ACC_RDONLY);
+        H5::Attribute attr = h5.openAttribute("ID");
+        attr.read(attr.getStrType(), id);
+        C = readMatrix(h5, "coefficients" + suffix);  // C(AO, MO)
+        eps = readMatrix(h5, "eigenvalues" + suffix); // (nAO, 1)
+    } catch (const H5::Exception &e) { MSG_ABORT("Error reading Serenity orbital file " << file.string() << ": " << e.getDetailMsg()); }
+
+    if (id != this->identifier) MSG_ABORT("Serenity orbital file " << file.string() << " belongs to another system: ID " << id << ", expected " << this->identifier);
+    int nAO = this->aoReordering.size();
+    if (C.rows() != nAO or C.cols() != nAO or eps.rows() != nAO or eps.cols() != 1)
+        MSG_ABORT("Serenity orbital file " << file.string() << ": " << C.rows() << " x " << C.cols() << " coefficients and " << eps.rows() << " x " << eps.cols() << " eigenvalues, expected " << nAO
+                                           << " AOs from the basis file " << this->basisLabel);
+    return {this->aoReordering * C, eps.col(0)};
+}
+
 std::vector<ComplexMatrix> SerenityAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors) const {
-    MSG_ABORT("Serenity MO coefficients: not implemented yet (system " << this->AOFile << ", " << this->aoReordering.size() << " AOs)");
+    if (nSpinors != 1) MSG_ABORT("Serenity MO coefficients need nSpinors = 1, got " << nSpinors);
+    auto [C, eps] = readCoefficients(spin); // checks the SCF mode first
+
+    // The first nMOs orbitals (lowest energies) are taken, so nMOs must be the number of electrons of this spin in Serenity
+    int nElectrons = -this->charge;
+    for (const auto &nuc : this->nuclei) nElectrons += nuc->getElement().getZ();
+    int nExpected = nElectrons / 2;
+    if (spin == SPIN::Alpha) nExpected = (nElectrons + this->nUnpaired) / 2;
+    if (spin == SPIN::Beta) nExpected = (nElectrons - this->nUnpaired) / 2;
+    if (static_cast<int>(nMOs) != nExpected)
+        MSG_ABORT("MRChem asks for " << nMOs << " orbitals, but Serenity system " << this->AOFile << " has " << nExpected << " (" << nElectrons << " electrons with CHARGE = " << this->charge
+                                     << ", SPIN = N_alpha - N_beta = " << this->nUnpaired << "): use the same charge in MRChem and multiplicity = SPIN + 1");
+
+    if (static_cast<int>(nMOs) > C.cols()) MSG_ABORT("MRChem asks for " << nMOs << " orbitals, but Serenity system " << this->AOFile << " has only " << C.cols());
+    if (not eps.head(nMOs).allFinite()) MSG_ABORT("Serenity system " << this->AOFile << ": one of the " << nMOs << " lowest orbital energies is not finite (orbital removed for linear dependency)");
+    return {C.leftCols(nMOs).cast<ComplexDouble>()};
 }
 
 } // namespace gto_utils
