@@ -20,6 +20,7 @@ jobs:
   build:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false # a failing HDF5 job must not cancel the default one
       matrix:
         # setup-miniconda not compatible with macos-latest presently.
         # https://github.com/conda-incubator/setup-miniconda/issues/344
