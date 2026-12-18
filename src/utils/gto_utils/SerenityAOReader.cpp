@@ -70,6 +70,42 @@ static double toDouble(std::string s, const std::filesystem::path &file) {
     return v;
 }
 
+/**
+ * @brief Shells of one element block of a Turbomole-format basis file.
+ * @param ifs Stream positioned after the block header "<elem> <label>".
+ * @return One contraction per shell, in file order. Aborts on format errors, on shells beyond i (l > 6) and on empty blocks.
+ */
+static std::vector<AOContraction> readElementShells(std::istream &ifs, const std::filesystem::path &file, const std::string &element) {
+    const std::string where = "Serenity basis file " + file.string() + ", element " + element;
+    // "*" after the header, possibly after comment lines (as in Turbomole's own files)
+    std::string line, word;
+    while (std::getline(ifs, line) and (std::istringstream(line) >> word) and word[0] == '#') word.clear();
+    if (word.empty() or word[0] != '*') MSG_ABORT(where << ": expected '*' after the block header, got '" << line << "'");
+
+    // Shells "<nPrim> <type>" with nPrim lines "<exponent> <coefficient>", up to the next "*"
+    std::string body;
+    while (std::getline(ifs, line) and line.find('*') == std::string::npos) body += line + "\n";
+    std::istringstream bss(body);
+    std::vector<AOContraction> shells;
+    std::string nPrim, type;
+    while (bss >> nPrim) {
+        const int n = toInt(nPrim, file);
+        if (not(bss >> type)) MSG_ABORT(where << ": shell type missing after " << nPrim);
+        const size_t l = (type.size() == 1) ? std::string("spdfghikmno").find(toLower(type)) : std::string::npos;
+        if (l == std::string::npos) MSG_ABORT(where << ": unknown shell type " << type);
+        if (l > 6) MSG_ABORT(where << ": shell " << type << ", angular momentum > 6 not supported");
+        AOContraction ctr(static_cast<int>(l), true);
+        for (int k = 0; k < n; k++) {
+            std::string e, c;
+            if (not(bss >> e >> c)) MSG_ABORT(where << ": fewer than " << n << " primitives in a " << type << " shell");
+            ctr.append(toDouble(e, file), toDouble(c, file));
+        }
+        shells.push_back(ctr);
+    }
+    if (shells.empty()) MSG_ABORT(where << ": no shells");
+    return shells;
+}
+
 SerenityAOReader::SerenityAOReader(const std::string &settingsFile) {
     if (not std::filesystem::is_regular_file(settingsFile)) MSG_ABORT("Failed to open Serenity settings file: " << settingsFile);
     this->AOFile = settingsFile;
@@ -179,7 +215,6 @@ void SerenityAOReader::readTurbomoleBasis() {
 
     // Turbomole format: "$basis" section with blocks "<elem> <label>", "*", shells "<nPrim> <l>" + nPrim lines
     // "<exponent> <coefficient>", "*"; "$ecp" section with blocks "<elem> <label>" for the ECPs
-    const std::string lLetters = "spdfghi";
     const std::string label = toLower(this->basisLabel);
     std::map<std::string, std::vector<AOContraction>> shells; // per element, in file order
     std::set<std::string> withECP;
@@ -200,35 +235,7 @@ void SerenityAOReader::readTurbomoleBasis() {
         }
         if (section != "$basis" or toLower(w1) != label or shells.count(w0) > 0) continue;
 
-        // Element block: "*" line, optional comment lines, shells up to the next "*"
-        std::getline(ifs, line);
-        std::string body;
-        while (std::getline(ifs, line)) {
-            const size_t first = line.find_first_not_of(" \t");
-            if (first != std::string::npos and line[first] == '*') break;
-            if (first != std::string::npos and line[first] == '#') continue;
-            body += line + "\n";
-        }
-        std::istringstream bss(body);
-        std::vector<AOContraction> &elShells = shells[w0];
-        std::string nPrim, type;
-        while (bss >> nPrim) {
-            if (not(bss >> type)) MSG_ABORT("Serenity basis file " << file.string() << ", element " << w0 << ": shell type missing after " << nPrim);
-            const size_t l = lLetters.find(toLower(type));
-            if (type.size() != 1 or l == std::string::npos) {
-                if (std::string("kmno").find(toLower(type)) != std::string::npos and type.size() == 1)
-                    MSG_ABORT("Serenity basis file " << file.string() << ", element " << w0 << ": shell " << type << ", angular momentum > 6 not supported");
-                MSG_ABORT("Serenity basis file " << file.string() << ", element " << w0 << ": unknown shell type " << type);
-            }
-            AOContraction ctr(static_cast<int>(l), true);
-            const int n = toInt(nPrim, file);
-            for (int k = 0; k < n; k++) {
-                std::string e, c;
-                if (not(bss >> e >> c)) MSG_ABORT("Serenity basis file " << file.string() << ", element " << w0 << ": fewer primitives than " << n << " in a " << type << " shell");
-                ctr.append(toDouble(e, file), toDouble(c, file));
-            }
-            elShells.push_back(ctr);
-        }
+        shells[w0] = readElementShells(ifs, file, w0);
     }
 
     for (const auto &nuc : this->nuclei) {
