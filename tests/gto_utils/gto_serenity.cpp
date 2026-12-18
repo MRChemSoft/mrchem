@@ -83,7 +83,8 @@ DoubleVector sorted_abs(const DoubleMatrix &M) {
  * @param restricted RHF (true) or UHF (false) data
  * @param tol Tolerance for max|C^T S C - 1|: the reader converts Angstrom with CODATA 2018, Serenity used
  *            CODATA 2022 (6.8e-10 relative), which changes S by ~1e-9, amplified by 1/s_min (s_min = smallest
- *            overlap eigenvalue). Measured 2.7e-9 (spherical) and 3.4e-9 (Cartesian); tol = 10x that.
+ *            overlap eigenvalue). Measured 2.7e-9 (TZVP spherical), 3.4e-9 (TZVP Cartesian), 9.7e-9 (QZVP),
+ *            2.9e-8 (cc-pV5Z); tol = 10x that.
  */
 void check_system(const std::string &name, int nAO, bool restricted, double tol) {
     const std::string dir = "serenity_h2o/";
@@ -143,6 +144,12 @@ TEST_CASE("Serenity GTO reader", "[gto_serenity]") {
     }
     SECTION("RHF Cartesian") {
         check_system("h2o_cart", 48, true, 4.0e-8);
+    }
+    SECTION("RHF spherical, g shells (def2-QZVP)") {
+        check_system("h2o_qzvp", 117, true, 1.0e-7);
+    }
+    SECTION("RHF spherical, h shells (cc-pV5Z)") {
+        check_system("h2o_5z", 201, true, 3.0e-7);
     }
 }
 
