@@ -31,7 +31,6 @@ target_link_libraries(mrchem-tests
   )
 if(ENABLE_HDF5) # GTO file readers that need HDF5
   add_subdirectory(gto_utils)
-  target_link_libraries(mrchem-tests PRIVATE ${MRCHEM_HDF5_LIBRARIES})
 endif()
 
 # Integration tests

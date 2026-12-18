@@ -94,6 +94,7 @@ void SerenityAOReader::readSettings() {
     this->identifier = getSetting(settings, "IDENTIFIER");
     this->charge = getIntSetting(settings, "CHARGE");
     this->nUnpaired = getIntSetting(settings, "SPIN");
+    if (this->nUnpaired < 0) MSG_ABORT("Serenity settings file " << this->AOFile << ": SPIN = N_alpha - N_beta = " << this->nUnpaired << " < 0 is not supported (MRChem needs N_alpha >= N_beta)");
     this->basisLabel = getSetting(settings, "LABEL");
     this->basisLibPath = getSetting(settings, "BASISLIBPATH");
     this->firstECP = getIntSetting(settings, "FIRSTECP");
@@ -269,8 +270,6 @@ std::string SerenityAOReader::toLower(std::string s) const {
 }
 
 std::pair<DoubleMatrix, DoubleVector> SerenityAOReader::readCoefficients(int spin) const {
-    // Serenity writes "<NAME>.orbs.res.h5" (datasets "coefficients", "eigenvalues") for a restricted SCF and
-    // "<NAME>.orbs.unres.h5" (same names + "_alpha"/"_beta") for an unrestricted one; only "tmp.orbs.*.h5" if not converged
     bool paired = (spin == SPIN::Paired);
     if (paired and not this->restricted)
         MSG_ABORT("Serenity system " << this->AOFile << " is unrestricted (SPIN = N_alpha - N_beta = " << this->nUnpaired
@@ -280,7 +279,7 @@ std::pair<DoubleMatrix, DoubleVector> SerenityAOReader::readCoefficients(int spi
     std::string mode = paired ? "res" : "unres";
     std::filesystem::path file = this->dir / (this->name + ".orbs." + mode + ".h5");
     if (not std::filesystem::is_regular_file(file)) {
-        std::filesystem::path tmpFile = this->dir / ("tmp.orbs." + mode + ".h5");
+        std::filesystem::path tmpFile = this->dir / ("tmp.orbs." + mode + ".h5"); // Serenity writes only this if its SCF did not converge
         if (std::filesystem::exists(tmpFile)) MSG_ABORT("Serenity orbital file " << file.string() << " not found, but " << tmpFile.string() << " exists: the Serenity SCF did not converge");
         MSG_ABORT("Serenity orbital file " << file.string() << " not found");
     }
@@ -307,7 +306,7 @@ std::pair<DoubleMatrix, DoubleVector> SerenityAOReader::readCoefficients(int spi
 
 std::vector<ComplexMatrix> SerenityAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors) const {
     if (nSpinors != 1) MSG_ABORT("Serenity MO coefficients need nSpinors = 1, got " << nSpinors);
-    auto [C, eps] = readCoefficients(spin); // checks the SCF mode first
+    auto [C, eps] = readCoefficients(spin); // first: an SCF-mode mismatch must abort with its own message, not with the electron-count one
 
     // The first nMOs orbitals (lowest energies) are taken, so nMOs must be the number of electrons of this spin in Serenity
     int nElectrons = -this->charge;

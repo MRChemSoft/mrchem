@@ -80,14 +80,14 @@ DoubleVector sorted_abs(const DoubleMatrix &M) {
  * @brief Check one Serenity system of the test data.
  * @param name System name: files serenity_h2o/<name>.*
  * @param nAO Expected number of AOs
+ * @param restricted RHF (true) or UHF (false) data
  * @param tol Tolerance for max|C^T S C - 1|: the reader converts Angstrom with CODATA 2018, Serenity used
  *            CODATA 2022 (6.8e-10 relative), which changes S by ~1e-9, amplified by 1/s_min (s_min = smallest
  *            overlap eigenvalue). Measured 2.7e-9 (spherical) and 3.4e-9 (Cartesian); tol = 10x that.
  */
-void check_system(const std::string &name, int nAO, double tol) {
+void check_system(const std::string &name, int nAO, bool restricted, double tol) {
     const std::string dir = "serenity_h2o/";
     SerenityAOReader reader(dir + name + ".settings");
-    bool restricted = (name != "h2o_uhf");
 
     // Nuclei: xyz file (Angstrom) in MRChem's bohr
     std::ifstream xyz(dir + name + ".xyz");
@@ -115,6 +115,7 @@ void check_system(const std::string &name, int nAO, double tol) {
         auto [C, eps] = reader.readCoefficients(spin);
         REQUIRE(C.rows() == nAO);
         REQUIRE(C.cols() == nAO);
+        REQUIRE(std::is_sorted(eps.data(), eps.data() + eps.size())); // MOs in ascending energy
         DoubleMatrix E = C.transpose() * S * C - DoubleMatrix::Identity(nAO, nAO);
         REQUIRE(E.cwiseAbs().maxCoeff() < tol);
 
@@ -129,20 +130,19 @@ void check_system(const std::string &name, int nAO, double tol) {
         DoubleMatrix Cocc = Csel[0].real();
         DoubleMatrix D = occ * Cocc * Cocc.transpose();
         DoubleMatrix Dser = read_h5_matrix(dir + name + ".dmat." + (restricted ? "res" : "unres") + ".h5", "densityMatrix" + suffix);
-        REQUIRE(D.norm() == Catch::Approx(Dser.norm()).epsilon(1.0e-12));
         REQUIRE((sorted_abs(D) - sorted_abs(Dser)).cwiseAbs().maxCoeff() < 1.0e-12);
     }
 }
 
 TEST_CASE("Serenity GTO reader", "[gto_serenity]") {
     SECTION("RHF spherical") {
-        check_system("h2o_rhf", 43, 3.0e-8);
+        check_system("h2o_rhf", 43, true, 3.0e-8);
     }
     SECTION("UHF spherical") {
-        check_system("h2o_uhf", 43, 3.0e-8);
+        check_system("h2o_uhf", 43, false, 3.0e-8);
     }
     SECTION("RHF Cartesian") {
-        check_system("h2o_cart", 48, 4.0e-8);
+        check_system("h2o_cart", 48, true, 4.0e-8);
     }
 }
 
