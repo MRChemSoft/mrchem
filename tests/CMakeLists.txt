@@ -23,15 +23,15 @@ target_include_directories(mrchem-tests SYSTEM PRIVATE
 add_subdirectory(qmfunctions)
 add_subdirectory(qmoperators)
 add_subdirectory(solventeffect)
+if(ENABLE_HDF5) # GTO file readers that need HDF5
+  add_subdirectory(gto_utils)
+endif()
 
 target_link_libraries(mrchem-tests
     PUBLIC
     mrchem
     Catch2::Catch2WithMain
   )
-if(ENABLE_HDF5) # GTO file readers that need HDF5
-  add_subdirectory(gto_utils)
-endif()
 
 # Integration tests
 add_subdirectory(2h2o_far_energy_pbe)
