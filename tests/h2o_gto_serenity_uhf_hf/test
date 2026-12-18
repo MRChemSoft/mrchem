@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+
+from tester import *  # isort:skip
+
+options = script_cli()
+
+filters = {
+    SUM_OCCUPIED: rel_tolerance(1.0e-10),
+    E_KIN:        rel_tolerance(1.0e-10),
+    E_EN:         rel_tolerance(1.0e-10),
+    E_EE:         rel_tolerance(1.0e-10),
+    E_X:          rel_tolerance(1.0e-10),
+    E_EL:         rel_tolerance(1.0e-10),
+    DIPOLE_MOMENT(1):     abs_tolerance(1.0e-10),
+    DIPOLE_MOMENT_EL(1):  abs_tolerance(1.0e-10),
+    DIPOLE_MOMENT_NUC(1): abs_tolerance(1.0e-10),
+}
+
+ierr = run(options, input_file="h2o", filters=filters)
+
+# Independent check against Serenity's own HF energy (sum of the components in the .energies file).
+# At world_prec = guess_prec = 1e-4 the projected guess lies 2.5e-5 Eh above it with this input and
+# 9.0e-4 to 9.8e-4 Eh above it with guess_screen = 40 in all validated H2O/H2O+ cases (def2-TZVP to
+# cc-pV5Z, RHF/UHF, spherical/Cartesian); reading the p shells in the wrong order raises it by 1.4 Eh.
+if ierr == 0 and not options.no_verification:
+    work_dir = Path(options.work_dir)
+    with (work_dir / "h2o.json").open() as f:
+        e_mrchem = json.load(f)["output"]["properties"]["scf_energy"]["E_tot"]
+    lines = (work_dir / "serenity_h2o/h2o_uhf.energies.unres").read_text().splitlines()
+    e_serenity = sum(float(line.split()[1]) for line in lines[2:] if line.strip())
+    dE = e_mrchem - e_serenity
+    passed = abs(dE) < 2.0e-3
+    sys.stdout.write(f"\nE_tot - E_Serenity = {dE:.3e} Eh, expected |dE| < 2e-3: {'OK' if passed else 'FAILED'}\n")
+    ierr = 0 if passed else 137
+
+sys.exit(ierr)

@@ -1,6 +1,7 @@
 # Serenity test data: H2O
 
-Five Serenity systems for the `gto_serenity` unit test (`tests/gto_utils/gto_serenity.cpp`):
+Five Serenity systems for the `gto_serenity` unit test (`tests/gto_utils/gto_serenity.cpp`); `h2o_rhf` and
+`h2o_uhf` are also used by the integration tests `tests/h2o_gto_serenity_rhf_hf` and `tests/h2o_gto_serenity_uhf_hf`:
 
 | System     | Molecule                | SCF | Basis functions              |
 |------------|-------------------------|-----|------------------------------|
