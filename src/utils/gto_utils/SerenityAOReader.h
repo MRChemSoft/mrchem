@@ -79,8 +79,8 @@ private:
     /** @brief Read the shells of one element block of the basis file; `ifs` is positioned after the block header. */
     std::vector<AOContraction> readElementShells(std::istream &ifs, const std::string &where) const;
 
-    /** @brief Fill aoMap and aoSign from the basis. */
-    void makeAOMap();
+    /** @brief Set up aoReordering from the basis. */
+    void makeAOReordering();
 
     /** @brief Value of a key in the settings; aborts if missing. */
     std::string getSetting(const std::map<std::string, std::string> &settings, const std::string &key) const;
@@ -100,8 +100,7 @@ private:
     std::string basisLabel;    ///< `LABEL` = file name of the basis
     std::string basisLibPath;  ///< `BASISLIBPATH`
     int firstECP = 0;          ///< `FIRSTECP`: ECPs are used for Z >= firstECP
-    IntVector aoMap;           ///< Serenity AO index of each MRChem AO
-    DoubleVector aoSign;       ///< Sign of each MRChem AO relative to the Serenity AO
+    Eigen::PermutationMatrix<Eigen::Dynamic> aoReordering; ///< AO order Serenity -> MRChem: C_MRChem = aoReordering * C_Serenity
 };
 
 } // namespace gto_utils

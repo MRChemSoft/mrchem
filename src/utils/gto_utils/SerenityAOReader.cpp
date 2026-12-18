@@ -51,7 +51,7 @@ void SerenityAOReader::readBasisFile() {
     if (std::filesystem::exists(basisH5)) MSG_ABORT("Serenity system " << this->AOFile << " has a truncated or extended basis (" << basisH5.string() << "), which is not supported");
     readGeometry();
     readTurbomoleBasis();
-    makeAOMap();
+    makeAOReordering();
 }
 
 void SerenityAOReader::readSettings() {
@@ -202,9 +202,9 @@ std::vector<AOContraction> SerenityAOReader::readElementShells(std::istream &ifs
     return shells;
 }
 
-void SerenityAOReader::makeAOMap() {
+void SerenityAOReader::makeAOReordering() {
     // Serenity (libint) and MRChem order the AOs the same way, except spherical p shells:
-    // Serenity (y, z, x), MRChem (x, y, z). All signs are +1.
+    // Serenity (y, z, x), MRChem (x, y, z). C_MRChem = aoReordering * C_Serenity.
     int nAO = 0;
     for (const auto &bas : this->basis) {
         for (size_t i = 0; i < bas->size(); i++) {
@@ -212,19 +212,16 @@ void SerenityAOReader::makeAOMap() {
             nAO += this->cartesian ? (l + 1) * (l + 2) / 2 : 2 * l + 1;
         }
     }
-    this->aoMap = IntVector::LinSpaced(nAO, 0, nAO - 1);
-    this->aoSign = DoubleVector::Ones(nAO);
+    this->aoReordering.resize(nAO);
+    this->aoReordering.setIdentity();
     if (this->cartesian) return;
 
     int first = 0; // first AO of the current shell
     for (const auto &bas : this->basis) {
         for (size_t i = 0; i < bas->size(); i++) {
             int l = bas->getContraction(i).getMoment();
-            if (l == 1) {
-                this->aoMap(first + 0) = first + 2; // x
-                this->aoMap(first + 1) = first + 0; // y
-                this->aoMap(first + 2) = first + 1; // z
-            }
+            // Serenity row k goes to MRChem row indices(k): y -> 1, z -> 2, x -> 0
+            if (l == 1) this->aoReordering.indices().segment(first, 3) << first + 1, first + 2, first + 0;
             first += 2 * l + 1;
         }
     }
@@ -250,7 +247,7 @@ std::string SerenityAOReader::toLower(std::string s) const {
 }
 
 std::vector<ComplexMatrix> SerenityAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors) const {
-    MSG_ABORT("Serenity MO coefficients: not implemented yet (system " << this->AOFile << ", " << this->aoMap.size() << " AOs)");
+    MSG_ABORT("Serenity MO coefficients: not implemented yet (system " << this->AOFile << ", " << this->aoReordering.size() << " AOs)");
 }
 
 } // namespace gto_utils
