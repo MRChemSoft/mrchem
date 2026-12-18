@@ -56,8 +56,8 @@ void SerenityAOReader::readBasisFile() {
 
 void SerenityAOReader::readSettings() {
     // Lines "KEY value" in blocks "+system ... -system", e.g. "NAME h2o" or "LABEL DEF2-SVP".
-    // The keys read here occur only once in the file, so the blocks are not needed.
-    std::map<std::string, std::string> settings;
+    // The keys read here occur only once in the file (checked in getSetting), so the blocks are not needed.
+    std::multimap<std::string, std::string> settings;
     std::ifstream ifs(this->AOFile);
     std::string line;
     while (std::getline(ifs, line)) {
@@ -65,7 +65,7 @@ void SerenityAOReader::readSettings() {
         std::string key, value;
         if (iss >> key and std::getline(iss >> std::ws, value)) {
             value.erase(value.find_last_not_of(" \t\r") + 1); // trailing blanks
-            settings[key] = value;
+            settings.insert({key, value});
         }
     }
 
@@ -95,9 +95,13 @@ void SerenityAOReader::readGeometry() {
     std::ifstream ifs(file);
     if (not ifs) MSG_ABORT("Failed to open Serenity geometry file: " << file.string());
 
+    // Header lines read as whole lines, so that anything after the ID on line 2 is ignored
+    std::string line1, line2, idTag, id;
+    std::getline(ifs, line1);
+    std::getline(ifs, line2);
     int nAtoms = 0;
-    std::string idTag, id;
-    if (not(ifs >> nAtoms >> idTag >> id)) MSG_ABORT("Serenity geometry file " << file.string() << ": cannot read the first two lines");
+    if (not(std::istringstream(line1) >> nAtoms)) MSG_ABORT("Serenity geometry file " << file.string() << ": cannot read the number of atoms on line 1");
+    std::istringstream(line2) >> idTag >> id;
     if (idTag != "ID:" or id != this->identifier) MSG_ABORT("Serenity geometry file " << file.string() << " belongs to another system: ID " << id << ", expected " << this->identifier);
 
     const double angToBohr = PhysicalConstants::get("angstrom2bohrs");
@@ -227,13 +231,13 @@ void SerenityAOReader::makeAOReordering() {
     }
 }
 
-std::string SerenityAOReader::getSetting(const std::map<std::string, std::string> &settings, const std::string &key) const {
+std::string SerenityAOReader::getSetting(const std::multimap<std::string, std::string> &settings, const std::string &key) const {
+    if (settings.count(key) != 1) MSG_ABORT("Serenity settings file " << this->AOFile << ": " << key << " found " << settings.count(key) << " times, expected once");
     auto it = settings.find(key);
-    if (it == settings.end()) MSG_ABORT("Serenity settings file " << this->AOFile << ": no " << key);
     return it->second;
 }
 
-int SerenityAOReader::getIntSetting(const std::map<std::string, std::string> &settings, const std::string &key) const {
+int SerenityAOReader::getIntSetting(const std::multimap<std::string, std::string> &settings, const std::string &key) const {
     std::string value = getSetting(settings, key);
     std::istringstream iss(value);
     int n = 0;

@@ -82,11 +82,11 @@ private:
     /** @brief Set up aoReordering from the basis. */
     void makeAOReordering();
 
-    /** @brief Value of a key in the settings; aborts if missing. */
-    std::string getSetting(const std::map<std::string, std::string> &settings, const std::string &key) const;
+    /** @brief Value of a key in the settings; aborts if missing or repeated. */
+    std::string getSetting(const std::multimap<std::string, std::string> &settings, const std::string &key) const;
 
     /** @brief Integer value of a key in the settings; aborts if missing or not an integer. */
-    int getIntSetting(const std::map<std::string, std::string> &settings, const std::string &key) const;
+    int getIntSetting(const std::multimap<std::string, std::string> &settings, const std::string &key) const;
 
     /** @brief Lower-case copy of a string (element symbols and basis labels are case-insensitive). */
     std::string toLower(std::string s) const;
