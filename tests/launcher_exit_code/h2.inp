@@ -1,0 +1,8 @@
+world_prec = 1.0e-3
+Molecule {
+$coords
+H 0.0 0.0 -0.7
+H 0.0 0.0  0.7
+$end
+}
+WaveFunction { method = HF }
