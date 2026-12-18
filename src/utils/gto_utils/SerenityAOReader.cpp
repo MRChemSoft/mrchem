@@ -30,82 +30,14 @@
 
 #include <MRCPP/Printer>
 
-#include <algorithm>
 #include <cctype>
 #include <fstream>
-#include <map>
+#include <regex>
 #include <set>
 #include <sstream>
 
 namespace mrchem {
 namespace gto_utils {
-
-/** @brief Lower-case copy of a string */
-static std::string toLower(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
-    return s;
-}
-
-/** @brief Integer value of a whole token; aborts naming the file otherwise */
-static int toInt(const std::string &s, const std::filesystem::path &file) {
-    size_t pos = 0;
-    int v = 0;
-    try {
-        v = std::stoi(s, &pos);
-    } catch (const std::exception &) { pos = 0; }
-    if (pos == 0 or pos != s.size()) MSG_ABORT("Serenity file " << file.string() << ": '" << s << "' is not an integer");
-    return v;
-}
-
-/** @brief Floating point value of a whole token, Fortran exponents (1.0D-01) allowed; aborts naming the file otherwise */
-static double toDouble(std::string s, const std::filesystem::path &file) {
-    std::replace(s.begin(), s.end(), 'D', 'E');
-    std::replace(s.begin(), s.end(), 'd', 'E');
-    size_t pos = 0;
-    double v = 0.0;
-    try {
-        v = std::stod(s, &pos);
-    } catch (const std::exception &) { pos = 0; }
-    if (pos == 0 or pos != s.size()) MSG_ABORT("Serenity file " << file.string() << ": '" << s << "' is not a number");
-    return v;
-}
-
-/**
- * @brief Shells of one element block of a Turbomole-format basis file.
- * @param ifs Stream positioned after the block header "<elem> <label>".
- * @return One contraction per shell, in file order. Aborts on format errors, on shells beyond i (l > 6) and on empty blocks.
- */
-static std::vector<AOContraction> readElementShells(std::istream &ifs, const std::filesystem::path &file, const std::string &element) {
-    const std::string where = "Serenity basis file " + file.string() + ", element " + element;
-    // "*" after the header, possibly after comment lines (as in Turbomole's own files)
-    std::string line, word;
-    while (std::getline(ifs, line) and (std::istringstream(line) >> word) and word[0] == '#') word.clear();
-    if (word.empty() or word[0] != '*') MSG_ABORT(where << ": expected '*' after the block header, got '" << line << "'");
-
-    // Shells "<nPrim> <type>" with nPrim lines "<exponent> <coefficient>", up to the next "*"
-    std::string body;
-    while (std::getline(ifs, line) and line.find('*') == std::string::npos) body += line + "\n";
-    std::istringstream bss(body);
-    std::vector<AOContraction> shells;
-    std::string nPrim, type;
-    while (bss >> nPrim) {
-        const int n = toInt(nPrim, file);
-        if (n < 1) MSG_ABORT(where << ": shell with " << n << " primitives");
-        if (not(bss >> type)) MSG_ABORT(where << ": shell type missing after " << nPrim);
-        const size_t l = (type.size() == 1) ? std::string("spdfghikmno").find(toLower(type)) : std::string::npos;
-        if (l == std::string::npos) MSG_ABORT(where << ": unknown shell type " << type);
-        if (l > 6) MSG_ABORT(where << ": shell " << type << ", angular momentum > 6 not supported");
-        AOContraction ctr(static_cast<int>(l), true);
-        for (int k = 0; k < n; k++) {
-            std::string e, c;
-            if (not(bss >> e >> c)) MSG_ABORT(where << ": fewer than " << n << " primitives in a " << type << " shell");
-            ctr.append(toDouble(e, file), toDouble(c, file));
-        }
-        shells.push_back(ctr);
-    }
-    if (shells.empty()) MSG_ABORT(where << ": no shells");
-    return shells;
-}
 
 SerenityAOReader::SerenityAOReader(const std::string &settingsFile) {
     if (not std::filesystem::is_regular_file(settingsFile)) MSG_ABORT("Failed to open Serenity settings file: " << settingsFile);
@@ -115,153 +47,206 @@ SerenityAOReader::SerenityAOReader(const std::string &settingsFile) {
 
 void SerenityAOReader::readBasisFile() {
     readSettings();
-    const std::filesystem::path basisH5 = this->dir / (this->name + ".basis.h5");
+    std::filesystem::path basisH5 = this->dir / (this->name + ".basis.h5");
     if (std::filesystem::exists(basisH5)) MSG_ABORT("Serenity system " << this->AOFile << " has a truncated or extended basis (" << basisH5.string() << "), which is not supported");
     readGeometry();
     readTurbomoleBasis();
+    makeAOMap();
 }
 
 void SerenityAOReader::readSettings() {
-    const std::filesystem::path file(this->AOFile);
-    std::ifstream ifs(file);
-    if (not ifs) MSG_ABORT("Failed to open Serenity settings file: " << file.string());
-
-    // key -> value of the +system and +basis blocks (nested blocks such as +dft inside +system are skipped)
-    std::map<std::string, std::string> sys, bas;
-    std::vector<std::string> blocks;
+    // Lines "KEY value" in blocks "+system ... -system", e.g. "NAME h2o" or "LABEL DEF2-SVP".
+    // The keys read here occur only once in the file, so the blocks are not needed.
+    std::map<std::string, std::string> settings;
+    std::ifstream ifs(this->AOFile);
     std::string line;
     while (std::getline(ifs, line)) {
         std::istringstream iss(line);
-        std::string key;
-        if (not(iss >> key) or key[0] == '#') continue;
-        if (key[0] == '+') {
-            blocks.push_back(toLower(key.substr(1)));
-        } else if (key[0] == '-') {
-            if (not blocks.empty()) blocks.pop_back();
-        } else if (not blocks.empty() and (blocks.back() == "system" or blocks.back() == "basis")) {
-            std::string value;
-            std::getline(iss >> std::ws, value);
-            value.erase(value.find_last_not_of(" \t\r") + 1);
-            ((blocks.back() == "system") ? sys : bas)[key] = value;
+        std::string key, value;
+        if (iss >> key and std::getline(iss >> std::ws, value)) {
+            value.erase(value.find_last_not_of(" \t\r") + 1); // trailing blanks
+            settings[key] = value;
         }
     }
-    auto get = [&file](const std::map<std::string, std::string> &m, const std::string &block, const std::string &key) -> const std::string & {
-        auto it = m.find(key);
-        if (it == m.end() or it->second.empty()) MSG_ABORT("Serenity settings file " << file.string() << ": no " << key << " in the +" << block << " block");
-        return it->second;
-    };
 
-    this->name = get(sys, "system", "NAME");
-    if (file.extension() != ".settings" or file.stem() != this->name)
-        MSG_ABORT("Serenity settings file " << file.string() << ": file name must be <NAME>.settings, with NAME = " << this->name << " from the file");
+    this->name = getSetting(settings, "NAME");
+    std::filesystem::path file(this->AOFile);
+    if (file.filename() != this->name + ".settings") MSG_ABORT("Serenity settings file " << this->AOFile << ": file name must be <NAME>.settings, with NAME = " << this->name << " from the file");
     this->dir = file.parent_path();
-    this->identifier = get(sys, "system", "IDENTIFIER");
-    this->charge = toInt(get(sys, "system", "CHARGE"), file);
-    this->spin = toInt(get(sys, "system", "SPIN"), file);
-    const std::string scfMode = toLower(get(sys, "system", "SCFMODE"));
-    if (scfMode != "restricted" and scfMode != "unrestricted") MSG_ABORT("Serenity settings file " << file.string() << ": unknown SCFMODE " << scfMode);
-    this->restricted = (scfMode == "restricted");
+    this->identifier = getSetting(settings, "IDENTIFIER");
+    this->charge = getIntSetting(settings, "CHARGE");
+    this->spin = getIntSetting(settings, "SPIN");
+    this->basisLabel = getSetting(settings, "LABEL");
+    this->basisLibPath = getSetting(settings, "BASISLIBPATH");
+    this->firstECP = getIntSetting(settings, "FIRSTECP");
 
-    this->basisLabel = get(bas, "basis", "LABEL");
-    this->basisLibPath = get(bas, "basis", "BASISLIBPATH");
-    this->firstECP = toInt(get(bas, "basis", "FIRSTECP"), file);
-    const std::string spherical = toLower(get(bas, "basis", "MAKESPHERICALBASIS"));
-    if (spherical != "true" and spherical != "false") MSG_ABORT("Serenity settings file " << file.string() << ": MAKESPHERICALBASIS must be true or false, got " << spherical);
+    std::string scfMode = getSetting(settings, "SCFMODE");
+    if (scfMode != "RESTRICTED" and scfMode != "UNRESTRICTED") MSG_ABORT("Serenity settings file " << this->AOFile << ": unknown SCFMODE " << scfMode);
+    this->restricted = (scfMode == "RESTRICTED");
+
+    std::string spherical = getSetting(settings, "MAKESPHERICALBASIS");
+    if (spherical != "true" and spherical != "false") MSG_ABORT("Serenity settings file " << this->AOFile << ": MAKESPHERICALBASIS must be true or false, got " << spherical);
     this->cartesian = (spherical == "false");
 }
 
 void SerenityAOReader::readGeometry() {
-    const std::filesystem::path file = this->dir / (this->name + ".xyz");
+    // Line 1: number of atoms, line 2: "ID: <identifier>", then one line "<symbol> <x> <y> <z>" (Angstrom) per atom
+    std::filesystem::path file = this->dir / (this->name + ".xyz");
     std::ifstream ifs(file);
     if (not ifs) MSG_ABORT("Failed to open Serenity geometry file: " << file.string());
 
-    std::string line, word, id;
-    std::getline(ifs, line);
-    std::istringstream(line) >> word;
-    const int nAtoms = toInt(word, file);
-    std::getline(ifs, line);
-    std::istringstream(line) >> word >> id;
-    if (word != "ID:" or id != this->identifier)
-        MSG_ABORT("Serenity geometry file " << file.string() << " belongs to another system: line 2 is '" << line << "', expected 'ID: " << this->identifier << "'");
+    int nAtoms = 0;
+    std::string idTag, id;
+    if (not(ifs >> nAtoms >> idTag >> id)) MSG_ABORT("Serenity geometry file " << file.string() << ": cannot read the first two lines");
+    if (idTag != "ID:" or id != this->identifier) MSG_ABORT("Serenity geometry file " << file.string() << " belongs to another system: ID " << id << ", expected " << this->identifier);
 
     const double angToBohr = PhysicalConstants::get("angstrom2bohrs");
     PeriodicTable pt;
     for (int i = 0; i < nAtoms; i++) {
-        std::string symbol, x, y, z;
-        if (not std::getline(ifs, line) or not(std::istringstream(line) >> symbol >> x >> y >> z))
-            MSG_ABORT("Serenity geometry file " << file.string() << ": expected " << nAtoms << " atoms, found " << i);
+        std::string symbol;
+        mrcpp::Coord<3> r;
+        if (not(ifs >> symbol >> r[0] >> r[1] >> r[2])) MSG_ABORT("Serenity geometry file " << file.string() << ": cannot read atom " << i + 1 << " of " << nAtoms);
         if (symbol.back() == ':') MSG_ABORT("Serenity geometry file " << file.string() << ": ghost atom " << symbol << " is not supported");
-        const Element &element = pt.getElement(symbol.c_str());
-        mrcpp::Coord<3> coord{toDouble(x, file) * angToBohr, toDouble(y, file) * angToBohr, toDouble(z, file) * angToBohr};
-        this->nuclei.push_back(std::make_shared<Nucleus>(element, coord));
+        for (double &x : r) x *= angToBohr;
+        this->nuclei.push_back(std::make_shared<Nucleus>(pt.getElement(symbol.c_str()), r));
     }
 }
 
 void SerenityAOReader::readTurbomoleBasis() {
-    // Same lookup as Serenity's BASISLIBPATH, but a copy next to the .settings file comes first
-    std::vector<std::filesystem::path> candidates{this->dir / this->basisLabel, std::filesystem::path(this->basisLibPath) / this->basisLabel};
-    std::filesystem::path file;
-    for (const auto &c : candidates) {
-        if (std::filesystem::is_regular_file(c)) {
-            file = c;
-            break;
-        }
-    }
-    if (file.empty()) MSG_ABORT("Serenity basis file " << this->basisLabel << " not found, looked for " << candidates[0].string() << " and " << candidates[1].string());
+    // Turbomole format, e.g.
+    //   $basis
+    //   *
+    //   o   DEF2-SVP            <- block header: element and basis label
+    //   *
+    //       5  s                <- shell: number of primitives and shell type
+    //    2266.1767785  -0.0053  <- one line "exponent coefficient" per primitive
+    //   ...
+    //   *                       <- end of the block
+    //   $ecp                    <- ECP section, same block headers
+    std::filesystem::path file = findBasisFile();
     std::ifstream ifs(file);
-    if (not ifs) MSG_ABORT("Failed to open Serenity basis file: " << file.string());
 
-    std::set<std::string> elements; // lower-case symbols of the elements present
+    std::set<std::string> elements; // elements of the molecule, lower case as in the basis file
     for (const auto &nuc : this->nuclei) elements.insert(toLower(nuc->getElement().getSymbol()));
 
-    // Turbomole format: "$basis" section with blocks "<elem> <label>", "*", shells "<nPrim> <l>" + nPrim lines
-    // "<exponent> <coefficient>", "*"; "$ecp" section with blocks "<elem> <label>" for the ECPs
-    const std::string label = toLower(this->basisLabel);
-    std::map<std::string, std::vector<AOContraction>> shells; // per element, in file order
-    std::set<std::string> withECP;
+    std::map<std::string, std::vector<AOContraction>> shells; // shells of each element
+    std::set<std::string> elementsWithECP;
     std::string section, line;
     while (std::getline(ifs, line)) {
         std::istringstream iss(line);
-        std::string w0, w1;
-        if (not(iss >> w0) or w0[0] == '#') continue;
-        if (w0[0] == '$') {
-            section = toLower(w0);
+        std::string word1, word2;
+        if (not(iss >> word1)) continue; // empty line
+        if (word1[0] == '$') {
+            section = word1;
             continue;
         }
-        w0 = toLower(w0);
-        if (not(iss >> w1) or elements.count(w0) == 0) continue;
-        if (section == "$ecp") {
-            withECP.insert(w0);
-            continue;
-        }
-        if (section != "$basis" or toLower(w1) != label or shells.count(w0) > 0) continue;
-
-        shells[w0] = readElementShells(ifs, file, w0);
+        // Block header "<element> <label>" of an element in the molecule
+        std::string element = toLower(word1);
+        if (not(iss >> word2) or elements.count(element) == 0) continue;
+        if (section == "$ecp") elementsWithECP.insert(element);
+        if (section == "$basis" and toLower(word2) == toLower(this->basisLabel) and shells.count(element) == 0)
+            shells[element] = readElementShells(ifs, "Serenity basis file " + file.string() + ", element " + element);
     }
 
     for (const auto &nuc : this->nuclei) {
-        const std::string el = toLower(nuc->getElement().getSymbol());
-        if (shells.count(el) == 0) MSG_ABORT("Serenity basis file " << file.string() << " has no " << this->basisLabel << " basis for element " << el);
-        if (nuc->getElement().getZ() >= this->firstECP and withECP.count(el) > 0)
-            MSG_ABORT("Serenity basis file " << file.string() << " has an ECP for element " << el << " (Z >= FIRSTECP = " << this->firstECP << "), which is not supported");
-    }
-
-    // One AOBasis per nucleus. MRChem AO order equals Serenity's (libint) order, except spherical p: Serenity (y, z, x), MRChem (x, y, z)
-    for (const auto &nuc : this->nuclei) {
+        std::string element = toLower(nuc->getElement().getSymbol());
+        if (shells.count(element) == 0) MSG_ABORT("Serenity basis file " << file.string() << " has no " << this->basisLabel << " basis for element " << element);
+        if (nuc->getElement().getZ() >= this->firstECP and elementsWithECP.count(element) > 0)
+            MSG_ABORT("Serenity basis file " << file.string() << " has an ECP for element " << element << " (Z >= FIRSTECP = " << this->firstECP << "), which is not supported");
         AOBasis bas;
-        for (const AOContraction &ctr : shells[toLower(nuc->getElement().getSymbol())]) {
-            bas.append(ctr);
-            const int l = ctr.getMoment();
-            const int nComp = this->cartesian ? (l + 1) * (l + 2) / 2 : 2 * l + 1;
-            const int offset = static_cast<int>(this->aoMap.size());
-            for (int k = 0; k < nComp; k++) {
-                const int pos = (l == 1 and not this->cartesian) ? (k + 2) % 3 : k; // p: x, y, z <- Serenity 2, 0, 1
-                this->aoMap.push_back(offset + pos);
-                this->aoSign.push_back(1.0);
-            }
-        }
+        for (const AOContraction &shell : shells[element]) bas.append(shell);
         this->basis.push_back(std::make_shared<AOBasis>(bas));
     }
+}
+
+std::filesystem::path SerenityAOReader::findBasisFile() const {
+    std::filesystem::path local = this->dir / this->basisLabel;
+    std::filesystem::path library = std::filesystem::path(this->basisLibPath) / this->basisLabel;
+    if (std::filesystem::is_regular_file(local)) return local;
+    if (std::filesystem::is_regular_file(library)) return library;
+    MSG_ABORT("Serenity basis file " << this->basisLabel << " not found, looked for " << local.string() << " and " << library.string());
+}
+
+std::vector<AOContraction> SerenityAOReader::readElementShells(std::istream &ifs, const std::string &where) const {
+    // "*" after the block header, possibly after comment lines
+    std::string word, line;
+    while (ifs >> word and word[0] == '#') std::getline(ifs, line);
+    if (word != "*") MSG_ABORT(where << ": expected '*' after the block header, got '" << word << "'");
+
+    // Block body up to the next "*"; Fortran exponents as in Serenity (1.0D-01 -> 1.0E-01)
+    std::string body;
+    while (std::getline(ifs, line) and line.find('*') == std::string::npos) body += line + "\n";
+    std::istringstream bss(std::regex_replace(body, std::regex("D([+-])"), "E$1"));
+
+    const std::string types = "spdfghikmno"; // shell type -> l = 0, 1, 2, ...
+    std::vector<AOContraction> shells;
+    int nPrim;
+    while (bss >> nPrim) {
+        std::string type;
+        bss >> type;
+        size_t l = (type.size() == 1) ? types.find(type) : std::string::npos;
+        if (l == std::string::npos) MSG_ABORT(where << ": unknown shell type '" << type << "'");
+        if (l > 6) MSG_ABORT(where << ": shell " << type << ", angular momentum > 6 not supported");
+        if (nPrim < 1) MSG_ABORT(where << ": shell with " << nPrim << " primitives");
+
+        AOContraction shell(static_cast<int>(l), true);
+        for (int i = 0; i < nPrim; i++) {
+            double exponent, coefficient;
+            if (not(bss >> exponent >> coefficient)) MSG_ABORT(where << ": cannot read primitive " << i + 1 << " of " << nPrim << " of a " << type << " shell");
+            shell.append(exponent, coefficient);
+        }
+        shells.push_back(shell);
+    }
+    if (not bss.eof()) MSG_ABORT(where << ": cannot read the shells");
+    if (shells.empty()) MSG_ABORT(where << ": no shells");
+    return shells;
+}
+
+void SerenityAOReader::makeAOMap() {
+    // Serenity (libint) and MRChem order the AOs the same way, except spherical p shells:
+    // Serenity (y, z, x), MRChem (x, y, z). All signs are +1.
+    int nAO = 0;
+    for (const auto &bas : this->basis) {
+        for (size_t i = 0; i < bas->size(); i++) {
+            int l = bas->getContraction(i).getMoment();
+            nAO += this->cartesian ? (l + 1) * (l + 2) / 2 : 2 * l + 1;
+        }
+    }
+    this->aoMap = IntVector::LinSpaced(nAO, 0, nAO - 1);
+    this->aoSign = DoubleVector::Ones(nAO);
+    if (this->cartesian) return;
+
+    int first = 0; // first AO of the current shell
+    for (const auto &bas : this->basis) {
+        for (size_t i = 0; i < bas->size(); i++) {
+            int l = bas->getContraction(i).getMoment();
+            if (l == 1) {
+                this->aoMap(first + 0) = first + 2; // x
+                this->aoMap(first + 1) = first + 0; // y
+                this->aoMap(first + 2) = first + 1; // z
+            }
+            first += 2 * l + 1;
+        }
+    }
+}
+
+std::string SerenityAOReader::getSetting(const std::map<std::string, std::string> &settings, const std::string &key) const {
+    auto it = settings.find(key);
+    if (it == settings.end()) MSG_ABORT("Serenity settings file " << this->AOFile << ": no " << key);
+    return it->second;
+}
+
+int SerenityAOReader::getIntSetting(const std::map<std::string, std::string> &settings, const std::string &key) const {
+    std::string value = getSetting(settings, key);
+    std::istringstream iss(value);
+    int n = 0;
+    if (not(iss >> n) or not iss.eof()) MSG_ABORT("Serenity settings file " << this->AOFile << ": " << key << " " << value << " is not an integer");
+    return n;
+}
+
+std::string SerenityAOReader::toLower(std::string s) const {
+    for (char &c : s) c = std::tolower(static_cast<unsigned char>(c));
+    return s;
 }
 
 std::vector<ComplexMatrix> SerenityAOReader::getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors) const {

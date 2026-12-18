@@ -25,11 +25,11 @@
 
 #pragma once
 
+#include "mrchem.h"
 #include "utils/gto_utils/AOFileReader.h"
 
 #include <filesystem>
-#include <string>
-#include <vector>
+#include <map>
 
 namespace mrchem {
 namespace gto_utils {
@@ -61,37 +61,47 @@ public:
     std::vector<ComplexMatrix> getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors = 1) const override;
 
 private:
-    /**
-     * @brief Read settings, geometry and basis; aborts on missing files or unsupported content.
-     */
+    /** @brief Read settings, geometry and basis; aborts on missing files or unsupported content. */
     void readBasisFile() override final;
 
-    /**
-     * @brief Read the keys of the `+system` and `+basis` blocks of the `.settings` file.
-     */
+    /** @brief Read NAME, IDENTIFIER, CHARGE, SPIN, SCFMODE, LABEL, BASISLIBPATH, FIRSTECP, MAKESPHERICALBASIS from the `.settings` file. */
     void readSettings();
 
-    /**
-     * @brief Read the nuclei from `<NAME>.xyz` (Angstrom) and check its ID.
-     */
+    /** @brief Read the nuclei from `<NAME>.xyz` (Angstrom) and check its ID. */
     void readGeometry();
 
-    /**
-     * @brief Read the shells of all elements present from the Turbomole-format basis file.
-     */
+    /** @brief Read the shells of all elements present from the Turbomole-format basis file; one AOBasis per nucleus. */
     void readTurbomoleBasis();
 
-    std::filesystem::path dir;  ///< Directory of the Serenity system files
-    std::string name;           ///< System name (`NAME`), prefix of all files
-    std::string identifier;     ///< System ID (`IDENTIFIER`), stored in every file of the system
-    bool restricted = true;     ///< `SCFMODE` RESTRICTED or UNRESTRICTED
-    int charge = 0;             ///< `CHARGE`
-    int spin = 0;               ///< `SPIN` = N_alpha - N_beta
-    std::string basisLabel;     ///< `LABEL` = file name of the basis
-    std::string basisLibPath;   ///< `BASISLIBPATH`
-    int firstECP = 37;          ///< `FIRSTECP`: ECPs are used for Z >= firstECP
-    std::vector<int> aoMap;     ///< Serenity AO index of each MRChem AO
-    std::vector<double> aoSign; ///< Sign of each MRChem AO relative to the Serenity AO
+    /** @brief Path of the basis file: `<dir>/<LABEL>`, else `<BASISLIBPATH>/<LABEL>`. */
+    std::filesystem::path findBasisFile() const;
+
+    /** @brief Read the shells of one element block of the basis file; `ifs` is positioned after the block header. */
+    std::vector<AOContraction> readElementShells(std::istream &ifs, const std::string &where) const;
+
+    /** @brief Fill aoMap and aoSign from the basis. */
+    void makeAOMap();
+
+    /** @brief Value of a key in the settings; aborts if missing. */
+    std::string getSetting(const std::map<std::string, std::string> &settings, const std::string &key) const;
+
+    /** @brief Integer value of a key in the settings; aborts if missing or not an integer. */
+    int getIntSetting(const std::map<std::string, std::string> &settings, const std::string &key) const;
+
+    /** @brief Lower-case copy of a string (element symbols and basis labels are case-insensitive). */
+    std::string toLower(std::string s) const;
+
+    std::filesystem::path dir; ///< Directory of the Serenity system files
+    std::string name;          ///< System name (`NAME`), prefix of all files
+    std::string identifier;    ///< System ID (`IDENTIFIER`), stored in every file of the system
+    bool restricted = true;    ///< `SCFMODE` RESTRICTED or UNRESTRICTED
+    int charge = 0;            ///< `CHARGE`
+    int spin = 0;              ///< `SPIN` = N_alpha - N_beta
+    std::string basisLabel;    ///< `LABEL` = file name of the basis
+    std::string basisLibPath;  ///< `BASISLIBPATH`
+    int firstECP = 0;          ///< `FIRSTECP`: ECPs are used for Z >= firstECP
+    IntVector aoMap;           ///< Serenity AO index of each MRChem AO
+    DoubleVector aoSign;       ///< Sign of each MRChem AO relative to the Serenity AO
 };
 
 } // namespace gto_utils
