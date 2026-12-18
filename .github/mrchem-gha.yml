@@ -6,6 +6,7 @@ dependencies:
   - cmake
   - cxx-compiler
   - eigen
+  - hdf5=2.*=nompi*
   - ninja
   - nlohmann_json
   - libxc
