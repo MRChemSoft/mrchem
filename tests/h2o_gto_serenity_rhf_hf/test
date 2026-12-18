@@ -25,9 +25,8 @@ filters = {
 ierr = run(options, input_file="h2o", filters=filters)
 
 # Independent check against Serenity's own HF energy (sum of the components in the .energies file).
-# At world_prec = guess_prec = 1e-4 the projected guess lies 4.4e-5 Eh above it with this input and
-# 9.0e-4 to 9.8e-4 Eh above it with guess_screen = 40 in all validated H2O/H2O+ cases (def2-TZVP to
-# cc-pV5Z, RHF/UHF, spherical/Cartesian); reading the p shells in the wrong order raises it by 1.4 Eh.
+# Measured at world_prec = guess_prec = 1e-4: +4.4e-5 Eh;
+# reading the p shells in the wrong order raises it by 1.4 Eh.
 if ierr == 0 and not options.no_verification:
     work_dir = Path(options.work_dir)
     with (work_dir / "h2o.json").open() as f:
@@ -35,8 +34,8 @@ if ierr == 0 and not options.no_verification:
     lines = (work_dir / "serenity_h2o/h2o_rhf.energies.res").read_text().splitlines()
     e_serenity = sum(float(line.split()[1]) for line in lines[2:] if line.strip())
     dE = e_mrchem - e_serenity
-    passed = abs(dE) < 2.0e-3
-    sys.stdout.write(f"\nE_tot - E_Serenity = {dE:.3e} Eh, expected |dE| < 2e-3: {'OK' if passed else 'FAILED'}\n")
+    passed = abs(dE) < 5.0e-4
+    sys.stdout.write(f"\nE_tot - E_Serenity = {dE:.3e} Eh, expected |dE| < 5e-4: {'OK' if passed else 'FAILED'}\n")
     ierr = 0 if passed else 137
 
 sys.exit(ierr)
