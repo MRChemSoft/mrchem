@@ -579,6 +579,49 @@ holds both the basis and the MO coefficients. The guess uses the nuclear
 coordinates of the GTO file, which must match the input molecule; with
 ``translate = true`` the guess is moved along with the molecule.
 
+A converged `Serenity <https://github.com/qcserenity/serenity>`_ SCF can also
+be used directly (``gto_type = serenity``, detected automatically). Then
+``gto_basis`` is the settings file ``<NAME>.settings`` of the Serenity system.
+The geometry ``<NAME>.xyz`` and the MO coefficients ``<NAME>.orbs.res.h5``
+(restricted) or ``<NAME>.orbs.unres.h5`` (unrestricted) are read from the same
+directory. The basis is read from the Turbomole-format file named by the
+``LABEL`` setting (e.g. ``DEF2-TZVP``, exact file name), looked up first next
+to the settings file, then in the ``BASISLIBPATH`` of the settings file. If the
+Serenity installation is not available, copy the file from Serenity's
+``data/basis/`` next to the settings file:
+
+.. code-block:: bash
+
+    SCF {
+      guess_type = gto
+    }
+
+    Files {
+      gto_basis = "h2o/h2o.settings"         # gto_type = serenity is detected
+    }
+
+Notes on the Serenity guess:
+
+ - MRChem must be built with HDF5 (``./setup --hdf5=default``, see the
+   installation instructions); otherwise the run stops with a message.
+ - Spherical and Cartesian basis sets (``MAKESPHERICALBASIS``) with shells up
+   to l = 6 are supported. Effective core potentials, ghost atoms and truncated
+   or extended basis sets (``<NAME>.basis.h5``) are not supported: the run
+   stops with a message.
+ - A restricted Serenity SCF needs ``restricted = true``, an unrestricted one
+   ``restricted = false``. Serenity's ``SPIN`` is N_alpha - N_beta, i.e.
+   MRChem's ``multiplicity`` minus one; ``charge`` and ``multiplicity`` must
+   give the same numbers of alpha and beta electrons as the Serenity system.
+   The guess uses the lowest orbitals of each spin.
+ - Serenity uses density fitting for the Coulomb term by default. The orbitals
+   are a good guess either way, but the MRChem guess energy then differs from
+   the Serenity energy by the density-fitting error. With ``densFitJ none`` in
+   the ``basis`` block of the Serenity system, the two energies agreed within
+   1e-6 Eh at ``world_prec = guess_prec = 1e-6`` (H2O, def2-TZVP to cc-pV5Z).
+ - All MPI ranks open the HDF5 files read-only at the same time. On file
+   systems without file locking, set ``HDF5_USE_FILE_LOCKING=FALSE``.
+ - Tested with Serenity 1.6.3.
+
 .. note::
     For previous users of MRChem: The code for gto initial guess has been generalized
     to allow for arbitrary high angular momentum.

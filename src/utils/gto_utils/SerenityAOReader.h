@@ -41,7 +41,25 @@ namespace gto_utils {
  *
  * Input is the system's `<NAME>.settings` file. Geometry comes from `<NAME>.xyz` (Angstrom) and
  * the basis from the Turbomole-format file named by the `LABEL` setting, looked up first next to
- * the `.settings` file, then in `BASISLIBPATH`.
+ * the `.settings` file, then in `BASISLIBPATH`. The MO coefficients come from `<NAME>.orbs.res.h5`
+ * (restricted) or `<NAME>.orbs.unres.h5` (unrestricted); all files must carry the system's ID.
+ *
+ * AO conventions: Serenity uses libint's order. Shells come atom by atom in file order and contraction
+ * by contraction; Cartesian components are ordered as in MRChem; spherical shells are real solid
+ * harmonics m = -l..l without Condon-Shortley phase, as in MRChem's OrbitalExp, except p shells, which
+ * Serenity orders (y, z, x) and MRChem (x, y, z). aoReordering applies this permutation to the rows of C.
+ * Validated against Serenity HF energies: spherical s to h shells, Cartesian s to f shells.
+ *
+ * The `.xyz` coordinates are converted with MRChem's Angstrom-to-bohr factor (CODATA 2018), Serenity
+ * 1.6.3 uses CODATA 2022: the nuclei differ by 7e-10 relative (nuclear repulsion by 6e-9 Eh for H2O),
+ * which is negligible for a guess.
+ *
+ * Aborts, naming the file, on: missing settings, geometry, basis or orbital file (with a hint if only
+ * Serenity's unconverged `tmp.orbs` file exists); file name stem other than `NAME`; ID mismatch; ghost
+ * atoms; element missing in the basis file; ECP elements; truncated or extended basis (`<NAME>.basis.h5`);
+ * angular momentum > 6; negative `SPIN`; restricted/unrestricted mismatch with the MRChem input; electron
+ * count other than given by Serenity's `CHARGE` and `SPIN`; wrong matrix dimensions; non-finite orbital
+ * energies among the orbitals read; HDF5 errors.
  */
 class SerenityAOReader final : public AOFileReader {
 public:
