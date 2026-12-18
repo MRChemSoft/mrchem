@@ -85,8 +85,10 @@ DoubleVector sorted_abs(const DoubleMatrix &M) {
  *            CODATA 2022 (6.8e-10 relative), which changes S by ~1e-9, amplified by 1/s_min (s_min = smallest
  *            overlap eigenvalue). Measured 2.7e-9 (TZVP spherical), 3.4e-9 (TZVP Cartesian), 9.7e-9 (QZVP),
  *            2.9e-8 (cc-pV5Z); tol = 10x that.
+ * @param checkDensity Compare the selected orbitals with Serenity's density matrix (<name>.dmat.*.h5); the MO
+ *                     selection does not depend on the basis, so the TZVP spherical systems cover it.
  */
-void check_system(const std::string &name, int nAO, bool restricted, double tol) {
+void check_system(const std::string &name, int nAO, bool restricted, double tol, bool checkDensity = false) {
     const std::string dir = "serenity_h2o/";
     SerenityAOReader reader(dir + name + ".settings");
 
@@ -119,6 +121,7 @@ void check_system(const std::string &name, int nAO, bool restricted, double tol)
         REQUIRE(std::is_sorted(eps.data(), eps.data() + eps.size())); // MOs in ascending energy
         DoubleMatrix E = C.transpose() * S * C - DoubleMatrix::Identity(nAO, nAO);
         REQUIRE(E.cwiseAbs().maxCoeff() < tol);
+        if (not checkDensity) continue;
 
         // MO selection: occupied orbitals (H2O 5; H2O+ 5 alpha, 4 beta) reproduce Serenity's density matrix
         // (in Serenity's AO order, so compared through invariants of the AO permutation)
@@ -137,10 +140,10 @@ void check_system(const std::string &name, int nAO, bool restricted, double tol)
 
 TEST_CASE("Serenity GTO reader", "[gto_serenity]") {
     SECTION("RHF spherical") {
-        check_system("h2o_rhf", 43, true, 3.0e-8);
+        check_system("h2o_rhf", 43, true, 3.0e-8, true);
     }
     SECTION("UHF spherical") {
-        check_system("h2o_uhf", 43, false, 3.0e-8);
+        check_system("h2o_uhf", 43, false, 3.0e-8, true);
     }
     SECTION("RHF Cartesian") {
         check_system("h2o_cart", 48, true, 4.0e-8);

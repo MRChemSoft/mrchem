@@ -23,7 +23,8 @@ Settings in the inputs: `densFitJ none` (exact Coulomb instead of Serenity's RI-
 orbitals are stationary for exact HF) and SCF thresholds `energyThreshold 1e-9`, `rmsdThreshold 1e-9`.
 
 Each system writes its files into `./<name>/`; kept here: `<name>.settings`, `<name>.xyz`,
-`<name>.orbs.*.h5`, `<name>.dmat.*.h5` (used by the unit test only) and `<name>.energies.*`.
+`<name>.orbs.*.h5`, `<name>.energies.*` and, for `h2o_rhf` and `h2o_uhf`, `<name>.dmat.*.h5` (used by the
+unit test only).
 `<name>.FockMatrix.*.h5` is not needed and was dropped.
 
 Hand edits:
