@@ -561,8 +561,12 @@ sections:
           ``gto_a``/``gto_b`` (unrestricted). ``orca``: ``gto_basis`` is an ORCA
           JSON file (``orca_2json <name>.gbw``) with both basis and MO coefficients;
           ``gto_p``/``gto_a``/``gto_b`` are not used. ``dirac``: DIRAC HDF5 files
-          (requires HDF5 support). ``veloxchem``, ``serenity``: not implemented.
-          ``auto`` detects ``dalton`` and ``orca`` from
+          (requires HDF5 support). ``serenity``: ``gto_basis`` is the settings
+          file ``<NAME>.settings`` of a converged Serenity SCF; geometry, basis
+          and MO coefficients are read from the files of that system
+          (requires HDF5 support); ``gto_p``/``gto_a``/``gto_b`` are not used.
+          ``veloxchem``: not implemented.
+          ``auto`` detects ``dalton``, ``orca`` and ``serenity`` from
           ``gto_basis``. The guess uses the nuclear coordinates of the file, which
           must match the input molecule (moved along with ``translate = true``).
       - name: gto_basis
@@ -570,25 +574,26 @@ sections:
         default: initial_guess/mrchem.bas
         docstring: |
           File name for GTO basis set, used with ``gto`` guess. For
-          ``gto_type = orca`` the ORCA JSON file with basis and orbitals.
+          ``gto_type = orca`` the ORCA JSON file with basis and orbitals, for
+          ``gto_type = serenity`` the Serenity settings file.
       - name: gto_p
         type: str
         default: initial_guess/mrchem.mop
         docstring: |
           File name for paired orbitals, used with ``gto`` guess (not with
-          ``gto_type = orca``).
+          ``gto_type = orca`` or ``serenity``).
       - name: gto_a
         type: str
         default: initial_guess/mrchem.moa
         docstring: |
           File name for alpha orbitals, used with ``gto`` guess (not with
-          ``gto_type = orca``).
+          ``gto_type = orca`` or ``serenity``).
       - name: gto_b
         type: str
         default: initial_guess/mrchem.mob
         docstring: |
           File name for beta orbitals, used with ``gto`` guess (not with
-          ``gto_type = orca``).
+          ``gto_type = orca`` or ``serenity``).
       - name: guess_phi_p
         type: str
         default: initial_guess/phi_p

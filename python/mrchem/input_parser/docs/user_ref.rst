@@ -592,7 +592,7 @@ User input reference
  :Files: Defines file paths used for program input/output. Note: all paths must be given in quotes if they contain slashes "path/to/file". 
 
   :red:`Keywords`
-   :gto_type: Format of the files used with the ``gto`` guess. ``dalton``: Dalton basis in ``gto_basis`` and MO coefficients in ``gto_p`` (restricted) or ``gto_a``/``gto_b`` (unrestricted). ``orca``: ``gto_basis`` is an ORCA JSON file (``orca_2json <name>.gbw``) with both basis and MO coefficients; ``gto_p``/``gto_a``/``gto_b`` are not used. ``dirac``: DIRAC HDF5 files (requires HDF5 support). ``veloxchem``, ``serenity``: not implemented. ``auto`` detects ``dalton`` and ``orca`` from ``gto_basis``. The guess uses the nuclear coordinates of the file, which must match the input molecule (moved along with ``translate = true``). 
+   :gto_type: Format of the files used with the ``gto`` guess. ``dalton``: Dalton basis in ``gto_basis`` and MO coefficients in ``gto_p`` (restricted) or ``gto_a``/``gto_b`` (unrestricted). ``orca``: ``gto_basis`` is an ORCA JSON file (``orca_2json <name>.gbw``) with both basis and MO coefficients; ``gto_p``/``gto_a``/``gto_b`` are not used. ``dirac``: DIRAC HDF5 files (requires HDF5 support). ``serenity``: ``gto_basis`` is the settings file ``<NAME>.settings`` of a converged Serenity SCF; geometry, basis and MO coefficients are read from the files of that system (requires HDF5 support); ``gto_p``/``gto_a``/``gto_b`` are not used. ``veloxchem``: not implemented. ``auto`` detects ``dalton``, ``orca`` and ``serenity`` from ``gto_basis``. The guess uses the nuclear coordinates of the file, which must match the input molecule (moved along with ``translate = true``). 
   
     **Type** ``str``
   
@@ -601,25 +601,25 @@ User input reference
     **Predicates**
       - ``value.lower() in ['auto', 'dalton', 'orca', 'dirac', 'veloxchem', 'serenity']``
   
-   :gto_basis: File name for GTO basis set, used with ``gto`` guess. For ``gto_type = orca`` the ORCA JSON file with basis and orbitals. 
+   :gto_basis: File name for GTO basis set, used with ``gto`` guess. For ``gto_type = orca`` the ORCA JSON file with basis and orbitals, for ``gto_type = serenity`` the Serenity settings file. 
   
     **Type** ``str``
   
     **Default** ``initial_guess/mrchem.bas``
   
-   :gto_p: File name for paired orbitals, used with ``gto`` guess (not with ``gto_type = orca``). 
+   :gto_p: File name for paired orbitals, used with ``gto`` guess (not with ``gto_type = orca`` or ``serenity``). 
   
     **Type** ``str``
   
     **Default** ``initial_guess/mrchem.mop``
   
-   :gto_a: File name for alpha orbitals, used with ``gto`` guess (not with ``gto_type = orca``). 
+   :gto_a: File name for alpha orbitals, used with ``gto`` guess (not with ``gto_type = orca`` or ``serenity``). 
   
     **Type** ``str``
   
     **Default** ``initial_guess/mrchem.moa``
   
-   :gto_b: File name for beta orbitals, used with ``gto`` guess (not with ``gto_type = orca``). 
+   :gto_b: File name for beta orbitals, used with ``gto`` guess (not with ``gto_type = orca`` or ``serenity``). 
   
     **Type** ``str``
   

@@ -247,6 +247,17 @@ def _looks_like_orca_json(path):
         return False
 
 
+def _looks_like_serenity_settings(path):
+    """Check whether the file is a Serenity settings file (<NAME>.settings): a "+system" block line
+    and an "IDENTIFIER <id>" line."""
+    try:
+        with path.open() as f:
+            keys = {line.split()[0] for line in f if line.split()}
+    except (OSError, UnicodeDecodeError):
+        return False
+    return "+system" in keys and "IDENTIFIER" in keys
+
+
 def detect_gto_type(basis_file):
     """Return the GTO format of the basis file, or None if it cannot be determined."""
     path = Path(basis_file)
@@ -263,6 +274,9 @@ def detect_gto_type(basis_file):
 
     if _looks_like_orca_json(path):
         return "orca"
+
+    if _looks_like_serenity_settings(path):
+        return "serenity"
 
     return None
 

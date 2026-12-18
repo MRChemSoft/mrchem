@@ -77,9 +77,9 @@ bool initial_guess::gto::setup(OrbitalVector &Phi, double prec, double screen, c
     print_utils::text(0, "Method        ", "Project GTO molecular orbitals");
     print_utils::text(0, "Precision     ", print_utils::dbl_to_str(prec, 5, true));
     print_utils::text(0, "Screening     ", print_utils::dbl_to_str(screen, 5, true) + " StdDev");
-    if (gto_type == "orca") {
+    if (gto_type == "orca" or gto_type == "serenity") {
         print_utils::text(0, "Restricted    ", orbital::size_doubly(Phi) ? "True" : "False");
-        print_utils::text(0, "ORCA file     ", bas_file);
+        print_utils::text(0, (gto_type == "orca") ? "ORCA file     " : "Serenity file ", bas_file);
     } else if (!orbital::size_doubly(Phi)) {
         print_utils::text(0, "Restricted    ", "False");
         print_utils::text(0, "MO alpha file ", moa_file);
