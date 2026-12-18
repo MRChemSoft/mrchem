@@ -23,6 +23,8 @@
  * <https://mrchem.readthedocs.io/>
  */
 
+#include <cmath>
+
 #include "catch2/catch_all.hpp"
 
 #include "MRCPP/MWOperators"
@@ -30,6 +32,7 @@
 #include "mrchem.h"
 
 #include "analyticfunctions/HydrogenFunction.h"
+#include "analyticfunctions/NuclearGradientFunction.h"
 #include "chemistry/Nucleus.h"
 #include "pseudopotential/PPNucleus.h"
 #include "qmfunctions/Orbital.h"
@@ -340,6 +343,29 @@ TEST_CASE("PPNucleus", "[nuclear_operator]") {
 
     mrcpp::Coord<3> r{0.3, 0.2, 0.1};
     REQUIRE(f.evalf(r) == Catch::Approx(f_ref.evalf(r)));
+}
+
+TEST_CASE("NuclearGradientFunction", "[nuclear_operator]") {
+    // Z = 1, c = 1, nucleus at the origin: x-component at (s, 0, 0) is du/dr(s) of the smoothed Coulomb potential
+    NuclearGradientFunction f(0, 1.0, {0.0, 0.0, 0.0}, 1.0);
+    auto du_dr = [&f](double s) { return f.evalf({s, 0.0, 0.0}); };
+
+    SECTION("matches reference values on both sides of the series threshold 0.01") {
+        // reference values from mpmath
+        std::vector<std::pair<double, double>> ref = {
+            {1.0e-6, -2.5200468065035998e-05},
+            {1.0e-3, -2.5200370949492392e-02},
+            {5.0e-3, -1.2599020144933316e-01},
+            {1.0e-2, -2.5190758410771178e-01},
+            {2.0e-2, -5.0323305166792006e-01},
+        };
+        for (auto &[s, val] : ref) REQUIRE(du_dr(s) == Catch::Approx(val).epsilon(1.0e-12));
+    }
+    SECTION("is continuous at the series threshold") {
+        double below = du_dr(std::nextafter(0.01, 0.0));
+        double above = du_dr(std::nextafter(0.01, 1.0));
+        REQUIRE(below == Catch::Approx(above).epsilon(1.0e-12));
+    }
 }
 
 } // namespace nuclear_potential

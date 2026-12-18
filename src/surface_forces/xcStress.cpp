@@ -171,7 +171,7 @@ std::vector<Eigen::Matrix3d> getXCStress(unique_ptr<mrdft::MRDFT> &mrdft_p,
 
     bool isGGA = mrdft_p->functional().isGGA();
     bool isHybrid = mrdft_p->functional().isHybrid();
-    if (isHybrid) { MSG_ABORT("Exact exchange is not implemented for forces computed with surface integrals"); }
+    if (isHybrid) { MSG_ABORT("Exact exchange is not implemented for forces computed with surface integrals; use Forces { method = hellmann_feynman }"); }
 
     std::array<double, 3> pos;
     int nGrid = gridPos.rows();

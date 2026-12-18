@@ -1,0 +1,324 @@
+{
+  "input": {
+    "constants": {
+      "N_a": 6.02214076e+23,
+      "angstrom2bohrs": 1.8897261246257702,
+      "boltzmann_constant": 1.380649e-23,
+      "dipmom_au2debye": 2.5417464739297717,
+      "e0": 8.8541878128e-12,
+      "electron_g_factor": -2.00231930436256,
+      "elementary_charge": 1.602176634e-19,
+      "fine_structure_constant": 0.0072973525693,
+      "hartree2ev": 27.211386245988,
+      "hartree2kcalmol": 627.5094740630558,
+      "hartree2kjmol": 2625.4996394798254,
+      "hartree2simagnetizability": 78.9451185,
+      "hartree2wavenumbers": 219474.6313632,
+      "light_speed": 137.035999084,
+      "meter2bohr": 18897261246.2577
+    },
+    "geom_opt": {
+      "init_step_size": -0.5,
+      "max_force_component": 0.005,
+      "max_history_length": 10,
+      "max_iter": 100,
+      "minimal_step_size": 0.01,
+      "run": false,
+      "subspace_tolerance": 0.001,
+      "use_previous_guess": false
+    },
+    "molecule": {
+      "charge": 0,
+      "coords": [
+        {
+          "atom": "h",
+          "r_rms": 2.6569547399e-05,
+          "xyz": [
+            0.031,
+            0.104,
+            -0.693
+          ]
+        },
+        {
+          "atom": "h",
+          "r_rms": 2.6569547399e-05,
+          "xyz": [
+            -0.027,
+            0.087,
+            0.712
+          ]
+        }
+      ],
+      "multiplicity": 1,
+      "pseudopotentials": {
+        "pp_list": [
+          {
+            "use_pp": false
+          },
+          {
+            "use_pp": false
+          }
+        ],
+        "pp_prec": 0.001,
+        "use_pp": false
+      }
+    },
+    "mpi": {
+      "bank_per_node": -1,
+      "bank_size": -1,
+      "numerically_exact": true,
+      "omp_threads": -1,
+      "shared_memory_size": 10000,
+      "use_omp_num_threads": false
+    },
+    "mra": {
+      "basis_order": 5,
+      "basis_type": "interpolating",
+      "boxes": [
+        2,
+        2,
+        2
+      ],
+      "corner": [
+        -1,
+        -1,
+        -1
+      ],
+      "max_scale": 20,
+      "min_scale": -4
+    },
+    "printer": {
+      "file_name": "h2",
+      "print_constants": false,
+      "print_level": 0,
+      "print_mpi": false,
+      "print_prec": 6,
+      "print_width": 75
+    },
+    "rsp_calculations": {},
+    "scf_calculation": {
+      "fock_operator": {
+        "coulomb_operator": {
+          "poisson_prec": 0.001,
+          "shared_memory": false
+        },
+        "kinetic_operator": {
+          "derivative": "abgv_55"
+        },
+        "nuclear_operator": {
+          "nuclear_model": "point_like",
+          "proj_prec": 0.001,
+          "shared_memory": false,
+          "smooth_prec": 0.001
+        }
+      },
+      "initial_guess": {
+        "cutoff": 0.0,
+        "environment": "None",
+        "external_field": "None",
+        "file_CUBE_a": "cube_vectors/CUBE_a_vector.json",
+        "file_CUBE_b": "cube_vectors/CUBE_b_vector.json",
+        "file_CUBE_p": "cube_vectors/CUBE_p_vector.json",
+        "file_basis": "initial_guess/mrchem.bas",
+        "file_chk": "checkpoint/phi_scf",
+        "file_gto_a": "initial_guess/mrchem.moa",
+        "file_gto_b": "initial_guess/mrchem.mob",
+        "file_gto_p": "initial_guess/mrchem.mop",
+        "file_phi_a": "initial_guess/phi_a_scf",
+        "file_phi_b": "initial_guess/phi_b_scf",
+        "file_phi_p": "initial_guess/phi_p_scf",
+        "initial_mixing_step_size": 0.4,
+        "initial_mixing_steps": 4,
+        "localize": false,
+        "method": "Hartree",
+        "prec": 0.001,
+        "relativity": "None",
+        "restricted": true,
+        "rotate": true,
+        "screen": 12.0,
+        "type": "core",
+        "xc_library": "xcfun",
+        "zeta": 2
+      },
+      "occupancies": [],
+      "properties": {
+        "dipole_moment": {
+          "dip-1": {
+            "operator": "h_e_dip",
+            "precision": 0.001,
+            "r_O": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "geometric_derivative": {
+          "geom-1": {
+            "method": "surface_integrals",
+            "operator": "h_nuc_grad",
+            "precision": 0.001,
+            "radius_factor": 0.5,
+            "smoothing": 0.001,
+            "surface_integral_precision": "medium"
+          }
+        }
+      }
+    },
+    "schema_name": "mrchem_input",
+    "schema_version": 1
+  },
+  "output": {
+    "properties": {
+      "center_of_mass": [
+        0.002,
+        0.0955,
+        0.009500000000000024
+      ],
+      "charge": 0,
+      "dipole_moment": {
+        "dip-1": {
+          "magnitude": 0.0016311620267109976,
+          "r_O": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "vector": [
+            -5.4364376816253e-05,
+            -3.117420024140172e-05,
+            0.0016299577421383105
+          ],
+          "vector_el": [
+            -0.004054364376823209,
+            -0.19103117420024163,
+            -0.01737004225786537
+          ],
+          "vector_nuc": [
+            0.004000000000006956,
+            0.19100000000000023,
+            0.01900000000000368
+          ]
+        }
+      },
+      "geometric_derivative": {
+        "geom-1": {
+          "electronic": [
+            0.01801774484388165,
+            0.0074721952783963555,
+            -0.41260713161992413,
+            -0.018000299683790362,
+            0.0010212227034548825,
+            0.40516004429290525
+          ],
+          "electronic_norm": 0.5788824000357105,
+          "nuclear": [
+            -0.02085425213269283,
+            -0.0061124532113065195,
+            0.5051762801109211,
+            0.02085425213269283,
+            0.0061124532113065195,
+            -0.5051762801109211
+          ],
+          "nuclear_norm": 0.7150878769815386,
+          "total": [
+            -0.0028365072888111784,
+            0.001359742067089836,
+            0.09256914849099696,
+            0.002853952448902467,
+            0.007133675914761402,
+            -0.10001623581801583
+          ],
+          "total_norm": 0.1365328668426732
+        }
+      },
+      "geometry": [
+        {
+          "symbol": "H",
+          "xyz": [
+            0.031,
+            0.104,
+            -0.693
+          ]
+        },
+        {
+          "symbol": "H",
+          "xyz": [
+            -0.027,
+            0.087,
+            0.712
+          ]
+        }
+      ],
+      "multiplicity": 1,
+      "orbital_energies": {
+        "energy": [
+          -0.010253960799389917
+        ],
+        "occupation": [
+          2.0
+        ],
+        "spin": [
+          "p"
+        ],
+        "sum_occupied": -0.020507921598779833
+      },
+      "orbital_positions": [
+        [
+          0.002027182188411563,
+          0.09551558710012076,
+          0.008685021128932643
+        ]
+      ],
+      "scf_energy": {
+        "E_ee": 1.1921392618968019,
+        "E_eext": 0.0,
+        "E_el": -1.2126471823302156,
+        "E_en": -3.3294787721181875,
+        "E_kin": 0.9246923278911698,
+        "E_next": 0.0,
+        "E_nl": 0.0,
+        "E_nn": 0.7110861318841324,
+        "E_nuc": 0.7110861318841324,
+        "E_tot": -0.5015610504460832,
+        "E_x": 0.0,
+        "E_xc": 0.0,
+        "Er_el": 0.0,
+        "Er_nuc": 0.0,
+        "Er_tot": 0.0
+      }
+    },
+    "provenance": {
+      "creator": "MRChem",
+      "mpi_processes": 1,
+      "nthreads": 2,
+      "routine": "mrchem.x",
+      "total_cores": 2,
+      "version": "1.2.0-alpha"
+    },
+    "rsp_calculations": null,
+    "scf_calculation": {
+      "initial_energy": {
+        "E_ee": 1.1921392618968019,
+        "E_eext": 0.0,
+        "E_el": -1.2126471823302156,
+        "E_en": -3.3294787721181875,
+        "E_kin": 0.9246923278911698,
+        "E_next": 0.0,
+        "E_nl": 0.0,
+        "E_nn": 0.7110861318841324,
+        "E_nuc": 0.7110861318841324,
+        "E_tot": -0.5015610504460832,
+        "E_x": 0.0,
+        "E_xc": 0.0,
+        "Er_el": 0.0,
+        "Er_nuc": 0.0,
+        "Er_tot": 0.0
+      },
+      "success": true
+    },
+    "schema_name": "mrchem_output",
+    "schema_version": 1,
+    "success": true
+  }
+}
