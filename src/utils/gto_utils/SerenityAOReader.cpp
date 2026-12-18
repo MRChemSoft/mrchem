@@ -90,6 +90,7 @@ static std::vector<AOContraction> readElementShells(std::istream &ifs, const std
     std::string nPrim, type;
     while (bss >> nPrim) {
         const int n = toInt(nPrim, file);
+        if (n < 1) MSG_ABORT(where << ": shell with " << n << " primitives");
         if (not(bss >> type)) MSG_ABORT(where << ": shell type missing after " << nPrim);
         const size_t l = (type.size() == 1) ? std::string("spdfghikmno").find(toLower(type)) : std::string::npos;
         if (l == std::string::npos) MSG_ABORT(where << ": unknown shell type " << type);
