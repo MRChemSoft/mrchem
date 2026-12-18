@@ -1,0 +1,98 @@
+/*
+ * MRChem, a numerical real-space code for molecular electronic structure
+ * calculations within the self-consistent field (SCF) approximations of quantum
+ * chemistry (Hartree-Fock and Density Functional Theory).
+ * Copyright (C) 2023 Stig Rune Jensen, Luca Frediani, Peter Wind and contributors.
+ *
+ * This file is part of MRChem.
+ *
+ * MRChem is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * MRChem is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with MRChem.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * For information on the complete list of contributors to MRChem, see:
+ * <https://mrchem.readthedocs.io/>
+ */
+
+#pragma once
+
+#include "utils/gto_utils/AOFileReader.h"
+
+#include <filesystem>
+#include <string>
+#include <vector>
+
+namespace mrchem {
+namespace gto_utils {
+
+/**
+ * @class SerenityAOReader
+ * @brief Reads a converged Serenity SCF (one Serenity system) as GTO initial guess.
+ *
+ * Input is the system's `<NAME>.settings` file. Geometry comes from `<NAME>.xyz` (Angstrom) and
+ * the basis from the Turbomole-format file named by the `LABEL` setting, looked up first next to
+ * the `.settings` file, then in `BASISLIBPATH`.
+ */
+class SerenityAOReader final : public AOFileReader {
+public:
+    /**
+     * @brief Construct a new SerenityAOReader object.
+     * @param settingsFile The path to the `<NAME>.settings` file of the Serenity system.
+     */
+    SerenityAOReader(const std::string &settingsFile);
+
+    /**
+     * @brief Get the molecular orbital coefficients of one spin.
+     * @param MOFile Ignored: the MOs come from the system's `.orbs` file.
+     * @param nMOs The number of orbitals to read.
+     * @param spin The spin of the orbitals (SPIN::Paired needs RHF, SPIN::Alpha/Beta need UHF).
+     * @param nSpinors Must be 1.
+     * @return One nAO x nMOs matrix.
+     */
+    std::vector<ComplexMatrix> getMOCoefficients(const std::string &MOFile, size_t nMOs, int spin, size_t nSpinors = 1) const override;
+
+private:
+    /**
+     * @brief Read settings, geometry and basis; aborts on missing files or unsupported content.
+     */
+    void readBasisFile() override final;
+
+    /**
+     * @brief Read the keys of the `+system` and `+basis` blocks of the `.settings` file.
+     */
+    void readSettings();
+
+    /**
+     * @brief Read the nuclei from `<NAME>.xyz` (Angstrom) and check its ID.
+     */
+    void readGeometry();
+
+    /**
+     * @brief Read the shells of all elements present from the Turbomole-format basis file.
+     */
+    void readTurbomoleBasis();
+
+    std::filesystem::path dir;  ///< Directory of the Serenity system files
+    std::string name;           ///< System name (`NAME`), prefix of all files
+    std::string identifier;     ///< System ID (`IDENTIFIER`), stored in every file of the system
+    bool restricted = true;     ///< `SCFMODE` RESTRICTED or UNRESTRICTED
+    int charge = 0;             ///< `CHARGE`
+    int spin = 0;               ///< `SPIN` = N_alpha - N_beta
+    std::string basisLabel;     ///< `LABEL` = file name of the basis
+    std::string basisLibPath;   ///< `BASISLIBPATH`
+    int firstECP = 37;          ///< `FIRSTECP`: ECPs are used for Z >= firstECP
+    std::vector<int> aoMap;     ///< Serenity AO index of each MRChem AO
+    std::vector<double> aoSign; ///< Sign of each MRChem AO relative to the Serenity AO
+};
+
+} // namespace gto_utils
+} // namespace mrchem

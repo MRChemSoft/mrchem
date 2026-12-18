@@ -32,6 +32,7 @@
 
 #ifdef MRCHEM_HAS_HDF5 
 #include "utils/gto_utils/DiracAOReader.h"
+#include "utils/gto_utils/SerenityAOReader.h"
 #endif
 
 #include <MRCPP/Gaussians>
@@ -50,9 +51,12 @@ GTOFileReader::GTOFileReader(const std::string &GTOType, const std::string &basi
         this->reader = std::make_unique<DaltonAOReader>(basisFile);
     else if (GTOType == "orca")
         this->reader = std::make_unique<OrcaAOReader>(basisFile);
-    else if (GTOType == "dirac") {
+    else if (GTOType == "dirac" or GTOType == "serenity") {
 #ifdef MRCHEM_HAS_HDF5
-        this->reader = std::make_unique<DiracAOReader>(basisFile);
+        if (GTOType == "dirac")
+            this->reader = std::make_unique<DiracAOReader>(basisFile);
+        else
+            this->reader = std::make_unique<SerenityAOReader>(basisFile);
 #else
         MSG_ABORT("MRChem was built without HDF5 support, which is required for gto_type = '" << GTOType
                   << "'. Reconfigure with --hdf5=default.");
