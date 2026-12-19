@@ -1,0 +1,9 @@
+# ORCA 6.1.1 input for the GTO guess of tests/o2_gto_orca_uhf_hf (MRChem): triplet O2, so the
+# alpha and beta MO blocks differ (9 and 7 occupied).
+# Regenerate: orca orca_o2_uhf.inp > orca_o2_uhf.out; orca_2json orca_o2_uhf.gbw
+#             python3 -c "import json;d=json.load(open('orca_o2_uhf.json'));[a.pop('BasisAuxJ',None) for a in d['Molecule']['Atoms']];json.dump(d,open('orca.json','w'),indent=1)"
+!UHF HF def2-TZVP NoRI VeryTightSCF
+* xyz 0 3
+O    0.000000000000000   0.000000000000000  -0.604000000000000
+O    0.000000000000000   0.000000000000000   0.604000000000000
+*

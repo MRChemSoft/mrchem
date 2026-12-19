@@ -1,0 +1,17 @@
++system
+  name h2o_5z
+  geometry h2o.xyz
+  method hf
+  +basis
+    label cc-pv5z
+    densFitJ none
+  -basis
+  +scf
+    energyThreshold 1e-9
+    rmsdThreshold 1e-9
+  -scf
+-system
+
++task scf
+  system h2o_5z
+-task

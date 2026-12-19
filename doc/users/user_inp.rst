@@ -547,11 +547,12 @@ bases are hydrogenic orbitals of single ``sz``, double ``dz``, triple ``tz``
 and quadruple ``qz`` zeta size.
 
 The SAD guess can also be computed in a small GTO basis (3-21G), using the guess
-type ``sad_gto``. In this case another input keyword ``guess_screen`` becomes active
-for screening in the MW projection of the Gaussians. The screening value is given in
-standard deviations. Such screening will greatly improve the efficiency of the guess
+type ``sad_gto``. The keyword ``guess_screen`` (used by the ``sad_XX`` and ``gto``
+guesses) sets the screening in the MW projection of the Gaussians: each primitive
+is cut where its amplitude falls to exp(-N) (N = 12 is about 4.9 standard
+deviations). Such screening will greatly improve the efficiency of the guess
 for large systems. It is, however, not recommended to reduce the value much below
-10 StdDevs, as this will have the *opposite* effect on efficiency due to introduction
+10, as this will have the *opposite* effect on efficiency due to introduction
 of discontinuities at the cutoff point, which leads to higher grid refinement.
 ``sad_gto`` is usually the preferred guess both for accuracy and efficiency, and
 is thus the default choice.
@@ -564,7 +565,7 @@ The ``core`` and ``sad`` guesses are fully specified with the following keywords
     SCF {
       guess_prec = 1.0e-3                   # Numerical precision used in guess
       guess_type = sad_gto                  # Type of initial guess (chk, mw, cube, core_XX, sad_XX)
-      guess_screen = 12.0                   # Number of StdDev before a GTO is set to zero (sad_gto)
+      guess_screen = 12.0                   # GTO screening exponent, exp(-N) cutoff (sad_XX, gto)
       guess_rotate = true                   # Localize/Diagonalize guess orbitals before calculating the initial guess energy
     }
 
@@ -572,6 +573,58 @@ The ``gto`` initial guess requires ``.bas`` and ``.mop`` (or ``.moa/.mob``)
 files containing information about the gto basis (in the ``.bas`` file), and the
 mo coefficients (in the ``.mo...`` files). These files are in dalton format, but
 can be generated from orca calculations using the script ``tools/initial_guess/from_orca.py``.
+Alternatively, the ORCA JSON file from ``orca_2json <name>.gbw`` can be used
+directly as ``gto_basis`` (``gto_type = orca``, detected automatically), since it
+holds both the basis and the MO coefficients. The guess uses the nuclear
+coordinates of the GTO file, which must match the input molecule; with
+``translate = true`` the guess is moved along with the molecule.
+
+A converged `Serenity <https://github.com/qcserenity/serenity>`_ SCF can also
+be used directly (``gto_type = serenity``, detected automatically). Then
+``gto_basis`` is the settings file ``<NAME>.settings`` of the Serenity system.
+The geometry ``<NAME>.xyz`` and the MO coefficients ``<NAME>.orbs.res.h5``
+(restricted) or ``<NAME>.orbs.unres.h5`` (unrestricted) are read from the same
+directory. The basis is read from the Turbomole-format file named by the
+``LABEL`` setting (e.g. ``DEF2-TZVP``, exact file name), looked up first next
+to the settings file, then in the ``BASISLIBPATH`` of the settings file. If the
+Serenity installation is not available, copy the file from Serenity's
+``data/basis/`` next to the settings file:
+
+.. code-block:: bash
+
+    SCF {
+      guess_type = gto
+    }
+
+    Files {
+      gto_basis = "h2o/h2o.settings"         # gto_type = serenity is detected
+    }
+
+Notes on the Serenity guess:
+
+ - MRChem must be built with HDF5 (``./setup --hdf5=default``, see the
+   installation instructions); otherwise the run stops with a message.
+ - Spherical and Cartesian basis sets (``MAKESPHERICALBASIS``) with shells up
+   to l = 6 are read (validated against Serenity up to l = 5 for spherical and
+   l = 3 for Cartesian basis sets). Effective core potentials, ghost atoms and
+   truncated or extended basis sets (``<NAME>.basis.h5``) are not supported:
+   the run stops with a message.
+ - A restricted Serenity SCF needs ``restricted = true``, an unrestricted one
+   ``restricted = false``. Serenity's ``SPIN`` is N_alpha - N_beta, i.e.
+   MRChem's ``multiplicity`` minus one; ``charge`` and ``multiplicity`` must
+   give the same numbers of alpha and beta electrons as the Serenity system.
+   The guess uses the lowest orbitals of each spin.
+ - Serenity uses density fitting for the Coulomb term by default. The orbitals
+   are a good guess either way, but the MRChem guess energy then differs from
+   the Serenity energy by the density-fitting error. With ``densFitJ none`` in
+   the ``basis`` block of the Serenity system, the two energies agreed within
+   1e-6 Eh at ``world_prec = guess_prec = 1e-6`` and ``guess_screen = 40``
+   (H2O, def2-TZVP to cc-pV5Z).
+ - All MPI ranks open the HDF5 files read-only at the same time. On file
+   systems without file locking, set ``HDF5_USE_FILE_LOCKING=FALSE`` in the
+   environment of every rank (e.g. exported before ``mpirun``).
+ - Tested with Serenity 1.6.3.
+
 .. note::
     For previous users of MRChem: The code for gto initial guess has been generalized
     to allow for arbitrary high angular momentum.

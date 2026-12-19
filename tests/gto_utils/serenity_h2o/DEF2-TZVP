@@ -1,0 +1,59 @@
+#  DEF2-TZVP  EMSL  Basis Set Exchange Library  2/4/16 1:46 AM
+# Elements                             References
+# --------                             ----------
+# H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn: F. Weigend and R. Ahlrichs, Phys. Chem. Chem. Phys., Balanced basis sets of split valence, triple zeta valence and quadruple zeta valence
+# quality for H to Rn: Design and assessment of accuracy 7, 3297 (2005).
+# 
+
+
+
+$basis
+*
+h   DEF2-TZVP
+*
+    3  s
+     34.0613410              0.60251978E-02   
+      5.1235746              0.45021094E-01   
+      1.1646626              0.20189726       
+    1  s
+      0.32723041             1.0000000        
+    1  s
+      0.10307241             1.0000000        
+    1  p
+      0.8000000              1.0000000        
+*
+o   DEF2-TZVP
+*
+    6  s
+  27032.3826310              0.21726302465E-03      
+   4052.3871392              0.16838662199E-02      
+    922.32722710             0.87395616265E-02      
+    261.24070989             0.35239968808E-01      
+     85.354641351            0.11153519115    
+     31.035035245            0.25588953961    
+    2  s
+     12.260860728            0.39768730901    
+      4.9987076005           0.24627849430    
+    1  s
+      1.1703108158           1.0000000000     
+    1  s
+      0.46474740994          1.0000000000     
+    1  s
+      0.18504536357          1.0000000000     
+    4  p
+     63.274954801            0.60685103418E-02      
+     14.627049379            0.41912575824E-01      
+      4.4501223456           0.16153841088    
+      1.5275799647           0.35706951311    
+    1  p
+      0.52935117943          0.44794207502    
+    1  p
+      0.17478421270          0.24446069663    
+    1  d
+      2.31400000             1.0000000000     
+    1  d
+      0.64500000             1.0000000000     
+    1  f
+      1.42800000             1.0000000000     
+*
+$end

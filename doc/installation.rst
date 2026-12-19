@@ -104,6 +104,9 @@ important being:
   Set the CMake build type (debug, release, relwithdebinfo, minsizerel) [default: release]
 ``--prefix=<PATH>``
   Set the install path for make install [default: '/usr/local']
+``--hdf5=<STRING>``
+  Find or fetch HDF5, needed only for GTO initial guesses from DIRAC or
+  Serenity (none, default, onlylocal, onlyfetch) [default: none]
 ``--cmake-options=<STRING>``
   Define options to CMake [default: '']
 ``-h --help``
@@ -139,6 +142,27 @@ To build the code with distributed memory (MPI) parallelization, add the
 for GNU)::
 
     $ ./setup --prefix=<install-dir> --omp --mpi --cxx=mpicxx <build-dir>
+
+HDF5 (version 2.x, C and C++ shared libraries) is optional. It is only needed
+for initial guesses from GTO files in HDF5 format (``gto_type = dirac`` or
+``serenity``). With ``--hdf5=default`` an installed HDF5 2.x is used if found,
+otherwise HDF5 2.2.0 is downloaded and built (CMake >= 3.26);
+``--hdf5=onlylocal`` stops if no installed HDF5 2.x is found, and
+``--hdf5=onlyfetch`` always builds it from source::
+
+    $ ./setup --prefix=<install-dir> --omp --hdf5=default <build-dir>
+
+An installed HDF5 is looked for in this order:
+
+ - only in ``-DHDF5_DIR=<dir with hdf5-config.cmake>`` or
+   ``-DHDF5_ROOT=<install prefix>``, if given in ``--cmake-options``;
+ - otherwise in the ``HDF5_ROOT`` and ``HDF5_DIR`` environment variables first,
+   then in the prefixes of the ``CMAKE_PREFIX_PATH`` environment variable,
+   ``PATH`` and the system locations.
+
+The HDF5 found is stored in the CMake cache (``HDF5_DIR``) and reused when the
+build directory is configured again. To search again, remove ``HDF5_DIR`` from
+``<build-dir>/CMakeCache.txt`` or use a fresh build directory.
 
 When dependencies are fetched at configuration time, they will be downloaded
 into ``<build-dir>/_deps``. For the example of MRCPP, sources are saved into

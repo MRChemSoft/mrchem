@@ -46,6 +46,7 @@ def translate_input(user_dict):
     mpi_dict = write_mpi(user_dict)
     mra_dict = write_mra(user_dict, mol_dict)
     scf_dict = write_scf_calculation(user_dict, origin)
+    scf_dict["initial_guess"]["gto_shift"] = mol_dict.pop("translation")
     rsp_dict = write_rsp_calculations(user_dict, mol_dict, origin)
     pseudo_potential_dict = write_pseudo_potential(user_dict, mol_dict)
     mol_dict["pseudopotentials"] = pseudo_potential_dict
@@ -133,6 +134,7 @@ def write_molecule(user_dict, origin):
         "multiplicity": mol.mult,
         "charge": mol.charge,
         "coords": mol.get_coords_in_program_syntax(),
+        "translation": mol.translation,
     }
 
     if "pcm" in user_dict["WaveFunction"]["environment"].lower():

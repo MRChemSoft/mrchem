@@ -139,16 +139,20 @@ class MoleculeValidator:
         ) = self.validate_atomic_coordinates()
         self.n_atoms = len(self.atomic_coords)
 
-        # Translate center of mass if requested
-        # We must test for translation before validating the cavity,
-        # in case the nuclear coordinates are to be used for the
-        # sphere centers
-        if self.do_translate:
-            self.translate_com_to_origin()
-
         # Convert to bohrs if user gave angstroms
         if self.unit == self.UNIT_ANGSTROM:
             self.atomic_coords = self.ang2bohr_array(self.atomic_coords)
+
+        # Translate center of mass if requested (in bohr, like the origin)
+        # We must test for translation before validating the cavity,
+        # in case the nuclear coordinates are to be used for the
+        # sphere centers
+        r0 = list(self.atomic_coords[0])
+        if self.do_translate:
+            self.translate_com_to_origin()
+
+        # Rigid shift applied to the input geometry (bohr), also applied to GTO initial guesses
+        self.translation = [r - x for r, x in zip(self.atomic_coords[0], r0)]
 
         # Cavity related data
         if "pcm" in user_dict["WaveFunction"]["environment"].lower():

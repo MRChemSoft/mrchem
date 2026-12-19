@@ -1,0 +1,39 @@
+# vim:syntax=sh:
+
+# GTO initial guess read from a converged Serenity RHF calculation (def2-TZVP, spherical; data and
+# regeneration: ../gto_utils/serenity_h2o/README.md). gto_type is not set: the .settings file is detected.
+# The Serenity geometry is in a generic orientation, off-centre; translate = true must move the guess
+# orbitals together with the molecule.
+
+world_prec = 1.0e-4
+world_unit = angstrom
+
+Molecule {
+charge = 0
+multiplicity = 1
+translate = true
+$coords
+O     0.202802991182  -0.155139011136   0.363819281870
+H    -0.729380151038   0.015157017536   0.224650528263
+H     0.406956221585  -0.874044928452  -0.235204783225
+$end
+}
+
+WaveFunction {
+  method = hf
+  restricted = true
+}
+
+Properties {
+  dipole_moment = true
+}
+
+SCF {
+  run = false
+  guess_type = gto
+  guess_prec = 1.0e-4
+}
+
+Files {
+  gto_basis = "serenity_h2o/h2o_rhf.settings"
+}
