@@ -53,13 +53,6 @@ namespace gto_utils {
  * The `.xyz` coordinates are converted with MRChem's Angstrom-to-bohr factor (CODATA 2018), Serenity
  * 1.6.3 uses CODATA 2022: the nuclei differ by 7e-10 relative (nuclear repulsion by 6e-9 Eh for H2O),
  * which is negligible for a guess.
- *
- * Aborts, naming the file, on: missing settings, geometry, basis or orbital file (with a hint if only
- * Serenity's unconverged `tmp.orbs` file exists); file name stem other than `NAME`; ID mismatch; ghost
- * atoms; element missing in the basis file; ECP elements; truncated or extended basis (`<NAME>.basis.h5`);
- * angular momentum > 6; negative `SPIN`; restricted/unrestricted mismatch with the MRChem input; electron
- * count other than given by Serenity's `CHARGE` and `SPIN`; wrong matrix dimensions; non-finite orbital
- * energies among the orbitals read; HDF5 errors.
  */
 class SerenityAOReader final : public AOFileReader {
 public:
