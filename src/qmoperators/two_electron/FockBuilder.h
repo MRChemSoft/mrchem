@@ -95,6 +95,7 @@ public:
     ComplexMatrix kineticMatrix(OrbitalVector &bra, OrbitalVector &ket);
     ComplexMatrix potentialMatrix(OrbitalVector &bra, OrbitalVector &ket);
 
+    // Frees the precomputed exchange after its last use: call once per setup(), applying V again before the next setup() recomputes K on the fly (slow)
     OrbitalVector buildHelmholtzArgument(double prec, OrbitalVector Phi, ComplexMatrix F_mat, ComplexMatrix L_mat);
 
 private:
