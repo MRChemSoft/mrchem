@@ -69,6 +69,7 @@ public:
     auto &getPoisson() { return exchange->getPoisson(); }
     void setPreCompute() { exchange->setPreCompute(); }
     void rotate(const ComplexMatrix &U) { exchange->rotate(U); }
+    void clearInternal() { exchange->clearInternal(); }
 
     ComplexDouble trace(OrbitalVector &Phi) { return 0.5 * RankZeroOperator::trace(Phi); }
 

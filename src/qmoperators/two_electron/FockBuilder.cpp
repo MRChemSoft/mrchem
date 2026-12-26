@@ -338,6 +338,7 @@ OrbitalVector FockBuilder::buildHelmholtzArgumentZORA(OrbitalVector &Phi, Orbita
 
     Timer t_2;
     OrbitalVector termTwo = V(Phi);
+    if (this->ex != nullptr) this->ex->clearInternal(); // K|Phi> is not needed again before F.clear(): free it now to lower the peak memory
 
     mrcpp::print::time(2, "Computing potential term", t_2);
 
@@ -387,6 +388,7 @@ OrbitalVector FockBuilder::buildHelmholtzArgumentNREL(OrbitalVector &Phi, Orbita
     // Compute OrbitalVectors
     Timer t_pot;
     OrbitalVector termOne = V(Phi);
+    if (this->ex != nullptr) this->ex->clearInternal(); // K|Phi> is not needed again before F.clear(): free it now to lower the peak memory
 
     mrcpp::print::time(2, "Computing potential term", t_pot);
 
